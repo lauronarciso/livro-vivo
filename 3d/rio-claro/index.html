@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rio Claro em 3D · Programa Pequeno Guarda-Parque</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js"></script>
+<style>
+  :root { --verm:#1b2a4e; --fundo:#f6f3ec; --tinta:#1b2a4e; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--fundo); color:var(--tinta);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow:hidden; }
+  header { position:absolute; top:0; left:0; right:0; z-index:2; padding:14px 18px 10px;
+    background:linear-gradient(var(--fundo) 60%, rgba(246,243,236,0)); pointer-events:none; }
+  header small { display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#4a5778; font-weight:600; }
+  header h1 { margin:2px 0 0; font-size:24px; color:var(--verm); line-height:1.1; }
+  header p { margin:4px 0 0; font-size:13px; color:#3d4a6b; }
+  model-viewer { width:100%; height:100%; }
+  .hot { background:#fff; border:2px solid var(--tinta); border-radius:50%; width:26px; height:26px;
+    font:700 12px system-ui; display:flex; align-items:center; justify-content:center; color:var(--tinta); }
+  .ar-btn { position:absolute; right:14px; top:96px; background:var(--verm); color:#fff; border:0; border-radius:20px;
+    padding:9px 15px; font:600 13.5px system-ui; white-space:nowrap; box-shadow:0 3px 10px rgba(0,0,0,.25); }
+  footer { position:absolute; bottom:0; left:0; right:0; z-index:2; padding:30px 14px 12px;
+    font-size:11px; color:#3d4a6b; background:linear-gradient(rgba(246,243,236,0), var(--fundo) 28%); pointer-events:none; }
+  .camadas { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:9px; pointer-events:auto; }
+  .camadas span { width:100%; font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; font-weight:700; color:#4a5778; }
+  .chip { border:1.5px solid #9aa6c0; background:#fffdf8; color:var(--tinta); border-radius:18px; padding:7px 12px;
+    font:600 13px system-ui; cursor:pointer; display:flex; align-items:center; gap:6px; }
+  .chip .ck { width:14px; height:14px; border-radius:4px; border:1.5px solid #9aa6c0; background:#fff; flex:none; }
+  .chip[aria-pressed="true"] { border-color:var(--verm); background:#e6eaf3; }
+  .chip[aria-pressed="true"] .ck { background:var(--verm); border-color:var(--verm);
+    box-shadow: inset 0 0 0 2px #e6eaf3; }
+  .chip.carregando { opacity:.55; }
+  .leg { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:5px; font-size:12px; color:var(--tinta); }
+  .linha { display:inline-block; width:24px; height:4px; background:#a00a0a; outline:1.5px solid #fff; vertical-align:middle; margin-right:5px; }
+  .zon { display:none; gap:9px; flex-wrap:wrap; margin-bottom:6px; font-size:11.5px; color:var(--tinta); }
+  .zon.on { display:flex; }
+  .zon i { display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:-2px; margin-right:4px; border:1px solid rgba(0,0,0,.15); }
+  #aviso { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:3; background:rgba(43,38,32,.8);
+    color:#fff; padding:8px 14px; border-radius:14px; font-size:13px; display:none; }
+
+  .flag { width:0; height:0; border:0; padding:0; background:none; position:relative; pointer-events:none; transition:opacity .25s; }
+  .flag .pau { position:absolute; left:-1px; bottom:0; width:2px; height:var(--h,30px); background:#1b2a4e; }
+  .flag .pe { position:absolute; left:-4px; bottom:-3px; width:8px; height:8px; border-radius:50%; background:#fff; border:2px solid #1b2a4e; box-sizing:border-box; }
+  .flag .rot { position:absolute; left:0; bottom:calc(var(--h,30px) - 18px); background:var(--c,#1b2a4e); color:#fff; font:600 11px/1 system-ui;
+    padding:4px 8px 4px 6px; border-radius:0 7px 7px 0; white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.3); }
+  .longe .f-vila .rot, .longe .f-atrativo .rot { display:none; }
+  .longe .f-vila .pau { height:14px; }
+  .sem-pontos .flag { display:none; }
+  .f-cidade { --c:#1b2a4e; --h:46px; } .f-vila { --c:#4a6285; --h:30px; } .f-pico { --c:#7a4f2a; --h:40px; }
+  .f-mirante { --c:#c27800; --h:36px; } .f-sede { --c:#2e7d32; --h:46px; } .f-atrativo { --c:#00796b; --h:34px; }
+  .f-escola { --c:#c2185b; --h:26px; }
+  .f-escola .rot em { font-style:normal; }
+  .longe .f-escola .rot em { display:none; }
+  .longe .f-escola .rot { padding:3px 6px; border-radius:0 9px 9px 0; }
+  .sem-escolas .f-escola { display:none; }
+  .f-cidade .rot { font-size:12.5px; } .f-vila .rot { font-weight:500; }
+</style>
+</head>
+<body>
+<header>
+  <small>Programa Pequeno Guarda-Parque</small>
+  <h1>Rio Claro em 3D</h1>
+  <p>Município de Rio Claro – RJ · relevo, rios e escolas municipais · gire, aproxime e incline com os dedos</p>
+</header>
+
+<model-viewer id="mv" src="rio-claro.glb?v=1" alt="Maquete 3D do relevo do município de Rio Claro (RJ), com as escolas municipais"
+  camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="4000" rotation-per-second="8deg"
+  camera-orbit="8deg 50deg 72%" camera-target="auto auto 0.02m" field-of-view="30deg" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 88deg auto"
+  shadow-intensity="1" shadow-softness="0.8" exposure="0.95" tone-mapping="neutral"
+  ar ar-modes="scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
+  <button slot="hotspot-norte" class="hot" data-position="0 0.02 -0.235" data-normal="0 0 -1">N</button>
+  <button class="flag f-cidade" style="--h:68px" slot="hotspot-p0" data-position="-0.0486 0.0167 -0.0839" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot">● Rio Claro</span></button>
+  <button class="flag f-vila" slot="hotspot-p1" data-position="-0.1264 0.0187 0.0624" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot">• Lídice</span></button>
+  <button class="flag f-vila" slot="hotspot-p2" data-position="0.1641 0.0162 0.0745" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot">• Macundu</span></button>
+  <button class="flag f-vila" slot="hotspot-p3" data-position="0.1174 0.0156 0.1065" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot">• Serra do Piloto</span></button>
+  <button class="flag f-vila" slot="hotspot-p4" data-position="-0.0682 0.0161 -0.1841" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot">• Antônio Rocha</span></button>
+  <button class="flag f-vila" slot="hotspot-p5" data-position="0.1134 0.0153 -0.1218" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot">• Passa Três</span></button>
+  <button class="flag f-vila" slot="hotspot-p6" data-position="0.0042 0.0184 -0.1710" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot">• Getulândia</span></button>
+  <button class="flag f-vila" slot="hotspot-p7" data-position="0.0399 0.0188 0.0801" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot">• São João Marcos</span></button>
+  <button class="flag f-pico" slot="hotspot-p8" data-position="-0.1213 0.0371 0.1928" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot">▲ Morro das Lajes · 1.714 m</span></button>
+  <button class="flag f-pico" slot="hotspot-p9" data-position="0.2093 0.0272 0.1170" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot">▲ Agulha da Mazomba Maior · 1.076 m</span></button>
+  <button class="flag f-pico" slot="hotspot-p10" data-position="-0.0992 0.0316 -0.0701" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot">▲ Pedra do Bispo</span></button>
+  <button class="flag f-pico" slot="hotspot-p11" data-position="-0.0946 0.0341 0.1480" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot">▲ Pedra do Papagaio de Lídice</span></button>
+  <button class="flag f-escola" slot="hotspot-p12" data-position="0.0661 0.0168 -0.1763" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot"><b>1</b><em> · C.M.E.D. Câmara Torres</em></span></button>
+  <button class="flag f-escola" style="--h:52px" slot="hotspot-p13" data-position="-0.0059 0.0186 -0.1674" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot"><b>2</b><em> · E. M. Getulândia</em></span></button>
+  <button class="flag f-escola" slot="hotspot-p14" data-position="-0.0586 0.0185 -0.1408" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot"><b>3</b><em> · E. M. Pouso Seco</em></span></button>
+  <button class="flag f-escola" style="--h:52px" slot="hotspot-p15" data-position="0.1060 0.0153 -0.1223" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot"><b>4</b><em> · E. M. Francisco Teixeira de Oliveira</em></span></button>
+  <button class="flag f-escola" slot="hotspot-p16" data-position="-0.1306 0.0295 -0.0883" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot"><b>5</b><em> · E. M. Sertão dos Hortelãs</em></span></button>
+  <button class="flag f-escola" slot="hotspot-p17" data-position="-0.0413 0.0155 -0.0783" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot"><b>6</b><em> · E. M. P. Raul Fonseca Carvalho</em></span></button>
+  <button class="flag f-escola" style="--h:52px" slot="hotspot-p18" data-position="-0.1347 0.0186 0.0534" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot"><b>7</b><em> · E. M. Aureliano Portugal</em></span></button>
+  <button class="flag f-escola" style="--h:52px" slot="hotspot-p19" data-position="-0.1184 0.0186 0.0654" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot"><b>8</b><em> · E. M. de Lídice</em></span></button>
+  <button class="flag f-escola" style="--h:52px" slot="hotspot-p20" data-position="0.0389 0.0185 0.0795" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot"><b>9</b><em> · E. M. Dr. Luiz Ascendino Dantas</em></span></button>
+  <button class="flag f-escola" slot="hotspot-p21" data-position="-0.1329 0.0185 0.1095" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot"><b>10</b><em> · E. M. Rio das Pedras</em></span></button>
+  <button slot="ar-button" class="ar-btn">Ver na mesa (RA)</button>
+</model-viewer>
+<div id="aviso">carregando camada…</div>
+
+<footer>
+  <div class="camadas" id="camadas">
+    <span>Camadas</span>
+    <button class="chip" data-c="pontos" aria-pressed="true"><i class="ck"></i>Pontos de referência</button>
+    <button class="chip" data-c="orto" aria-pressed="false"><i class="ck"></i>Satélite Sentinel-2 (2016)</button>
+    <button class="chip" data-c="escolas" aria-pressed="true"><i class="ck"></i>Escolas municipais</button>
+    <button class="chip" data-c="rios" aria-pressed="false"><i class="ck"></i>Rios e córregos</button>
+  </div>
+  <div class="leg"><span><span class="linha"></span>Limite municipal (IBGE, 2025)</span><span>Exagero vertical 1,5×</span><span>49 × 36 km</span></div>
+  Série Preservando o Nosso Quintal
+</footer>
+
+<script type="module">
+  const mv = document.getElementById('mv');
+  const aviso = document.getElementById('aviso');
+  const W = 4096, H = 2979;
+  const ordem = ['rios'];      // sobreposições, de baixo para cima
+  const arquivos = { base:'camadas/base.jpg', orto:'camadas/orto.jpg', limite:'camadas/limite.webp',
+    rios:'camadas/rios.webp' };
+  const ativo = { orto:false, rios:false };
+  const cache = {};
+  const carregar = n => cache[n] || (cache[n] = new Promise((ok, erro) => {
+    const im = new Image(); im.onload = () => ok(im); im.onerror = erro; im.src = arquivos[n];
+  }));
+  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  let material = null, versao = 0, urlAnterior = null;
+
+  async function compor() {
+    const minha = ++versao;
+    const nomes = [ativo.orto ? 'orto' : 'base', ...ordem.filter(n => ativo[n]), 'limite'];
+    const algoNovo = nomes.some(n => !cache[n]);
+    if (algoNovo) aviso.style.display = 'block';
+    let imgs;
+    try { imgs = await Promise.all(nomes.map(carregar)); }
+    catch (e) { aviso.textContent = 'não foi possível carregar a camada'; return; }
+    if (minha !== versao) return;
+    ctx.clearRect(0, 0, W, H);
+    for (const im of imgs) ctx.drawImage(im, 0, 0, W, H);
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
+    if (minha !== versao) return;
+    const url = URL.createObjectURL(blob);
+    const tex = await mv.createTexture(url);
+    if (minha !== versao) return;
+    material.pbrMetallicRoughness.baseColorTexture.setTexture(tex);
+    if (urlAnterior) URL.revokeObjectURL(urlAnterior);
+    urlAnterior = url;
+    aviso.style.display = 'none';
+  }
+
+  const acharMaterial = () => {
+    if (!material && mv.loaded && mv.model)
+      material = mv.model.materials.find(m => m.name !== 'bandeiras' && m.pbrMetallicRoughness.baseColorTexture.texture) || null;
+    return material;
+  };
+  mv.addEventListener('load', () => { acharMaterial(); if (Object.values(ativo).some(Boolean)) compor(); });
+  acharMaterial();
+  // Bandeiras 3D (dentro do modelo) só aparecem na realidade aumentada; na tela usamos as bandeiras da página
+  const matsBandeira = () => mv.model ? mv.model.materials.filter(m => ['bandeiras','hastes'].includes(m.name)) : [];
+  const verBandeiras3D = on => matsBandeira().forEach(m => {
+    const c = m.pbrMetallicRoughness.baseColorFactor; m.pbrMetallicRoughness.setBaseColorFactor([c[0], c[1], c[2], on ? 1 : 0]);
+  });
+  mv.addEventListener('load', () => verBandeiras3D(false));
+  if (mv.loaded) verBandeiras3D(false);
+  const pontosLigados = () => document.querySelector('[data-c=pontos]').getAttribute('aria-pressed') === 'true';
+  document.querySelector('.ar-btn').addEventListener('click', () => {
+    verBandeiras3D(pontosLigados());
+    setTimeout(() => verBandeiras3D(false), 15000);
+  }, true);
+  mv.addEventListener('ar-status', e => { if (e.detail.status === 'not-presenting') verBandeiras3D(false); });
+  let raio0 = null;
+  const distancia = () => {
+    const r = mv.getCameraOrbit().radius;
+    if (raio0 === null) raio0 = r;
+    mv.classList.toggle('longe', r > raio0 * 0.72);
+  };
+  mv.addEventListener('camera-change', distancia);
+  mv.addEventListener('load', () => { raio0 = null; distancia(); });
+
+  document.getElementById('camadas').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const c = b.dataset.c;
+    if (c === 'escolas') { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); mv.classList.toggle('sem-escolas', !on); return; }
+    if (c === 'pontos') { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); mv.classList.toggle('sem-pontos', !on); return; }
+    ativo[c] = !ativo[c];
+    b.setAttribute('aria-pressed', ativo[c]);
+    if (acharMaterial()) compor();
+  });
+</script>
+</body>
+</html>
