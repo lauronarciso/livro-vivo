@@ -79,7 +79,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.outputColorSpace=
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(36,1,0.01,10);
 const ALVO=new THREE.Vector3(0,0.01,0.02), DIR=new THREE.Vector3(0.0,0.82,0.9).normalize();
-const controls=new OrbitControls(camera,canvas); controls.enableDamping=true; controls.minDistance=.15; controls.maxDistance=3.5;
+const controls=new OrbitControls(camera,canvas); window.__c={camera,controls}; controls.enableDamping=true; controls.minDistance=.15; controls.maxDistance=3.5;
 controls.maxPolarAngle=Math.PI*0.47; controls.target.copy(ALVO);
 scene.add(new THREE.HemisphereLight(0xffffff,0x9a8f7a,1.5));
 const sol=new THREE.DirectionalLight(0xffffff,1.5); sol.position.set(-1,1.4,0.6); scene.add(sol);
@@ -201,7 +201,7 @@ function criarRotulos(){
   const add=(txt,x,z,cls,dy=0.008)=>{const el=document.createElement('div');el.className='rotulo '+cls;el.textContent=txt;box.appendChild(el);
     rot.push({el,v:new THREE.Vector3(x,altura(x,z)+dy,z),cls})};
   dados.rios.filter(r=>['Rio Piraí','Rio do Braço','Rio Pires','Rio Bálsamo','Rio Parado'].includes(r[0])).forEach(([n,x,z])=>add(n,x,z,'rio',n==='Rio Piraí'?0.016:0.008));
-  add('Represa de Ribeirão das Lajes',dados.represa[0],dados.represa[1],'represa',0.004);
+  add('Represa de Lajes',dados.represa[0],dados.represa[1],'represa',0.004);
   dados.lugares.forEach(([n,x,z,k])=>add(k==='town'?n.toUpperCase():n,x,z,k==='town'?'lugar sede':'lugar',0.006));
   add(`▲ ${dados.topo[0].toLocaleString('pt-BR')} m · ponto mais alto`,dados.topo[1],dados.topo[2],'pico',0.012);
   dados.escolas.forEach(([n,nome,x,z])=>{add(String(n),x,z,'escola',0.003);rot[rot.length-1].el.title=nome});
