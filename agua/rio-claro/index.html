@@ -37,6 +37,9 @@
   .pontos i{width:8px;height:8px;border-radius:50%;background:#d6cfbf}
   .pontos i.on{background:var(--agua)}
   .dica{position:fixed;right:14px;top:calc(84px + env(safe-area-inset-top));font-size:11.5px;color:var(--suave);background:rgba(255,255,255,.8);border-radius:10px;padding:5px 9px;pointer-events:none}
+  #rosa{position:fixed;left:14px;top:calc(84px + env(safe-area-inset-top));width:64px;height:64px;border:0;padding:0;background:rgba(255,255,255,.85);
+    border-radius:50%;box-shadow:0 2px 8px rgba(30,69,117,.18);cursor:pointer}
+  #rosa svg{width:100%;height:100%;display:block}
   .cred{position:fixed;left:0;right:0;bottom:2px;text-align:center;font-size:9.5px;color:#8a93a6;pointer-events:none}
   #carregando{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 15px system-ui;color:var(--suave)}
 </style>
@@ -49,6 +52,17 @@
   <img src="logo-pgp.png" alt="Programa Pequeno Guarda-Parque">
   <div><small>Programa Pequeno Guarda-Parque</small><h1>De onde vem a água?</h1><p>Município de Rio Claro – RJ</p></div>
 </header>
+<button id="rosa" title="Norte (toque para voltar à vista inicial)" aria-label="Rosa dos ventos — toque para voltar à vista inicial">
+<svg viewBox="-50 -50 100 100"><g id="rosaG">
+  <circle r="44" fill="none" stroke="#1e4575" stroke-width="1.5" opacity=".35"/>
+  <g fill="#1e4575" opacity=".45"><path d="M0,-30 L5,0 L0,30 L-5,0Z" transform="rotate(45)"/><path d="M0,-30 L5,0 L0,30 L-5,0Z" transform="rotate(-45)"/></g>
+  <path d="M0,-36 L8,0 L-8,0Z" fill="#c62828"/><path d="M0,36 L8,0 L-8,0Z" fill="#1e4575"/>
+  <path d="M-36,0 L0,-7 L0,7Z" fill="#9aa6bb"/><path d="M36,0 L0,-7 L0,7Z" fill="#9aa6bb"/>
+  <circle r="3.5" fill="#fff" stroke="#1e4575" stroke-width="1.5"/>
+  <g font-family="system-ui" font-weight="800" text-anchor="middle" dominant-baseline="central">
+    <text y="-41" font-size="13" fill="#c62828">N</text><text y="41" font-size="9" fill="#1e4575">S</text>
+    <text x="41" font-size="9" fill="#1e4575">L</text><text x="-41" font-size="9" fill="#1e4575">O</text></g>
+</g></svg></button>
 <div class="dica">Gire e aproxime com os dedos</div>
 <div id="rotulos"></div>
 <div class="cartao">
@@ -227,6 +241,8 @@ function mostrar(n){
 }
 document.getElementById('prox').onclick=()=>mostrar(passo===PASSOS.length-1?0:passo+1);
 document.getElementById('ant').onclick=()=>mostrar(passo-1);
+const rosaG=document.getElementById('rosaG');
+document.getElementById('rosa').onclick=()=>{tamanho.feito=0;tamanho()};   // volta à vista inicial, norte para cima
 
 /* ---------- animação ---------- */
 const relogio=new THREE.Clock(), tmp=new THREE.Vector3();
@@ -252,6 +268,8 @@ function animar(){
   nascMat.opacity=passo===2||passo===4?(0.55+0.45*Math.sin(relogio.elapsedTime*4)):0;
   renderer.render(scene,camera);
   const w=innerWidth,h=innerHeight;
+  const a0=controls.target.clone().project(camera), a1=controls.target.clone().add(new THREE.Vector3(0,0,-0.1)).project(camera);
+  const ang=Math.atan2((a1.x-a0.x)*w,(a1.y-a0.y)*h)*180/Math.PI; rosaG.setAttribute('transform',`rotate(${ang.toFixed(1)})`);
   rot.forEach(o=>{tmp.copy(o.v).project(camera);o.el.style.left=((tmp.x+1)/2*w)+'px';o.el.style.top=((1-tmp.y)/2*h)+'px';o.el.style.display=tmp.z<1?'':'none'});
 }
 </script>
