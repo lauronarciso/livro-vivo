@@ -64,12 +64,11 @@
   <p>Município de Rio Claro – RJ · relevo, rios e escolas municipais · gire, aproxime e incline com os dedos</p>
 </header>
 
-<model-viewer id="mv" src="rio-claro.glb?v=2" alt="Maquete 3D do relevo do município de Rio Claro (RJ), com as escolas municipais"
+<model-viewer id="mv" src="rio-claro.glb?v=3" alt="Maquete 3D do relevo do município de Rio Claro (RJ), com as escolas municipais"
   camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="4000" rotation-per-second="8deg"
   camera-orbit="8deg 50deg 72%" camera-target="auto auto 0.02m" field-of-view="30deg" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 88deg auto"
   shadow-intensity="1" shadow-softness="0.8" exposure="0.95" tone-mapping="neutral"
   ar ar-modes="scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
-  <button slot="hotspot-norte" class="hot" data-position="0 0.02 -0.235" data-normal="0 0 -1">N</button>
   <button class="flag f-cidade" style="--h:68px" slot="hotspot-p0" data-position="-0.0486 0.0167 -0.0839" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot">● Rio Claro</span></button>
   <button class="flag f-vila" slot="hotspot-p1" data-position="-0.1264 0.0187 0.0624" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot">• Lídice</span></button>
   <button class="flag f-vila" slot="hotspot-p2" data-position="0.1641 0.0162 0.0745" data-normal="0 1 0" tabindex="-1"><span class="pau"></span><span class="pe"></span><span class="rot">• Macundu</span></button>
@@ -148,7 +147,7 @@
 
   const acharMaterial = () => {
     if (!material && mv.loaded && mv.model)
-      material = mv.model.materials.find(m => m.name !== 'bandeiras' && m.pbrMetallicRoughness.baseColorTexture.texture) || null;
+      material = mv.model.materials.find(m => !['bandeiras','hastes','rosa'].includes(m.name) && m.pbrMetallicRoughness.baseColorTexture.texture) || null;
     return material;
   };
   mv.addEventListener('load', () => { acharMaterial(); if (Object.values(ativo).some(Boolean)) compor(); });
