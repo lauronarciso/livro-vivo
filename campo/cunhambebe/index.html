@@ -173,6 +173,16 @@ textarea{min-height:64px;resize:vertical}
 <div id="toast"></div>
 <div id="teste"></div>
 
+<script>
+// rede de segurança: mostra o erro na tela em vez de página em branco
+window.__erros=[];
+function __mostraErro(m){window.__erros.push(m);var d=document.getElementById('erroBox');if(!d){d=document.createElement('div');d.id='erroBox';
+  d.style.cssText='margin:14px;padding:12px;border-radius:10px;background:#f6dcd9;color:#8e2a1f;font:13px system-ui;word-break:break-word';
+  (document.querySelector('main')||document.body).prepend(d)}
+  d.innerHTML='<b>O app encontrou um erro.</b> Mande um print desta mensagem:<br><br>'+window.__erros.map(function(x){return String(x).replace(/</g,'&lt;')}).join('<br>')+'<br><br><small>'+navigator.userAgent.replace(/</g,'&lt;')+'</small><br><br><button onclick="location.reload()" style="padding:8px 14px;border:0;border-radius:8px;background:#1e4575;color:#fff">Recarregar</button>'}
+window.addEventListener('error',function(e){__mostraErro((e.message||'erro')+' ['+(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+']')});
+window.addEventListener('unhandledrejection',function(e){__mostraErro('Promessa: '+((e.reason&&(e.reason.message||e.reason.name))||e.reason))});
+</script>
 <script src="limites-pec.js"></script>
 <script src="especies-pec.js"></script>
 <script>
@@ -187,9 +197,9 @@ const $=id=>document.getElementById(id);
 let usuario=null; try{usuario=JSON.parse(localStorage.getItem('rc-pec-usuario'))}catch(e){}
 const endpoint=()=>localStorage.getItem('rc-pec-url')||ENDPOINT_PADRAO;
 let db;
-function abrirDB(){return new Promise((ok,erro)=>{const r=indexedDB.open('registro-campo-pec',1);
+function abrirDB(){return new Promise((ok,erro)=>{const tm=setTimeout(()=>erro(new Error('o banco não respondeu em 6 s')),6000);const r=indexedDB.open('registro-campo-pec',1);r.onblocked=()=>erro(new Error('banco bloqueado por outra aba'));
   r.onupgradeneeded=()=>r.result.createObjectStore('reg',{keyPath:'id'});
-  r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>erro(r.error)})}
+  r.onsuccess=()=>{clearTimeout(tm);db=r.result;ok()};r.onerror=()=>erro(r.error)})}
 function tx(modo,fn){return new Promise((ok,erro)=>{const t=db.transaction('reg',modo),s=t.objectStore('reg');const r=fn(s);
   t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>erro(t.error)})}
 const todos=()=>tx('readonly',s=>s.getAll());
@@ -436,7 +446,7 @@ function painelTeste(){const d=$('teste');d.style.display='block';
 function simular(o){if(!o){simulado=false;pos=null;ligarGPS();mostrarGPS();return}simulado=true;pos={lon:o[1],lat:o[2],acc:8,alt:620};mostrarGPS()}
 
 // ---------- início do app ----------
-abrirDB().then(()=>{ir(usuario?'inicio':'cadastro');iniciarGPS();if(TESTE)painelTeste();enviarFila()});
+abrirDB().then(()=>{ir(usuario?'inicio':'cadastro');iniciarGPS();if(TESTE)painelTeste();enviarFila()}).catch(e=>__mostraErro('Banco do celular (IndexedDB): '+(e&&(e.message||e.name)||e)));
 if('serviceWorker' in navigator&&!TESTE)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
