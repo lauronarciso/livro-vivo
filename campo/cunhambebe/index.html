@@ -73,8 +73,6 @@ textarea{min-height:64px;resize:vertical}
     <label for="cCargo">Cargo / função</label>
     <input id="cCargo" list="cargos" placeholder="Ex.: Guarda-parque">
     <datalist id="cargos"><option>Guarda-parque</option><option>Pesquisador(a)</option><option>Gestor(a) da UC</option><option>Analista ambiental</option><option>Monitor(a) ambiental</option><option>Estagiário(a)</option><option>Voluntário(a)</option></datalist>
-    <label for="cCodigo">Código da equipe</label>
-    <input id="cCodigo" autocapitalize="characters" placeholder="Fornecido pela coordenação">
     <button class="btn" onclick="salvarCadastro()">Entrar</button>
   </div>
 </section>
@@ -88,6 +86,11 @@ textarea{min-height:64px;resize:vertical}
   <div class="card" style="margin-top:12px">
     <div class="fila"><div><b id="filaTit">Nenhum registro ainda</b><div class="mudo" id="filaSub"></div></div>
       <button class="btn peq claro" id="btEnviarTodos" style="width:auto;margin:0" onclick="enviarFila(true)">Enviar</button></div>
+  </div>
+  <div class="card" id="instalar" style="display:none;border:2px solid var(--verde)">
+    <b>📲 Instale no celular para usar sem internet</b>
+    <p class="mudo" id="instTxt" style="margin:6px 0 0"></p>
+    <button class="btn verde peq" id="btInstalar" style="display:none" onclick="instalar()">Instalar no celular</button>
   </div>
   <div class="card lista" id="lista" style="display:none"></div>
 </section>
@@ -136,11 +139,6 @@ textarea{min-height:64px;resize:vertical}
     <h2>Configurações</h2>
     <p class="mudo" id="cfgUser"></p>
     <button class="btn claro" onclick="trocarUsuario()">Trocar usuário</button>
-    <button class="btn claro" onclick="limparEnviados()">Apagar do celular os já enviados</button>
-    <label for="cfgUrl">Endereço do servidor (Google Apps Script)</label>
-    <input id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec">
-    <p class="mudo">Só mexa aqui se a coordenação pedir. Em branco = endereço padrão do app.</p>
-    <button class="btn" onclick="salvarConfig()">Salvar</button>
     <button class="btn claro peq" onclick="ir('inicio')">Voltar</button>
   </div>
   <p class="mudo" style="text-align:center">Série Preservando o Nosso Quintal · Editora Naturalistas</p>
@@ -153,7 +151,8 @@ textarea{min-height:64px;resize:vertical}
 <script>
 // ===== Endereço do Apps Script (preencher após implantar) =====
 const ENDPOINT_PADRAO='';
-const VERSAO='v1';
+const VERSAO='v2';
+const CHAVE='PEC-NATURALISTAS-2026'; // igual à do Apps Script
 const TESTE=new URLSearchParams(location.search).has('teste');
 const $=id=>document.getElementById(id);
 
@@ -206,19 +205,19 @@ function fmtData(d){return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFul
 function ir(t){document.querySelectorAll('.tela').forEach(e=>e.classList.remove('on'));$('t-'+t).classList.add('on');scrollTo(0,0);
   $('btConfig').style.display=usuario?'':'none';
   if(t==='inicio')desenharInicio();
-  if(t==='config'){$('cfgUser').textContent=usuario?('Conectado como '+usuario.nome+' — '+usuario.cargo):'';$('cfgUrl').value=localStorage.getItem('rc-pec-url')||''}
+  if(t==='config'){$('cfgUser').textContent=usuario?('Conectado como '+usuario.nome+' — '+usuario.cargo):''}
   if(t==='foto')mostrarGPS();}
 function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||2800)}
 
-function salvarCadastro(){const nome=$('cNome').value.trim(),cargo=$('cCargo').value.trim(),codigo=$('cCodigo').value.trim().toUpperCase();
-  if(nome.length<3){toast('Escreva seu nome');return} if(!cargo){toast('Escreva seu cargo');return} if(!codigo){toast('Escreva o código da equipe');return}
-  usuario={nome,cargo,codigo};localStorage.setItem('rc-pec-usuario',JSON.stringify(usuario));ir('inicio');enviarFila()}
+function salvarCadastro(){const nome=$('cNome').value.trim(),cargo=$('cCargo').value.trim();
+  if(nome.length<3){toast('Escreva seu nome');return} if(!cargo){toast('Escreva seu cargo');return}
+  usuario={nome,cargo};localStorage.setItem('rc-pec-usuario',JSON.stringify(usuario));ir('inicio');enviarFila()}
 function trocarUsuario(){if(!confirm('Trocar o usuário deste celular? Registros ainda não enviados continuam guardados.'))return;
-  localStorage.removeItem('rc-pec-usuario');usuario=null;$('cNome').value='';$('cCargo').value='';$('cCodigo').value='';ir('cadastro')}
-function salvarConfig(){const u=$('cfgUrl').value.trim();if(u)localStorage.setItem('rc-pec-url',u);else localStorage.removeItem('rc-pec-url');toast('Salvo');ir('inicio');enviarFila()}
+  localStorage.removeItem('rc-pec-usuario');usuario=null;$('cNome').value='';$('cCargo').value='';ir('cadastro')}
 
 // ---------- início ----------
 async function desenharInicio(){
+  mostrarInstalar();
   $('ola').textContent='Olá, '+usuario.nome.split(' ')[0]+' · '+usuario.cargo;mostrarGPS();
   const rs=(await todos()).sort((a,b)=>b.criado.localeCompare(a.criado));
   const pend=rs.filter(r=>!r.enviado).length;
@@ -305,12 +304,12 @@ async function enviarFila(avisar){
   enviando=true;if($('t-inicio').classList.contains('on'))desenharInicio();
   let ok=0,falha='';
   for(const r of pend){
-    try{const corpo={codigo:usuario.codigo,id:r.id,criado:r.criado,dataLocal:r.dataLocal,autor:r.autor,cargo:r.cargo,especie:r.especie,obs:r.obs,
+    try{const corpo={codigo:CHAVE,id:r.id,criado:r.criado,dataLocal:r.dataLocal,autor:r.autor,cargo:r.cargo,especie:r.especie,obs:r.obs,
         situacao:CURTO_SIT[r.situacao],local:NOME_SIT[r.situacao],lat:r.lat,lon:r.lon,acc:r.acc,alt:r.alt,teste:r.teste,versao:VERSAO,
         foto:r.foto.split(',')[1],original:r.original.split(',')[1]};
       const resp=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(corpo)});
       const j=await resp.json();
-      if(!j.ok){falha=j.erro==='codigo'?'Código da equipe não aceito. Confira em Configurações › Trocar usuário.':('Erro do servidor: '+(j.erro||'?'));break}
+      if(!j.ok){falha=j.erro==='codigo'?'Servidor recusou o envio (chave). Avise a coordenação.':('Erro do servidor: '+(j.erro||'?'));break}
       r.enviado=true;r.enviadoEm=new Date().toISOString();r.link=j.link||'';
       // guarda só a miniatura depois de enviado (libera espaço)
       r.original='';r.foto='';await gravar(r);ok++;
@@ -320,11 +319,21 @@ async function enviarFila(avisar){
   if($('t-inicio').classList.contains('on'))desenharInicio();
   if(falha&&avisar)toast(falha,4500);else if(ok)toast(ok>1?ok+' registros enviados ✓':'Registro enviado ✓');
 }
-async function limparEnviados(){const rs=(await todos()).filter(r=>r.enviado);if(!rs.length){toast('Nada para apagar');return}
-  if(!confirm('Apagar deste celular '+rs.length+' registro(s) já enviados? Eles continuam no Drive.'))return;
-  for(const r of rs)await apagar(r.id);toast('Apagados');ir('inicio')}
 addEventListener('online',()=>enviarFila());
 setInterval(()=>enviarFila(),120000);
+
+// ---------- instalar como app ----------
+let pedidoInstalar=null;
+const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ehIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function mostrarInstalar(){const c=$('instalar');if(instalado()){c.style.display='none';return}
+  c.style.display='';
+  if(pedidoInstalar){$('instTxt').textContent='Instale uma vez, com internet. Depois o app abre mesmo sem sinal na mata.';$('btInstalar').style.display=''}
+  else if(ehIOS){$('instTxt').innerHTML='No <b>Safari</b>, toque em <b>Compartilhar</b> (quadrado com seta ↑) e depois em <b>Adicionar à Tela de Início</b>. Faça isso com internet; depois o app abre mesmo sem sinal.';$('btInstalar').style.display='none'}
+  else{$('instTxt').innerHTML='No <b>Chrome</b>, toque no menu <b>⋮</b> e depois em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>). Faça isso com internet; depois o app abre mesmo sem sinal.';$('btInstalar').style.display='none'}}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedidoInstalar=e;mostrarInstalar()});
+addEventListener('appinstalled',()=>{pedidoInstalar=null;mostrarInstalar();toast('App instalado ✓')});
+async function instalar(){if(!pedidoInstalar)return;pedidoInstalar.prompt();await pedidoInstalar.userChoice;pedidoInstalar=null;mostrarInstalar()}
 
 // ---------- modo teste ----------
 function painelTeste(){const d=$('teste');d.style.display='block';
@@ -333,7 +342,7 @@ function painelTeste(){const d=$('teste');d.style.display='block';
 function simular(o){if(!o){simulado=false;pos=null;ligarGPS();mostrarGPS();return}simulado=true;pos={lon:o[1],lat:o[2],acc:8,alt:620};mostrarGPS()}
 
 // ---------- início do app ----------
-abrirDB().then(()=>{if(TESTE&&!usuario){$('cCodigo').value='DEMO'}ir(usuario?'inicio':'cadastro');ligarGPS();if(TESTE)painelTeste();enviarFila()});
+abrirDB().then(()=>{ir(usuario?'inicio':'cadastro');ligarGPS();if(TESTE)painelTeste();enviarFila()});
 if('serviceWorker' in navigator&&!TESTE)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
