@@ -210,7 +210,9 @@ function tentarGPS(){gpsErro='';gpsNegado=false;pos=null;mostrarGPS();
   navigator.geolocation.getCurrentPosition(()=>{},()=>{},{enableHighAccuracy:true,timeout:20000});ligarGPS()}
 function ajudaGPS(){
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  return ios?'<b>Para liberar no iPhone:</b><br>1. <b>Ajustes › Privacidade e Segurança › Serviços de Localização</b>: deixe ligado.<br>2. Nessa mesma tela, desça até <b>Sites do Safari</b> e escolha <b>Durante o Uso</b>; ligue <b>Localização Exata</b>.<br>3. Em <b>Ajustes › Apps › Safari › Localização</b>, escolha <b>Perguntar</b> ou <b>Permitir</b>.<br>4. Feche o app por completo (deslize para cima) e abra de novo; se perguntar, toque em <b>Permitir</b>.'
+  const sa=instalado()&&ios;
+  return ios?('<b>Para liberar no iPhone:</b><br>1. <b>Ajustes › Privacidade e Segurança › Serviços de Localização</b> ligado; em <b>Sites do Safari</b>: <b>Durante o Uso</b> e <b>Localização Precisa</b>.<br>2. Abra este endereço no <b>Safari</b>, toque em <b>aA › Configurações do Site › Localização › Permitir</b> e recarregue.'
+    +(sa?'<br>3. Se no Safari funcionar e aqui não: o app instalado guardou o bloqueio. <b>Antes, envie os registros pendentes.</b> Depois segure o ícone › <b>Remover App</b>, e no Safari › <b>Compartilhar › Adicionar à Tela de Início</b>. Ao abrir, toque em <b>Permitir</b>.<br><b style="color:#8e2a1f">Apagar o ícone apaga registros ainda não enviados.</b>':'<br>3. Toque em <b>Tentar de novo</b>; se perguntar, <b>Permitir</b>.'))
     :'<b>Para liberar no Android:</b><br>1. Ligue a <b>Localização</b> do celular (puxe a barra de cima) e a <b>Localização precisa</b>.<br>2. No Chrome: cadeado ao lado do endereço › <b>Permissões › Localização › Permitir</b>.<br>3. Se o app já está instalado: segure o ícone › <b>Informações do app › Permissões › Localização › Permitir</b>.<br>4. Toque em <b>Tentar de novo</b>.'}
 function mostrarGPS(){
   const s=situacao(pos);
