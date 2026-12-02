@@ -171,7 +171,7 @@ textarea{min-height:64px;resize:vertical}
 <script>
 // ===== Endereço do Apps Script (preencher após implantar) =====
 const ENDPOINT_PADRAO='';
-const VERSAO='v3';
+const VERSAO='v4';
 const CHAVE='PEC-NATURALISTAS-2026'; // igual à do Apps Script
 const TESTE=new URLSearchParams(location.search).has('teste');
 const $=id=>document.getElementById(id);
@@ -197,13 +197,14 @@ const NOME_SIT={PEC:'Parque Estadual Cunhambebe',ZA:'Zona de Amortecimento · PE
 const CURTO_SIT={PEC:'PEC',ZA:'ZA',FORA:'Fora',SEMGPS:'Sem GPS'};
 
 let pos=null,watch=null,simulado=false;
-let gpsPedido=false;
+let gpsPedido=false,gpsDiag='';
+function diag(e){gpsDiag='Diagnóstico: erro '+e.code+' ('+(e.message||'sem mensagem')+') · '+(instalado()?'app da tela inicial':'navegador')+' · '+(window.isSecureContext?'https':'sem https')+' · v'+VERSAO;}
 // pedido feito no toque do usuário (o iPhone exige isso nos apps da tela inicial)
 function ativarGPS(){if(!('geolocation' in navigator))return;gpsPedido=true;gpsErro='';gpsNegado=false;
   $('gpsTit').textContent='Procurando sinal de GPS…';$('btAtivarGPS').style.display='none';
   navigator.geolocation.getCurrentPosition(g=>{try{localStorage.setItem('rc-pec-gps','1')}catch(e){}
       pos={lat:g.coords.latitude,lon:g.coords.longitude,acc:Math.round(g.coords.accuracy),alt:g.coords.altitude!=null?Math.round(g.coords.altitude):null,t:Date.now()};mostrarGPS();ligarGPS()},
-    e=>{gpsNegado=e.code===1;gpsErro=gpsNegado?'Localização bloqueada':'Sem sinal de GPS';mostrarGPS();if(!gpsNegado)ligarGPS()},
+    e=>{diag(e);gpsNegado=e.code===1;gpsErro=gpsNegado?'Localização bloqueada':'Sem sinal de GPS';mostrarGPS();if(!gpsNegado)ligarGPS()},
     {enableHighAccuracy:true,timeout:30000,maximumAge:0})}
 async function iniciarGPS(){
   let ok=false;try{ok=localStorage.getItem('rc-pec-gps')==='1'}catch(e){}
@@ -216,7 +217,7 @@ function ligarGPS(){
   watch=navigator.geolocation.watchPosition(g=>{if(simulado)return;
     try{localStorage.setItem('rc-pec-gps','1')}catch(e){}
     pos={lat:g.coords.latitude,lon:g.coords.longitude,acc:Math.round(g.coords.accuracy),alt:g.coords.altitude!=null?Math.round(g.coords.altitude):null,t:Date.now()};mostrarGPS()},
-    e=>{if(e.code!==1&&pos)return;gpsNegado=e.code===1;gpsErro=gpsNegado?'Localização bloqueada':'Sem sinal de GPS';mostrarGPS()},
+    e=>{diag(e);if(e.code!==1&&pos)return;gpsNegado=e.code===1;gpsErro=gpsNegado?'Localização bloqueada':'Sem sinal de GPS';mostrarGPS()},
     {enableHighAccuracy:true,maximumAge:5000,timeout:30000});
 }
 let gpsErro='',gpsNegado=false;
@@ -234,7 +235,7 @@ function mostrarGPS(){
     else{$('gpsTit'+k).textContent=NOME_SIT[s];$('gpsSub'+k).textContent=fmtCoord(pos)+' · precisão ±'+pos.acc+' m'}}
   const esperando=!gpsPedido&&!pos&&!simulado;$('btAtivarGPS').style.display=esperando?'':'none';
   if(esperando){$('gpsTit').textContent='Localização desligada';$('gpsSub').textContent='Toque no botão e depois em Permitir';if($('gpsTit2')){$('gpsTit2').textContent='Localização desligada';$('gpsSub2').textContent='Volte ao início e toque em Ativar localização'}}
-  $('gpsAjuda').style.display=gpsNegado&&!pos?'':'none';if(gpsNegado)$('gpsAjudaTxt').innerHTML=ajudaGPS();
+  $('gpsAjuda').style.display=gpsNegado&&!pos?'':'none';if(gpsNegado)$('gpsAjudaTxt').innerHTML=ajudaGPS()+'<br><br><span style="font-size:11px;color:#888">'+esc(gpsDiag)+'</span>';
   if(gpsNegado&&!pos){$('gpsSub').textContent='O celular não deixou o app ver o GPS';if($('gpsSub2'))$('gpsSub2').textContent='Volte ao início para ver como liberar'}
   const av=$('fAviso');
   if(!pos){av.style.display='';av.textContent='Ainda sem localização. Você pode tirar a foto, mas o registro ficará sem coordenada.'}
