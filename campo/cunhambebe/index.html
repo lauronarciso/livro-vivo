@@ -298,6 +298,8 @@ async function enviarFila(avisar){
   if(enviando||!usuario)return;const url=endpoint();
   const pend=(await todos()).filter(r=>!r.enviado).sort((a,b)=>a.criado.localeCompare(b.criado));
   if(!pend.length)return;
+  if(!url&&TESTE){for(const r of pend){r.enviado=true;r.enviadoEm=new Date().toISOString();r.original='';r.foto='';await gravar(r)}
+    if($('t-inicio').classList.contains('on'))desenharInicio();toast('DEMONSTRAÇÃO: envio simulado ✓ (nada foi para o Drive)',3800);return}
   if(!url){if(avisar)toast('Servidor ainda não configurado. Os registros ficam guardados no celular.',4000);return}
   if(!navigator.onLine){if(avisar)toast('Sem internet. Os registros ficam guardados.',3500);return}
   enviando=true;if($('t-inicio').classList.contains('on'))desenharInicio();
@@ -331,7 +333,7 @@ function painelTeste(){const d=$('teste');d.style.display='block';
 function simular(o){if(!o){simulado=false;pos=null;ligarGPS();mostrarGPS();return}simulado=true;pos={lon:o[1],lat:o[2],acc:8,alt:620};mostrarGPS()}
 
 // ---------- início do app ----------
-abrirDB().then(()=>{ir(usuario?'inicio':'cadastro');ligarGPS();if(TESTE)painelTeste();enviarFila()});
+abrirDB().then(()=>{if(TESTE&&!usuario){$('cCodigo').value='DEMO'}ir(usuario?'inicio':'cadastro');ligarGPS();if(TESTE)painelTeste();enviarFila()});
 if('serviceWorker' in navigator&&!TESTE)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
