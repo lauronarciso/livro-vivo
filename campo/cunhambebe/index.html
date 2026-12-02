@@ -89,6 +89,7 @@ textarea{min-height:64px;resize:vertical}
 <section class="tela" id="t-inicio">
   <div class="card"><div class="passo" id="ola"></div>
     <div class="gps" id="gpsBox"><div class="bola"></div><div><b id="gpsTit">Procurando sinal de GPS…</b><span id="gpsSub">Deixe o céu à vista, se puder</span></div></div>
+    <button class="btn verde peq" id="btAtivarGPS" style="display:none" onclick="ativarGPS()">📍 Ativar localização</button>
     <div id="gpsAjuda" style="display:none">
       <div class="mudo" id="gpsAjudaTxt" style="margin-top:12px;background:#f4f2ec;border-radius:10px;padding:10px 12px"></div>
       <button class="btn peq" onclick="tentarGPS()">Tentar de novo</button>
@@ -196,18 +197,30 @@ const NOME_SIT={PEC:'Parque Estadual Cunhambebe',ZA:'Zona de Amortecimento · PE
 const CURTO_SIT={PEC:'PEC',ZA:'ZA',FORA:'Fora',SEMGPS:'Sem GPS'};
 
 let pos=null,watch=null,simulado=false;
+let gpsPedido=false;
+// pedido feito no toque do usuário (o iPhone exige isso nos apps da tela inicial)
+function ativarGPS(){if(!('geolocation' in navigator))return;gpsPedido=true;gpsErro='';gpsNegado=false;
+  $('gpsTit').textContent='Procurando sinal de GPS…';$('btAtivarGPS').style.display='none';
+  navigator.geolocation.getCurrentPosition(g=>{try{localStorage.setItem('rc-pec-gps','1')}catch(e){}
+      pos={lat:g.coords.latitude,lon:g.coords.longitude,acc:Math.round(g.coords.accuracy),alt:g.coords.altitude!=null?Math.round(g.coords.altitude):null,t:Date.now()};mostrarGPS();ligarGPS()},
+    e=>{gpsNegado=e.code===1;gpsErro=gpsNegado?'Localização bloqueada':'Sem sinal de GPS';mostrarGPS();if(!gpsNegado)ligarGPS()},
+    {enableHighAccuracy:true,timeout:30000,maximumAge:0})}
+async function iniciarGPS(){
+  let ok=false;try{ok=localStorage.getItem('rc-pec-gps')==='1'}catch(e){}
+  if(!ok&&navigator.permissions&&navigator.permissions.query){try{ok=(await navigator.permissions.query({name:'geolocation'})).state==='granted'}catch(e){}}
+  if(ok){gpsPedido=true;ligarGPS()}else mostrarGPS()}
 function ligarGPS(){
-  if(simulado)return;
+  if(simulado)return;gpsPedido=true;
   if(!('geolocation' in navigator)){mostrarGPS();return}
   if(watch!==null)navigator.geolocation.clearWatch(watch);
   watch=navigator.geolocation.watchPosition(g=>{if(simulado)return;
+    try{localStorage.setItem('rc-pec-gps','1')}catch(e){}
     pos={lat:g.coords.latitude,lon:g.coords.longitude,acc:Math.round(g.coords.accuracy),alt:g.coords.altitude!=null?Math.round(g.coords.altitude):null,t:Date.now()};mostrarGPS()},
-    e=>{gpsNegado=e.code===1;gpsErro=gpsNegado?'Localização bloqueada':'Sem sinal de GPS';mostrarGPS()},
+    e=>{if(e.code!==1&&pos)return;gpsNegado=e.code===1;gpsErro=gpsNegado?'Localização bloqueada':'Sem sinal de GPS';mostrarGPS()},
     {enableHighAccuracy:true,maximumAge:5000,timeout:30000});
 }
 let gpsErro='',gpsNegado=false;
-function tentarGPS(){gpsErro='';gpsNegado=false;pos=null;mostrarGPS();
-  navigator.geolocation.getCurrentPosition(()=>{},()=>{},{enableHighAccuracy:true,timeout:20000});ligarGPS()}
+function tentarGPS(){pos=null;ativarGPS()}
 function ajudaGPS(){
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const sa=instalado()&&ios;
@@ -219,6 +232,8 @@ function mostrarGPS(){
   for(const k of ['','2']){const box=$('gpsBox'+k);if(!box)continue;box.className='gps '+s;
     if(!pos){$('gpsTit'+k).textContent=gpsErro||'Procurando sinal de GPS…';$('gpsSub'+k).textContent=gpsErro?'Verifique a localização do celular':'Deixe o céu à vista, se puder'}
     else{$('gpsTit'+k).textContent=NOME_SIT[s];$('gpsSub'+k).textContent=fmtCoord(pos)+' · precisão ±'+pos.acc+' m'}}
+  const esperando=!gpsPedido&&!pos&&!simulado;$('btAtivarGPS').style.display=esperando?'':'none';
+  if(esperando){$('gpsTit').textContent='Localização desligada';$('gpsSub').textContent='Toque no botão e depois em Permitir';if($('gpsTit2')){$('gpsTit2').textContent='Localização desligada';$('gpsSub2').textContent='Volte ao início e toque em Ativar localização'}}
   $('gpsAjuda').style.display=gpsNegado&&!pos?'':'none';if(gpsNegado)$('gpsAjudaTxt').innerHTML=ajudaGPS();
   if(gpsNegado&&!pos){$('gpsSub').textContent='O celular não deixou o app ver o GPS';if($('gpsSub2'))$('gpsSub2').textContent='Volte ao início para ver como liberar'}
   const av=$('fAviso');
@@ -240,7 +255,7 @@ function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');cl
 
 function salvarCadastro(){const nome=$('cNome').value.trim(),cargo=$('cCargo').value.trim();
   if(nome.length<3){toast('Escreva seu nome');return} if(!cargo){toast('Escreva seu cargo');return}
-  usuario={nome,cargo};localStorage.setItem('rc-pec-usuario',JSON.stringify(usuario));ir('inicio');enviarFila()}
+  usuario={nome,cargo};localStorage.setItem('rc-pec-usuario',JSON.stringify(usuario));if(!pos&&!simulado)ativarGPS();ir('inicio');enviarFila()}
 function trocarUsuario(){if(!confirm('Trocar o usuário deste celular? Registros ainda não enviados continuam guardados.'))return;
   localStorage.removeItem('rc-pec-usuario');usuario=null;$('cNome').value='';$('cCargo').value='';ir('cadastro')}
 
@@ -396,7 +411,7 @@ function painelTeste(){const d=$('teste');d.style.display='block';
 function simular(o){if(!o){simulado=false;pos=null;ligarGPS();mostrarGPS();return}simulado=true;pos={lon:o[1],lat:o[2],acc:8,alt:620};mostrarGPS()}
 
 // ---------- início do app ----------
-abrirDB().then(()=>{ir(usuario?'inicio':'cadastro');ligarGPS();if(TESTE)painelTeste();enviarFila()});
+abrirDB().then(()=>{ir(usuario?'inicio':'cadastro');iniciarGPS();if(TESTE)painelTeste();enviarFila()});
 if('serviceWorker' in navigator&&!TESTE)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
