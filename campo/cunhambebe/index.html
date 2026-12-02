@@ -89,6 +89,10 @@ textarea{min-height:64px;resize:vertical}
 <section class="tela" id="t-inicio">
   <div class="card"><div class="passo" id="ola"></div>
     <div class="gps" id="gpsBox"><div class="bola"></div><div><b id="gpsTit">Procurando sinal de GPS…</b><span id="gpsSub">Deixe o céu à vista, se puder</span></div></div>
+    <div id="gpsAjuda" style="display:none">
+      <div class="mudo" id="gpsAjudaTxt" style="margin-top:12px;background:#f4f2ec;border-radius:10px;padding:10px 12px"></div>
+      <button class="btn peq" onclick="tentarGPS()">Tentar de novo</button>
+    </div>
   </div>
   <button class="btn verde" onclick="novoRegistro()" style="font-size:19px;padding:18px">＋ Novo registro</button>
   <div class="card" style="margin-top:12px">
@@ -198,15 +202,23 @@ function ligarGPS(){
   if(watch!==null)navigator.geolocation.clearWatch(watch);
   watch=navigator.geolocation.watchPosition(g=>{if(simulado)return;
     pos={lat:g.coords.latitude,lon:g.coords.longitude,acc:Math.round(g.coords.accuracy),alt:g.coords.altitude!=null?Math.round(g.coords.altitude):null,t:Date.now()};mostrarGPS()},
-    e=>{gpsErro=e.code===1?'Permissão de localização negada':'Sem sinal de GPS';mostrarGPS()},
+    e=>{gpsNegado=e.code===1;gpsErro=gpsNegado?'Localização bloqueada':'Sem sinal de GPS';mostrarGPS()},
     {enableHighAccuracy:true,maximumAge:5000,timeout:30000});
 }
-let gpsErro='';
+let gpsErro='',gpsNegado=false;
+function tentarGPS(){gpsErro='';gpsNegado=false;pos=null;mostrarGPS();
+  navigator.geolocation.getCurrentPosition(()=>{},()=>{},{enableHighAccuracy:true,timeout:20000});ligarGPS()}
+function ajudaGPS(){
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  return ios?'<b>Para liberar no iPhone:</b><br>1. <b>Ajustes › Privacidade e Segurança › Serviços de Localização</b>: deixe ligado.<br>2. Nessa mesma tela, desça até <b>Sites do Safari</b> e escolha <b>Durante o Uso</b>; ligue <b>Localização Exata</b>.<br>3. Em <b>Ajustes › Apps › Safari › Localização</b>, escolha <b>Perguntar</b> ou <b>Permitir</b>.<br>4. Feche o app por completo (deslize para cima) e abra de novo; se perguntar, toque em <b>Permitir</b>.'
+    :'<b>Para liberar no Android:</b><br>1. Ligue a <b>Localização</b> do celular (puxe a barra de cima) e a <b>Localização precisa</b>.<br>2. No Chrome: cadeado ao lado do endereço › <b>Permissões › Localização › Permitir</b>.<br>3. Se o app já está instalado: segure o ícone › <b>Informações do app › Permissões › Localização › Permitir</b>.<br>4. Toque em <b>Tentar de novo</b>.'}
 function mostrarGPS(){
   const s=situacao(pos);
   for(const k of ['','2']){const box=$('gpsBox'+k);if(!box)continue;box.className='gps '+s;
     if(!pos){$('gpsTit'+k).textContent=gpsErro||'Procurando sinal de GPS…';$('gpsSub'+k).textContent=gpsErro?'Verifique a localização do celular':'Deixe o céu à vista, se puder'}
     else{$('gpsTit'+k).textContent=NOME_SIT[s];$('gpsSub'+k).textContent=fmtCoord(pos)+' · precisão ±'+pos.acc+' m'}}
+  $('gpsAjuda').style.display=gpsNegado&&!pos?'':'none';if(gpsNegado)$('gpsAjudaTxt').innerHTML=ajudaGPS();
+  if(gpsNegado&&!pos){$('gpsSub').textContent='O celular não deixou o app ver o GPS';if($('gpsSub2'))$('gpsSub2').textContent='Volte ao início para ver como liberar'}
   const av=$('fAviso');
   if(!pos){av.style.display='';av.textContent='Ainda sem localização. Você pode tirar a foto, mas o registro ficará sem coordenada.'}
   else if(pos.acc>100){av.style.display='';av.textContent='GPS impreciso (±'+pos.acc+' m). Se der, espere alguns segundos para melhorar.'}
