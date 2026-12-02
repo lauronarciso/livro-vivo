@@ -197,7 +197,7 @@ window.addEventListener('unhandledrejection',function(e){__mostraErro('Promessa:
 <script>
 // ===== Endereço do Apps Script (preencher após implantar) =====
 const ENDPOINT_PADRAO='';
-const VERSAO='v5';
+const VERSAO='v6';
 const CHAVE='PEC-REGISTRO-2026'; // igual à do Apps Script
 const TESTE=new URLSearchParams(location.search).has('teste');
 const $=id=>document.getElementById(id);
@@ -380,11 +380,17 @@ function compor(img,{especie,sit,p,quando}){
     {t:NOME_SIT[sit]+(TESTE?'  [TESTE]':''),font:`600 ${f}px system-ui,sans-serif`},
     {t:(p?fmtCoord(p)+'  (±'+p.acc+' m)'+(p.alt!=null?'  ·  alt. '+p.alt+' m':''):'sem coordenada')+'  ·  '+fmtData(quando),font:`500 ${f*.9}px system-ui,sans-serif`},
     {t:usuario.nome+' — '+usuario.cargo,font:`500 ${f*.85}px system-ui,sans-serif`}];
-  const alt=[f*1.35,f,f*.9,f*.85].reduce((a,b)=>a+b*1.32,0), faixa=Math.max(alt,logo)+m*2;
+  const cat=(NA_LISTA.get(semAc(especie))||{}).c||'', NOMECAT={CR:'Criticamente em Perigo',EN:'Em Perigo',VU:'Vulnerável'};
+  const selo=cat?f*1.25:0;
+  const alt=[f*1.35,f,f*.9,f*.85].reduce((a,b)=>a+b*1.32,0)+selo, faixa=Math.max(alt,logo)+m*2;
   const gr=g.createLinearGradient(0,H-faixa-f*2,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.3,'rgba(0,0,0,.45)');gr.addColorStop(1,'rgba(0,0,0,.72)');
   g.fillStyle=gr;g.fillRect(0,H-faixa-f*2,W,faixa+f*2);
   g.fillStyle='#fff';g.textBaseline='top';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=f*.25;
   let y=H-m-alt;const maxW=W-m*3-logo;
+  if(cat){const txt='ESPÉCIE AMEAÇADA · '+cat+' · '+(NOMECAT[cat]||'');g.font=`800 ${f*.78}px system-ui,sans-serif`;
+    const tw=g.measureText(txt).width,ph=f*1.0,pw=tw+f*1.1,r=ph/2;g.save();g.shadowBlur=0;g.fillStyle='#c0392b';
+    g.beginPath();g.moveTo(m+r,y);g.lineTo(m+pw-r,y);g.arc(m+pw-r,y+r,r,-Math.PI/2,Math.PI/2);g.lineTo(m+r,y+ph);g.arc(m+r,y+r,r,Math.PI/2,Math.PI*1.5);g.fill();
+    g.fillStyle='#fff';g.textBaseline='middle';g.fillText(txt,m+f*.55,y+ph/2+f*.03);g.restore();g.textBaseline='top';y+=selo}
   for(const [i,l] of linhas.entries()){g.font=l.font;let t=l.t;while(g.measureText(t).width>maxW&&t.length>4)t=t.slice(0,-2)+'…';g.globalAlpha=i===0?1:.92;g.fillText(t,m,y);y+=[1.35,1,.9,.85][i]*f*1.32}
   g.globalAlpha=.88;g.shadowBlur=0;if(LOGO.complete&&LOGO.naturalWidth)g.drawImage(LOGO,W-m-logo,H-m-logo,logo,logo);g.globalAlpha=1;
   return c.toDataURL('image/jpeg',.88)}
