@@ -95,11 +95,6 @@ textarea{min-height:64px;resize:vertical}
     <div class="fila"><div><b id="filaTit">Nenhum registro ainda</b><div class="mudo" id="filaSub"></div></div>
       <button class="btn peq claro" id="btEnviarTodos" style="width:auto;margin:0" onclick="enviarFila(true)">Enviar</button></div>
   </div>
-  <div class="card" id="instalar" style="display:none;border:2px solid var(--verde)">
-    <b>📲 Instale no celular para usar sem internet</b>
-    <p class="mudo" id="instTxt" style="margin:6px 0 0"></p>
-    <button class="btn verde peq" id="btInstalar" style="display:none" onclick="instalar()">Instalar no celular</button>
-  </div>
   <div class="card lista" id="lista" style="display:none"></div>
 </section>
 
@@ -148,8 +143,18 @@ textarea{min-height:64px;resize:vertical}
     <h2>Configurações</h2>
     <p class="mudo" id="cfgUser"></p>
     <button class="btn claro" onclick="trocarUsuario()">Trocar usuário</button>
-    <button class="btn claro peq" onclick="ir('inicio')">Voltar</button>
   </div>
+  <div class="card" id="instalar" style="display:none">
+    <h2 style="font-size:16px;margin:0">📲 Instalar no celular (uso sem internet)</h2>
+    <p class="mudo" id="instTxt" style="margin:6px 0 0"></p>
+    <button class="btn verde peq" id="btInstalar" style="display:none" onclick="instalar()">Instalar no celular</button>
+  </div>
+  <div class="card">
+    <h2 style="font-size:16px">Nomes recentes</h2>
+    <p class="mudo" id="histTxt" style="margin:0"></p>
+    <button class="btn claro peq" onclick="limparHistorico()">Limpar nomes recentes</button>
+  </div>
+  <button class="btn peq" onclick="ir('inicio')">Voltar</button>
   <p class="mudo" style="text-align:center">Série Preservando o Nosso Quintal · Editora Naturalistas</p>
 </section>
 </main>
@@ -215,7 +220,7 @@ function fmtData(d){return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFul
 function ir(t){document.querySelectorAll('.tela').forEach(e=>e.classList.remove('on'));$('t-'+t).classList.add('on');scrollTo(0,0);
   $('btConfig').style.display=usuario?'':'none';
   if(t==='inicio')desenharInicio();
-  if(t==='config'){$('cfgUser').textContent=usuario?('Conectado como '+usuario.nome+' — '+usuario.cargo):''}
+  if(t==='config'){mostrarInstalar();const n=historico().length;$('histTxt').textContent=n?((n===1?'O último nome usado aparece':'Os '+Math.min(n,6)+' últimos nomes usados aparecem')+' como atalho no Passo 1. Ficam guardados só neste celular ('+n+' no total) até você limpar.'):'Nenhum nome guardado.';$('cfgUser').textContent=usuario?('Conectado como '+usuario.nome+' — '+usuario.cargo):''}
   if(t==='foto')mostrarGPS();}
 function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||2800)}
 
@@ -227,7 +232,6 @@ function trocarUsuario(){if(!confirm('Trocar o usuário deste celular? Registros
 
 // ---------- início ----------
 async function desenharInicio(){
-  mostrarInstalar();
   $('ola').textContent='Olá, '+usuario.nome.split(' ')[0]+' · '+usuario.cargo;mostrarGPS();
   const rs=(await todos()).sort((a,b)=>b.criado.localeCompare(a.criado));
   const pend=rs.filter(r=>!r.enviado).length;
@@ -357,11 +361,12 @@ async function enviarFila(avisar){
 addEventListener('online',()=>enviarFila());
 setInterval(()=>enviarFila(),120000);
 
+function limparHistorico(){if(!confirm('Apagar os nomes recentes deste celular? Os registros não são afetados.'))return;localStorage.removeItem('rc-pec-hist');toast('Nomes recentes apagados');ir('config')}
 // ---------- instalar como app ----------
 let pedidoInstalar=null;
 const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ehIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-function mostrarInstalar(){const c=$('instalar');if(instalado()){c.style.display='none';return}
+function mostrarInstalar(){const c=$('instalar');c.style.display='';if(instalado()){$('instTxt').textContent='✓ Já instalado neste celular. Funciona sem internet.';$('btInstalar').style.display='none';return}
   c.style.display='';
   if(pedidoInstalar){$('instTxt').textContent='Instale uma vez, com internet. Depois o app abre mesmo sem sinal na mata.';$('btInstalar').style.display=''}
   else if(ehIOS){$('instTxt').innerHTML='No <b>Safari</b>, toque em <b>Compartilhar</b> (quadrado com seta ↑) e depois em <b>Adicionar à Tela de Início</b>. Faça isso com internet; depois o app abre mesmo sem sinal.';$('btInstalar').style.display='none'}
