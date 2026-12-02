@@ -177,7 +177,22 @@ function bloco(bare){
   g.add(copa,tronco);
   /* tocos no sem-mata */
   if(bare){const tg=new THREE.CylinderGeometry(0.006,0.008,0.012,6);const n=34;const toco=new THREE.InstancedMesh(tg,new THREE.MeshLambertMaterial({color:0x7a5230}),n);
-    for(let i=0;i<n;i++){const z=-D+0.04+r2()*(2*D-0.08);const side=r2()<0.5?-1:1;const x=side*(RIO+0.03+r2()*(MATA-RIO-0.05))+meander(z);m.compose(v.set(x,terreno(x,z,true)+0.004,z),q,sc.set(1,1,1));toco.setMatrixAt(i,m)}g.add(toco)}
+    for(let i=0;i<n;i++){const z=-D+0.04+r2()*(2*D-0.08);const side=r2()<0.5?-1:1;const x=side*(0.135+r2()*(MATA-0.15))+meander(z);m.compose(v.set(x,terreno(x,z,true)+0.004,z),q,sc.set(1,1,1));toco.setMatrixAt(i,m)}g.add(toco)}
+  /* casas na beira do rio (sem mata) */
+  if(bare){
+    const corpoG=new THREE.BoxGeometry(1,1,1);corpoG.translate(0,0.5,0);
+    const telhaG=new THREE.ConeGeometry(0.75,1,4);telhaG.rotateY(Math.PI/4);telhaG.translate(0,0.5,0);
+    const paredes=['#f4efe4','#f2d27a','#f0b7a4','#cfe3f0','#f4efe4','#e8c48a'].map(cor);
+    const CASAS=[[-1,0.1,-0.3],[-1,0.1,-0.12],[-1,0.1,0.06],[1,0.1,0.2],[1,0.1,0.38],[-1,0.1,0.5]];
+    ud.casas=[];
+    CASAS.forEach(([sd,d,z],k)=>{let lo=0.07,hi=0.16;for(let it=0;it<20;it++){const m=(lo+hi)/2;if(terreno(sd*m+meander(z),z,true)+z*DECL<0.005)lo=m;else hi=m}
+      const x=sd*(lo+0.008)+meander(z);const y=terreno(x,z,true)-0.002;
+      const h=0.03,w=0.042,c=new THREE.Group();
+      const corpo=new THREE.Mesh(corpoG,new THREE.MeshLambertMaterial({color:paredes[k%paredes.length]}));corpo.scale.set(w*0.7,h,w);
+      const telha=new THREE.Mesh(telhaG,new THREE.MeshLambertMaterial({color:0xb5462e,flatShading:true}));telha.scale.set(w*1.05,0.022,w*0.95);telha.position.y=h;
+      const porta=new THREE.Mesh(new THREE.PlaneGeometry(0.009,0.014),new THREE.MeshLambertMaterial({color:0x6b4426}));porta.position.set(-sd*(w/2+0.0005),0.007,0);porta.rotation.y=-sd*Math.PI/2;
+      c.add(corpo,telha,porta);c.position.set(x,y-0.003,z);c.rotation.y=Math.sin(k*2.1)*0.25;g.add(c);ud.casas.push({x,y,z})});
+  }
   /* nuvens */
   const nuv=new THREE.Group();const nm=new THREE.MeshLambertMaterial({color:0x8d98a3,transparent:true,opacity:0,flatShading:true,depthWrite:false});
   const r4=rnd(bare?21:13);for(let k=0;k<7;k++){const cg=new THREE.Group();for(let j=0;j<5;j++){const s=0.07+r4()*0.06;const mm=new THREE.Mesh(copaG,nm);mm.scale.set(s*1.4,s*0.8,s);mm.position.set((j-2)*0.07+r4()*0.03,r4()*0.03,r4()*0.05);cg.add(mm)}
@@ -321,7 +336,8 @@ rotulo(1,'💧 Pouca água guardada na terra',[-0.2,-0.12,D],[3,5],'agua');
 rotulo(1,'🟤 A chuva arrasta a terra (erosão)',[-0.25,0.08,0.35],[3,4],'barro');
 rotulo(1,'Rio raso e barrento (assoreamento)',[meander(D),-0.02,D],[4,5],'barro');
 rotulo(0,'Rio limpo',[meander(D),0.0,D],[4,5],'agua');
-rotulo(1,'Água fora do rio: enchente!',[0.12+meander(0.1),0.05,0.1],[4],'barro');
+rotulo(1,'🏠 Casas na beira do rio',[-0.1+meander(0),0.07,0],[0]);
+rotulo(1,'🏠 Enchente! A água chegou nas casas',[-0.1+meander(0),0.07,0],[4],'barro');
 const tits=B.map((b,i)=>{const el=document.createElement('div');el.className='tit '+(i?'sem':'mata');
   el.innerHTML=`<h3>${i?'Sem mata ciliar':'Com mata ciliar'}</h3>
   <div class="m"><span>💧 entrou na terra</span><div class="bar"><i style="background:#5fc4ff"></i></div><em></em></div>
@@ -333,7 +349,7 @@ function proj(b,p){v3.set(p[0]+b.g.position.x,p[1],p[2]).project(camera);return[
 let tick=0;
 function atualizaRotulos(){
   rot.forEach(r=>{const b=B[r.bi];const show=b.g.visible&&r.passos.includes(passo)&&(r.passos.length<3||true);
-    if(r.el.textContent.includes('enchente'))r.el.classList.toggle('v',show&&nivel(b)>0.0);else r.el.classList.toggle('v',show);
+    if(r.el.textContent.includes('Enchente'))r.el.classList.toggle('v',show&&nivel(b)>0.0);else r.el.classList.toggle('v',show);
     const [x,y]=proj(b,r.pos);r.el.style.left=x+'px';r.el.style.top=y+'px'});
   B.forEach((b,i)=>{const el=tits[i];el.style.display=b.g.visible?'':'none';if(i===1&&vista==='ambos'){el.style.right='14px';el.style.left='auto'}else{el.style.left='14px';el.style.right='auto'}
     if(tick%6)return;
@@ -364,11 +380,11 @@ function poeVista(v,voar=true){vista=v;
 
 /* ---------- passos ---------- */
 const P=[
- {t:'Dois morros, um rio em cada',x:'Os dois morros são iguais: pasto lá em cima e um rio lá embaixo. A única diferença é a <b>beira do rio</b>. Na esquerda ainda tem <b>mata ciliar</b>. Na direita, a mata foi cortada.',q:'O que vocês acham que vai acontecer com cada rio quando chover?',chuva:0,foco:null},
+ {t:'Dois morros, um rio em cada',x:'Os dois morros são iguais: pasto lá em cima e um rio lá embaixo. A única diferença é a <b>beira do rio</b>. Na esquerda ainda tem <b>mata ciliar</b>. Na direita, a mata foi cortada e construíram <b>casas</b> bem na beira do rio.',q:'O que vocês acham que vai acontecer com cada rio quando chover?',chuva:0,foco:null},
  {t:'Começou a chover',x:'A mesma chuva cai nos dois morros. Fiquem de olho nas gotas: para onde cada uma vai depois de tocar o chão?',q:'A água que cai no morro vai toda para o rio?',chuva:1,foco:null},
  {t:'Com mata: a terra bebe a água',x:'As folhas amortecem as gotas e as raízes abrem caminhos no solo. A água <b>entra na terra</b> e vai enchendo o <b>lençol freático</b> (a faixa azul na parede), que solta água devagar para o rio.',q:'Por que a gente diz que a floresta é uma esponja?',chuva:1,foco:0},
  {t:'Sem mata: a água escorre e leva a terra',x:'Sem raízes segurando, a chuva bate direto no chão. A água <b>escorre</b> morro abaixo e <b>arrasta a terra</b> junto: isso é a <b>erosão</b>. Vejam os pontinhos marrons indo para o rio.',q:'Para onde vai essa terra que desceu?',chuva:1,foco:1},
- {t:'Chuva forte!',x:'No rio sem mata, a terra que desceu se acumula no fundo (<b>assoreamento</b>). O rio fica <b>raso e barrento</b>, enche rápido e <b>transborda</b>: é a enchente. Com mata, o rio sobe pouco e continua limpo.',q:'Em qual dos dois lugares vocês prefeririam morar perto do rio?',chuva:1.9,foco:null},
+ {t:'Chuva forte!',x:'No rio sem mata, a terra que desceu se acumula no fundo (<b>assoreamento</b>). O rio fica <b>raso e barrento</b>, enche rápido e <b>transborda</b>: a enchente invade as casas. Com mata, o rio sobe pouco e continua limpo.',q:'Em qual dos dois lugares vocês prefeririam morar perto do rio?',chuva:1.9,foco:null},
  {t:'Parou de chover. E agora?',x:'Com mata, o lençol freático continua soltando água limpa e o rio <b>segue correndo</b>. Sem mata, a água foi embora toda de uma vez: o rio fica <b>baixo e cheio de terra</b>.',q:'Qual rio ainda vai ter água no mês sem chuva?',chuva:0,foco:null},
  {t:'Mata ciliar: os cílios do rio',x:'Os cílios protegem nossos olhos; a <b>mata ciliar</b> protege o rio. Por isso a lei (Código Florestal) manda manter a mata na beira dos rios: num riacho de até 10 m de largura, são pelo menos <b>30 m de mata em cada margem</b>.',q:'Perto da escola tem algum rio? A beira dele tem mata?',chuva:0,foco:null},
 ];
