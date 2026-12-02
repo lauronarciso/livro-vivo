@@ -149,6 +149,16 @@ textarea{min-height:64px;resize:vertical}
   </div>
 </section>
 
+<!-- VER REGISTRO -->
+<section class="tela" id="t-ver">
+  <div class="card" style="padding:10px">
+    <img id="verImg" alt="Foto do registro" style="width:100%;border-radius:10px;display:block;background:#222">
+    <p class="mudo" id="verTxt" style="margin:10px 4px 0"></p>
+    <button class="btn verde" id="btVerSalvar" onclick="salvarRegistro()">Salvar no celular</button>
+    <button class="btn claro peq" onclick="ir('inicio')">Voltar</button>
+  </div>
+</section>
+
 <!-- CONFIG -->
 <section class="tela" id="t-config">
   <div class="card">
@@ -287,7 +297,7 @@ async function desenharInicio(){
   $('btEnviarTodos').style.display=pend?'':'none';
   const l=$('lista');l.style.display=rs.length?'':'none';
   desenharPizza(rs);
-  l.innerHTML='<h2 style="font-size:15px">Minha lista</h2>'+rs.slice(0,30).map(r=>`<div class="item"><img src="${r.mini}" alt=""><div class="t"><b>${esc(r.especie)}</b>${popEsp(r.especie)?`<span style="display:block">${esc(popEsp(r.especie))}</span>`:''}<span>${fmtData(new Date(r.criado))} · <span class="chip ${r.situacao}">${CURTO_SIT[r.situacao]}</span></span></div><div class="st" title="${r.enviado?'Enviado':'Aguardando envio'}">${r.enviado?'✅':'⏳'}</div></div>`).join('');
+  l.innerHTML='<h2 style="font-size:15px">Minha lista</h2>'+rs.slice(0,30).map(r=>`<div class="item" onclick="verRegistro('${r.id}')" style="cursor:pointer"><img src="${r.mini}" alt=""><div class="t"><b>${esc(r.especie)}</b>${popEsp(r.especie)?`<span style="display:block">${esc(popEsp(r.especie))}</span>`:''}<span>${fmtData(new Date(r.criado))} · <span class="chip ${r.situacao}">${CURTO_SIT[r.situacao]}</span></span></div><div class="st" title="${r.enviado?'Enviado':'Aguardando envio'}">${r.enviado?'✅':'⏳'}</div></div>`).join('');
 }
 const CORES_GRUPO={'Aves':'#2f7fc1','Flora':'#18965f','Mamíferos':'#8a5a2b','Répteis':'#7a8b1f','Anfíbios':'#1aa3a3','Peixes':'#3b5bdb','Insetos':'#d9822b',
   'Aracnídeos':'#7b4fa8','Fungos':'#b5651d','Outros invertebrados':'#c2477a','Outros (algas, protistas, bactérias)':'#6b8e8e','A identificar':'#a7adb5','Fora da lista':'#55606e'};
@@ -389,10 +399,20 @@ async function confirmar(){if(!atual)return;$('btEnviar').disabled=true;
   if(!navigator.onLine){toast('Guardado no celular. Será enviado quando houver sinal.',3800);return}
   toast('Enviando…');enviarFila(true)}
 function descartar(){if(confirm('Descartar esta foto?')){atual=null;ir('inicio')}}
-async function compartilhar(){if(!atual)return;const b=await (await fetch(atual.foto)).blob();
-  const nome=('registro_'+atual.especie+'_'+atual.dataLocal).replace(/[^\wÀ-ú]+/g,'_')+'.jpg',arq=new File([b],nome,{type:'image/jpeg'});
+async function compartilhar(){if(!atual)return;salvarFotoUrl(atual.foto,atual.especie,atual.dataLocal)}
+
+// ---------- ver / salvar registro ----------
+let vendo=null;
+async function verRegistro(id){const r=(await todos()).find(x=>x.id===id);if(!r)return;vendo=r;
+  $('verImg').src=r.foto||r.mini;
+  $('verTxt').innerHTML='<i>'+esc(r.especie)+'</i>'+(popEsp(r.especie)?' ('+esc(popEsp(r.especie))+')':'')+' · '+fmtData(new Date(r.criado))+' · '+(r.enviado?'enviado ✅':'aguardando envio ⏳')
+    +(r.foto?'':'<br>Esta foto foi enviada antes desta versão do app; no celular ficou só a miniatura. A foto completa está no Drive.');
+  $('btVerSalvar').style.display=r.foto?'':'none';ir('ver')}
+async function salvarFotoUrl(dataUrl,especie,dataLocal){const b=await (await fetch(dataUrl)).blob();
+  const nome=('registro_'+especie+'_'+dataLocal).replace(/[^\wÀ-ú]+/g,'_')+'.jpg',arq=new File([b],nome,{type:'image/jpeg'});
   if(navigator.canShare&&navigator.canShare({files:[arq]})){try{await navigator.share({files:[arq]})}catch(e){}return}
-  const a=document.createElement('a');a.href=atual.foto;a.download=nome;a.click()}
+  const a=document.createElement('a');a.href=dataUrl;a.download=nome;document.body.appendChild(a);a.click();a.remove()}
+function salvarRegistro(){if(vendo&&vendo.foto)salvarFotoUrl(vendo.foto,vendo.especie,vendo.dataLocal||fmtData(new Date(vendo.criado)))}
 
 // ---------- envio ----------
 let enviando=false;
@@ -400,7 +420,7 @@ async function enviarFila(avisar){
   if(enviando||!usuario)return;const url=endpoint();
   const pend=(await todos()).filter(r=>!r.enviado).sort((a,b)=>a.criado.localeCompare(b.criado));
   if(!pend.length)return;
-  if(!url&&TESTE){for(const r of pend){r.enviado=true;r.enviadoEm=new Date().toISOString();r.original='';r.foto='';await gravar(r)}
+  if(!url&&TESTE){for(const r of pend){r.enviado=true;r.enviadoEm=new Date().toISOString();r.original='';await gravar(r)}
     if($('t-inicio').classList.contains('on'))desenharInicio();toast('DEMONSTRAÇÃO: envio simulado ✓ (nada foi para o Drive)',3800);return}
   if(!url){if(avisar)toast('Servidor ainda não configurado. Os registros ficam guardados no celular.',4000);return}
   if(!navigator.onLine){if(avisar)toast('Sem internet. Os registros ficam guardados.',3500);return}
@@ -415,7 +435,7 @@ async function enviarFila(avisar){
       if(!j.ok){falha=j.erro==='codigo'?'Servidor recusou o envio (chave). Avise a coordenação.':('Erro do servidor: '+(j.erro||'?'));break}
       r.enviado=true;r.enviadoEm=new Date().toISOString();r.link=j.link||'';
       // guarda só a miniatura depois de enviado (libera espaço)
-      r.original='';r.foto='';await gravar(r);ok++;
+      r.original='';await gravar(r);ok++;
     }catch(e){falha='Falha na conexão. Tento de novo quando o sinal melhorar.';break}
   }
   enviando=false;
