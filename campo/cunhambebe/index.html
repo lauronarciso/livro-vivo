@@ -224,7 +224,7 @@ const CURTO_SIT={PEC:'PEC',ZA:'ZA',FORA:'Fora',SEMGPS:'Sem GPS'};
 
 let pos=null,watch=null,simulado=false;
 let gpsPedido=false,gpsDiag='';
-function diag(e){gpsDiag='Diagnóstico: erro '+e.code+' ('+(e.message||'sem mensagem')+') · '+(instalado()?'app da tela inicial':'navegador')+' · '+(window.isSecureContext?'https':'sem https')+' · v'+VERSAO;}
+function diag(e){gpsDiag='Diagnóstico: erro '+e.code+' ('+(e.message||'sem mensagem')+') · '+(instalado()?'app da tela inicial':'navegador')+' · '+(window.isSecureContext?'https':'sem https')+' · '+VERSAO;}
 // pedido feito no toque do usuário (o iPhone exige isso nos apps da tela inicial)
 function ativarGPS(){if(!('geolocation' in navigator))return;gpsPedido=true;gpsErro='';gpsNegado=false;
   $('gpsTit').textContent='Procurando sinal de GPS…';$('btAtivarGPS').style.display='none';
