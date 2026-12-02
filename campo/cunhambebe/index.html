@@ -59,6 +59,12 @@ textarea{min-height:64px;resize:vertical}
 #sugLista em{font-style:normal;font-size:11px;font-weight:700;color:#8e2a1f;background:#f6dcd9;border-radius:10px;padding:2px 6px;margin-left:4px}
 #sugLista .vazio{color:var(--cinza);font-size:13px}
 #eInfo{font-size:13px;margin-top:6px;color:var(--cinza)}
+#pizza .graf{display:flex;align-items:center;gap:16px}
+#pizza svg{flex:none;width:132px;height:132px}
+#pizza ul{list-style:none;margin:0;padding:0;font-size:13.5px;flex:1;min-width:0}
+#pizza li{display:flex;align-items:center;gap:7px;padding:3px 0}
+#pizza li i{width:11px;height:11px;border-radius:3px;flex:none}
+#pizza li b{margin-left:auto;font-weight:700}
 #teste{position:fixed;right:8px;bottom:8px;background:#fff;border:2px dashed #c0392b;border-radius:10px;padding:6px;font-size:12px;z-index:40;display:none}
 #teste button{display:block;width:100%;margin:3px 0;font-size:12px}
 </style>
@@ -100,6 +106,7 @@ textarea{min-height:64px;resize:vertical}
     <div class="fila"><div><b id="filaTit">Nenhum registro ainda</b><div class="mudo" id="filaSub"></div></div>
       <button class="btn peq claro" id="btEnviarTodos" style="width:auto;margin:0" onclick="enviarFila(true)">Enviar</button></div>
   </div>
+  <div class="card" id="pizza" style="display:none"></div>
   <div class="card lista" id="lista" style="display:none"></div>
 </section>
 
@@ -269,8 +276,22 @@ async function desenharInicio(){
   $('filaSub').textContent=rs.length?(rs.length+' neste celular'+(enviando?' · enviando…':'')):'Toque em “Novo registro” para começar';
   $('btEnviarTodos').style.display=pend?'':'none';
   const l=$('lista');l.style.display=rs.length?'':'none';
-  l.innerHTML='<h2 style="font-size:15px">Registros recentes</h2>'+rs.slice(0,30).map(r=>`<div class="item"><img src="${r.mini}" alt=""><div class="t"><b>${esc(r.especie)}</b><span>${fmtData(new Date(r.criado))} · <span class="chip ${r.situacao}">${CURTO_SIT[r.situacao]}</span></span></div><div class="st" title="${r.enviado?'Enviado':'Aguardando envio'}">${r.enviado?'✅':'⏳'}</div></div>`).join('');
+  desenharPizza(rs);
+  l.innerHTML='<h2 style="font-size:15px">Minha lista</h2>'+rs.slice(0,30).map(r=>`<div class="item"><img src="${r.mini}" alt=""><div class="t"><b>${esc(r.especie)}</b>${popEsp(r.especie)?`<span style="display:block">${esc(popEsp(r.especie))}</span>`:''}<span>${fmtData(new Date(r.criado))} · <span class="chip ${r.situacao}">${CURTO_SIT[r.situacao]}</span></span></div><div class="st" title="${r.enviado?'Enviado':'Aguardando envio'}">${r.enviado?'✅':'⏳'}</div></div>`).join('');
 }
+const CORES_GRUPO={'Aves':'#2f7fc1','Flora':'#18965f','Mamíferos':'#8a5a2b','Répteis':'#7a8b1f','Anfíbios':'#1aa3a3','Peixes':'#3b5bdb','Insetos':'#d9822b',
+  'Aracnídeos':'#7b4fa8','Fungos':'#b5651d','Outros invertebrados':'#c2477a','Outros (algas, protistas, bactérias)':'#6b8e8e','A identificar':'#a7adb5','Fora da lista':'#55606e'};
+function grupoDe(r){if(/^a identificar$/i.test(r.especie))return'A identificar';if(r.grupo)return r.grupo;const x=NA_LISTA.get(semAc(r.especie));return x?x.g:'Fora da lista'}
+function desenharPizza(rs){const box=$('pizza');if(!rs.length){box.style.display='none';return}box.style.display='';
+  const c={};rs.forEach(r=>{const g=grupoDe(r);c[g]=(c[g]||0)+1});
+  const it=Object.entries(c).sort((a,b)=>b[1]-a[1]),tot=rs.length;let a0=-Math.PI/2,fat='';
+  const R=60,C=66;
+  if(it.length===1)fat=`<circle cx="${C}" cy="${C}" r="${R}" fill="${CORES_GRUPO[it[0][0]]||'#999'}"/>`;
+  else for(const [g,n] of it){const a1=a0+2*Math.PI*n/tot,x0=C+R*Math.cos(a0),y0=C+R*Math.sin(a0),x1=C+R*Math.cos(a1),y1=C+R*Math.sin(a1);
+    fat+=`<path d="M${C},${C}L${x0.toFixed(2)},${y0.toFixed(2)}A${R},${R} 0 ${a1-a0>Math.PI?1:0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}Z" fill="${CORES_GRUPO[g]||'#999'}" stroke="#fff" stroke-width="1.5"/>`;a0=a1}
+  fat+=`<circle cx="${C}" cy="${C}" r="30" fill="#fff"/><text x="${C}" y="${C-2}" text-anchor="middle" font-size="20" font-weight="800" fill="#1e4575">${tot}</text><text x="${C}" y="${C+14}" text-anchor="middle" font-size="10" fill="#6b6f76">${tot>1?'registros':'registro'}</text>`;
+  box.innerHTML='<h2 style="font-size:15px">Meus registros por grupo</h2><div class="graf"><svg viewBox="0 0 132 132" role="img" aria-label="Registros por grupo">'+fat+'</svg><ul>'
+    +it.map(([g,n])=>`<li><i style="background:${CORES_GRUPO[g]||'#999'}"></i><span>${esc(g)}</span><b>${n}</b></li>`).join('')+'</ul></div>'}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 // ---------- novo registro ----------
