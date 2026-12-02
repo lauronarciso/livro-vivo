@@ -416,14 +416,16 @@ function salvarRegistro(){if(vendo&&vendo.foto)salvarFotoUrl(vendo.foto,vendo.es
 // ---------- envio ----------
 let enviando=false;
 async function enviarFila(avisar){
-  if(enviando||!usuario)return;const url=endpoint();
+  if(enviando||!usuario)return;enviando=true;
+  try{await enviarFila2(avisar)}finally{enviando=false;if($('t-inicio').classList.contains('on'))desenharInicio()}}
+async function enviarFila2(avisar){const url=endpoint();
   const pend=(await todos()).filter(r=>!r.enviado).sort((a,b)=>a.criado.localeCompare(b.criado));
   if(!pend.length)return;
   if(!url&&TESTE){for(const r of pend){r.enviado=true;r.enviadoEm=new Date().toISOString();r.original='';await gravar(r)}
     if($('t-inicio').classList.contains('on'))desenharInicio();toast('DEMONSTRAÇÃO: envio simulado ✓ (nada foi para o Drive)',3800);return}
   if(!url){if(avisar)toast('Servidor ainda não configurado. Os registros ficam guardados no celular.',4000);return}
   if(!navigator.onLine){if(avisar)toast('Sem internet. Os registros ficam guardados.',3500);return}
-  enviando=true;if($('t-inicio').classList.contains('on'))desenharInicio();
+  if($('t-inicio').classList.contains('on'))desenharInicio();
   let ok=0,falha='';
   for(const r of pend){
     try{const corpo={codigo:CHAVE,id:r.id,criado:r.criado,dataLocal:r.dataLocal,autor:r.autor,cargo:r.cargo,especie:r.especie,popular:r.popular||'',grupo:r.grupo||'',familia:r.familia||'',ameaca:r.ameaca||'',naLista:!!NA_LISTA.get(semAc(r.especie)),obs:r.obs,
@@ -437,8 +439,7 @@ async function enviarFila(avisar){
       r.original='';await gravar(r);ok++;
     }catch(e){falha='Falha na conexão. Tento de novo quando o sinal melhorar.';break}
   }
-  enviando=false;
-  if($('t-inicio').classList.contains('on'))desenharInicio();
+    if($('t-inicio').classList.contains('on'))desenharInicio();
   if(falha&&avisar)toast(falha,4500);else if(ok)toast(ok>1?ok+' registros enviados ✓':'Registro enviado ✓');
 }
 addEventListener('online',()=>enviarFila());
