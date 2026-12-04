@@ -86,6 +86,7 @@ textarea{min-height:64px;resize:vertical}
 #pizza li{display:flex;align-items:center;gap:7px;padding:3px 0}
 #pizza li i{width:11px;height:11px;border-radius:3px;flex:none}
 #pizza li b{margin-left:auto;font-weight:700}
+.sync{font-size:12.5px;margin-top:10px;padding:7px 10px;border-radius:8px}.sync.ok{background:#dff3e9;color:#0f6b43}.sync.atraso{background:#fbecd6;color:#8a5507}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 /* janelas */
 .veu{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:60;display:none;align-items:flex-end;justify-content:center}
@@ -131,6 +132,7 @@ textarea{min-height:64px;resize:vertical}
 <section class="tela" id="t-inicio">
   <div class="card"><div class="passo" id="ola"></div>
     <div class="gps" id="gpsBox"><div class="bola"></div><div><b id="gpsTit">Procurando sinal de GPS…</b><span id="gpsSub">Deixe o céu à vista, se puder</span></div></div>
+    <div class="sync" id="syncTombo" style="display:none"></div>
     <button class="btn verde peq cel-so" id="btAtivarGPS" style="display:none" onclick="ativarGPS()">📍 Ativar localização</button>
     <div id="gpsAjuda" style="display:none">
       <div class="mudo" id="gpsAjudaTxt" style="margin-top:12px;background:#f4f2ec;border-radius:10px;padding:10px 12px"></div>
@@ -290,7 +292,7 @@ window.addEventListener('unhandledrejection',function(e){__mostraErro('Promessa:
 <script>
 // ===== Endereço do Apps Script (preencher após implantar) =====
 const ENDPOINT_PADRAO='https://script.google.com/macros/s/AKfycbx1mmAX47pph4Rsr_FMnxGHRBgUgfw9-eaKotA09TH07EnmqMuD7PlTED_EAJygOtlI6Q/exec';
-const VERSAO='v7.1';
+const VERSAO='v7.2';
 const CHAVE='PEC-REGISTRO-2026'; // igual à do Apps Script
 const TESTE=new URLSearchParams(location.search).has('teste');
 const $=id=>document.getElementById(id);
@@ -391,6 +393,25 @@ async function proximoTombo(){const pre=prefixoTombo();let n=0;try{n=+localStora
   return pre+String(n+1).padStart(5,'0')}
 function usarTombo(t){const m=String(t).match(/^(.*?)(\d{4,})$/);if(!m)return;try{const k='rc-pec-tombo-'+m[1];if((+localStorage.getItem(k)||0)<+m[2])localStorage.setItem(k,m[2])}catch(e){}}
 
+// sincroniza a sequência com a planilha (vale para qualquer aparelho da mesma pessoa)
+const SYNC_MAX_MS=24*3600*1000;
+const chaveSync=()=>'rc-pec-sync-'+prefixoTombo();
+async function sincronizarTombo(){if(!usuario||!endpoint()||!navigator.onLine||TESTE&&!endpoint())return;
+  try{const pre=prefixoTombo();const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);
+    const r=await fetch(endpoint()+'?codigo='+encodeURIComponent(CHAVE)+'&prefixo='+encodeURIComponent(pre),{signal:ctl.signal});clearTimeout(tm);
+    const j=await r.json();if(!j.ok)return;
+    const k='rc-pec-tombo-'+pre;if((+localStorage.getItem(k)||0)<j.ultimo)localStorage.setItem(k,j.ultimo);
+    localStorage.setItem(chaveSync(),String(Date.now()));mostrarSync()}catch(e){}}
+function mostrarSync(){const el=$('syncTombo');if(!el||!usuario)return;
+  if(!endpoint()){el.style.display='none';return}
+  el.style.display='';const t=+localStorage.getItem(chaveSync())||0;
+  if(t&&Date.now()-t<SYNC_MAX_MS){el.className='sync ok';el.textContent='🏷️ Numeração sincronizada ✓ ('+fmtData(new Date(t)).slice(0,5)+' '+fmtData(new Date(t)).slice(11)+')'}
+  else{el.className='sync atraso';el.textContent=t?'⚠️ Numeração sem sincronizar há mais de 1 dia. Abra o app com internet antes de ir a campo.':'⚠️ Numeração ainda não sincronizada. Abra o app com internet antes de ir a campo.'}}
+let avisouSync=false;
+function conferirSync(){if(avisouSync||!endpoint())return true;const t=+localStorage.getItem(chaveSync())||0;
+  if(t&&Date.now()-t<SYNC_MAX_MS)return true;avisouSync=true;
+  return confirm('Este aparelho não sincroniza a numeração (nº de tombo) há mais de 1 dia.\n\nSe você registrou em outro aparelho, o número pode repetir. O ideal é abrir o app com internet para sincronizar.\n\nContinuar mesmo assim?')}
+
 // ---------- navegação ----------
 function ir(t){document.querySelectorAll('.tela').forEach(e=>e.classList.remove('on'));$('t-'+t).classList.add('on');scrollTo(0,0);
   $('btConfig').style.display=usuario?'':'none';
@@ -401,7 +422,7 @@ function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');cl
 
 function salvarCadastro(){const nome=$('cNome').value.trim(),cargo=$('cCargo').value.trim();
   if(nome.length<3){toast('Escreva seu nome');return} if(!cargo){toast('Escreva seu cargo');return}
-  usuario={nome,cargo};localStorage.setItem('rc-pec-usuario',JSON.stringify(usuario));if(!pos&&!simulado&&!MODO_PC)ativarGPS();ir('inicio');enviarFila()}
+  usuario={nome,cargo};localStorage.setItem('rc-pec-usuario',JSON.stringify(usuario));if(!pos&&!simulado&&!MODO_PC)ativarGPS();ir('inicio');enviarFila();sincronizarTombo()}
 function trocarUsuario(){if(!confirm('Trocar o usuário deste aparelho? Registros ainda não enviados continuam guardados.'))return;
   localStorage.removeItem('rc-pec-usuario');usuario=null;$('cNome').value='';$('cCargo').value='';ir('cadastro')}
 
@@ -410,7 +431,7 @@ const ATIVIDADES=[['Educação ambiental','🎓'],['Fiscalização','🛡️'],[
 const ICONE_ATIV=Object.fromEntries(ATIVIDADES);
 let enviando=false;
 async function desenharInicio(){
-  $('ola').textContent='Olá, '+usuario.nome.split(' ')[0]+' · '+usuario.cargo;mostrarGPS();
+  $('ola').textContent='Olá, '+usuario.nome.split(' ')[0]+' · '+usuario.cargo;mostrarGPS();mostrarSync();
   const rs=(await todos()).sort((a,b)=>b.criado.localeCompare(a.criado));
   const pend=rs.filter(r=>!r.enviado).length;
   $('filaTit').textContent=rs.length?(pend?pend+(pend>1?' registros aguardando envio':' registro aguardando envio'):'Tudo enviado ✓'):'Nenhum registro ainda';
@@ -445,7 +466,7 @@ function desenharPizza(rs){const box=$('pizza');if(!rs.length){box.style.display
 
 // ---------- BIODIVERSIDADE ----------
 let bio=null; // {especie,nivel,reino,grupo,ordem,familia,genero}
-function novoBio(){bio=null;atual=null;ativ=null;$('eNome').value='';$('eObs').value='';$('eInfo').innerHTML='';$('sugLista').style.display='none';$('eExo').checked=false;
+function novoBio(){if(!conferirSync())return;bio=null;atual=null;ativ=null;$('eNome').value='';$('eObs').value='';$('eInfo').innerHTML='';$('sugLista').style.display='none';$('eExo').checked=false;
   ir('especie');if(!MODO_PC)setTimeout(()=>$('eNome').focus(),250)}
 function sugerir(){const q=semAc($('eNome').value),box=$('sugLista');bio=null;mostrarInfo();
   if(q.length<2){box.style.display='none';return}
@@ -515,7 +536,7 @@ function txUsar(){const ult=txCaminho[txCaminho.length-1];if(!ult)return;const g
 
 // ---------- ATIVIDADES ----------
 let ativ=null,tipoAtual='bio';
-function novaAtividade(){ativ={atividade:'',n:0};atual=null;bio=null;$('aDesc').value='';$('aPart').value='';$('aObs').value='';
+function novaAtividade(){if(!conferirSync())return;ativ={atividade:'',n:0};atual=null;bio=null;$('aDesc').value='';$('aPart').value='';$('aObs').value='';
   $('aTipos').innerHTML=ATIVIDADES.map(([a,i])=>`<button type="button" data-a="${esc(a)}"><span>${i}</span>${esc(a)}</button>`).join('');ir('atividade')}
 $('aTipos').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;ativ.atividade=b.dataset.a;$('aTipos').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 function ativContinuar(){if(!ativ||!ativ.atividade){toast('Escolha a atividade');return}
@@ -687,8 +708,8 @@ async function enviarFila2(avisar){const url=endpoint();
   }
   if(falha&&avisar)toast(falha,4500);else if(ok)toast(ok>1?ok+' registros enviados ✓':'Registro enviado ✓');
 }
-addEventListener('online',()=>enviarFila());
-setInterval(()=>enviarFila(),120000);
+addEventListener('online',()=>{enviarFila();sincronizarTombo()});
+setInterval(()=>{enviarFila();sincronizarTombo()},300000);
 
 // ---------- instalar como app ----------
 let pedidoInstalar=null;
@@ -708,7 +729,7 @@ function painelTeste(){const d=$('teste');d.style.display='block';
 function simular(o){if(!o){simulado=false;pos=null;ligarGPS();mostrarGPS();return}simulado=true;pos={lon:o[1],lat:o[2],acc:8,alt:620};mostrarGPS()}
 
 // ---------- início do app ----------
-abrirDB().then(()=>{ir(usuario?'inicio':'cadastro');iniciarGPS();if(TESTE)painelTeste();enviarFila()}).catch(e=>__mostraErro('Banco do aparelho (IndexedDB): '+(e&&(e.message||e.name)||e)));
+abrirDB().then(()=>{ir(usuario?'inicio':'cadastro');iniciarGPS();if(TESTE)painelTeste();enviarFila();sincronizarTombo()}).catch(e=>__mostraErro('Banco do aparelho (IndexedDB): '+(e&&(e.message||e.name)||e)));
 if('serviceWorker' in navigator&&!TESTE)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
