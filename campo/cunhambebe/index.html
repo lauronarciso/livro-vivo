@@ -290,7 +290,7 @@ window.addEventListener('unhandledrejection',function(e){__mostraErro('Promessa:
 <script>
 // ===== Endereço do Apps Script (preencher após implantar) =====
 const ENDPOINT_PADRAO='';
-const VERSAO='v7';
+const VERSAO='v7.1';
 const CHAVE='PEC-REGISTRO-2026'; // igual à do Apps Script
 const TESTE=new URLSearchParams(location.search).has('teste');
 const $=id=>document.getElementById(id);
@@ -382,6 +382,15 @@ const fmtCoord=p=>p.lat.toFixed(5)+', '+p.lon.toFixed(5);
 const pad=n=>String(n).padStart(2,'0');
 function fmtData(d){return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
 
+// ---------- número de tombo: iniciais do nome + iniciais do cargo + sequência (ex.: LCNGP00001) ----------
+const LIGA=new Set(['da','de','do','das','dos','e','di','du','del','van','von','la','le']);
+const iniciais=t=>String(t||'').replace(/\(.*?\)/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[\s\-\/.]+/).filter(p=>p&&!LIGA.has(p.toLowerCase())).map(p=>p[0].toUpperCase()).join('').replace(/[^A-Z0-9]/g,'');
+const prefixoTombo=()=>iniciais(usuario.nome)+iniciais(usuario.cargo);
+async function proximoTombo(){const pre=prefixoTombo();let n=0;try{n=+localStorage.getItem('rc-pec-tombo-'+pre)||0}catch(e){}
+  for(const r of await todos()){const m=String(r.tombo||'').match(/^(.*?)(\d{4,})$/);if(m&&m[1]===pre)n=Math.max(n,+m[2])}
+  return pre+String(n+1).padStart(5,'0')}
+function usarTombo(t){const m=String(t).match(/^(.*?)(\d{4,})$/);if(!m)return;try{const k='rc-pec-tombo-'+m[1];if((+localStorage.getItem(k)||0)<+m[2])localStorage.setItem(k,m[2])}catch(e){}}
+
 // ---------- navegação ----------
 function ir(t){document.querySelectorAll('.tela').forEach(e=>e.classList.remove('on'));$('t-'+t).classList.add('on');scrollTo(0,0);
   $('btConfig').style.display=usuario?'':'none';
@@ -417,7 +426,7 @@ async function desenharInicio(){
     const sit=`<span class="chip ${r.situacao}">${CURTO_SIT[r.situacao]||''}</span>`;
     const tit=(r.tipo==='ativ')?`${ICONE_ATIV[r.atividade]||'📋'} ${esc(r.atividade)}`:`<i>${esc(r.especie)}</i>${r.ameaca?'<span class="selo amea">'+esc(r.ameaca)+'</span>':''}${r.exotica?'<span class="selo exo">exótica</span>':''}`;
     const sub=(r.tipo==='ativ')?esc(r.descricao||'')+(r.fotoN>1?' · foto '+r.fotoN:''):esc(r.popular||'');
-    return `<div class="item" onclick="verRegistro('${r.id}')"><img src="${r.mini}" alt=""><div class="t"><b>${tit}</b>${sub?`<span style="display:block">${sub}</span>`:''}<span>${fmtData(new Date(r.quando||r.criado))} · ${sit}</span></div><div class="st" title="${r.enviado?'Enviado':'Aguardando envio'}">${r.enviado?'✅':'⏳'}</div></div>`}).join('');
+    return `<div class="item" onclick="verRegistro('${r.id}')"><img src="${r.mini}" alt=""><div class="t"><b>${tit}</b>${sub?`<span style="display:block">${sub}</span>`:''}<span>${r.tombo?esc(r.tombo)+' · ':''}${fmtData(new Date(r.quando||r.criado))} · ${sit}</span></div><div class="st" title="${r.enviado?'Enviado':'Aguardando envio'}">${r.enviado?'✅':'⏳'}</div></div>`}).join('');
 }
 const CORES_GRUPO={'Aves':'#2f7fc1','Mamíferos':'#8a5a2b','Répteis':'#7a8b1f','Anfíbios':'#1aa3a3','Peixes':'#3b5bdb','Insetos':'#d9822b','Aracnídeos':'#7b4fa8','Outros invertebrados':'#c2477a',
   'Angiospermas':'#18965f','Samambaias e licófitas':'#4caf50','Briófitas':'#9ccc65','Gimnospermas':'#2e7d32','Algas':'#6b8e8e','Outras plantas':'#66bb6a','Flora':'#18965f',
@@ -551,11 +560,11 @@ async function fotoTirada(inp,daGaleria){const f=inp.files&&inp.files[0];inp.val
   img.onload=async()=>{URL.revokeObjectURL(url);
     atual={img,p,fonte,quando,dataFonte:(daGaleria&&ex.data)?'foto':(daGaleria&&MODO_PC?'arquivo':'agora')};
     if(!p){toast('A foto não tem coordenada: marque o local no mapa',3500);const pt=await abrirMapa();if(pt){atual.p=pt;atual.fonte='mapa'}}
-    montarAtual();ir('previa')};
+    await montarAtual();ir('previa')};
   img.onerror=()=>toast('Não consegui abrir a foto');img.src=url}
-function montarAtual(){const a=atual,quando=a.quando,p=a.p,sit=situacao(p);
+async function montarAtual(){const a=atual,quando=a.quando,p=a.p,sit=situacao(p);if(!a.tombo)a.tombo=await proximoTombo();
   const base={id:(a.id||(Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7))),criado:new Date().toISOString(),quando:quando.toISOString(),dataLocal:fmtData(quando),
-    autor:usuario.nome,cargo:usuario.cargo,situacao:sit,lat:p?+p.lat.toFixed(6):null,lon:p?+p.lon.toFixed(6):null,acc:p?p.acc:null,alt:p?p.alt:null,fonteLoc:p?a.fonte:'',teste:TESTE,enviado:false};
+    autor:usuario.nome,cargo:usuario.cargo,tombo:a.tombo,situacao:sit,lat:p?+p.lat.toFixed(6):null,lon:p?+p.lon.toFixed(6):null,acc:p?p.acc:null,alt:p?p.alt:null,fonteLoc:p?a.fonte:'',teste:TESTE,enviado:false};
   a.id=base.id;
   let reg;
   if(tipoAtual==='ativ'){reg={...base,tipo:'ativ',atividade:ativ.atividade,descricao:ativ.descricao,participantes:ativ.participantes,obs:ativ.obs,ativId:ativ.ativId,fotoN:ativ.n+1}}
@@ -564,7 +573,7 @@ function montarAtual(){const a=atual,quando=a.quando,p=a.p,sit=situacao(p);
       popular:x?popEsp(x.e):'',ameaca:x?x.cat:'',exotica:!!bio.exotica,naLista:!!(x&&x.pec),obs:bio.obs}}
   reg.foto=compor(a.img,reg);reg.original=redimensionar(a.img,2560,.9);reg.mini=redimensionar(a.img,160,.7);
   a.reg=reg;$('previa').src=reg.foto;
-  $('pvInfo').innerHTML='📅 '+reg.dataLocal+' ('+({foto:'data da foto',arquivo:'data do arquivo',agora:'agora'}[a.dataFonte]||'')+') · 📍 '+(p?fmtCoord(p)+' ('+FONTE[a.fonte]+')':'sem local')}
+  $('pvInfo').innerHTML='🏷️ <b>'+esc(reg.tombo)+'</b> · 📅 '+reg.dataLocal+' ('+({foto:'data da foto',arquivo:'data do arquivo',agora:'agora'}[a.dataFonte]||'')+') · 📍 '+(p?fmtCoord(p)+' ('+FONTE[a.fonte]+')':'sem local')}
 function redimensionar(img,max,q){const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
   const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
@@ -587,7 +596,7 @@ function compor(img,r){
     {t:tit,font:`${r.tipo==='ativ'?'':'italic '}700 ${f*1.35}px system-ui,sans-serif`,h:1.35},
     {t:NOME_SIT[r.situacao]+(r.teste?'  [TESTE]':''),font:`600 ${f}px system-ui,sans-serif`,h:1},
     {t:(p?fmtCoord(p)+(r.acc?'  (±'+r.acc+' m)':(r.fonteLoc==='mapa'?'  (mapa)':''))+(r.alt!=null?'  ·  alt. '+r.alt+' m':''):'sem coordenada')+'  ·  '+r.dataLocal,font:`500 ${f*.9}px system-ui,sans-serif`,h:.9},
-    {t:r.autor+' — '+r.cargo,font:`500 ${f*.85}px system-ui,sans-serif`,h:.85}];
+    {t:(r.tombo?'Nº '+r.tombo+'  ·  ':'')+r.autor+' — '+r.cargo,font:`500 ${f*.85}px system-ui,sans-serif`,h:.85}];
   const selo=selos.length?f*1.25:0;
   const alt=linhas.reduce((a,l)=>a+l.h*f*1.32,0)+selo, faixa=Math.max(alt,logo)+m*2;
   const gr=g.createLinearGradient(0,H-faixa-f*2,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.3,'rgba(0,0,0,.45)');gr.addColorStop(1,'rgba(0,0,0,.72)');
@@ -604,7 +613,7 @@ function compor(img,r){
   return c.toDataURL('image/jpeg',.88)}
 
 async function confirmar(){if(!atual||!atual.reg)return;$('btEnviar').disabled=true;
-  const reg=atual.reg;await gravar(reg);
+  const reg=atual.reg;await gravar(reg);usarTombo(reg.tombo);
   atual=null;locManual=null;$('btEnviar').disabled=false;
   if(navigator.vibrate)navigator.vibrate(60);
   if(reg.tipo==='ativ'){ativ.n=reg.fotoN;$('maisTit').textContent='Foto '+reg.fotoN+' guardada ✓';$('maisVeu').classList.add('on');if(navigator.onLine)enviarFila();return}
@@ -613,7 +622,7 @@ async function confirmar(){if(!atual||!atual.reg)return;$('btEnviar').disabled=t
   toast('Enviando…');enviarFila(true)}
 function descartar(){if(confirm('Descartar esta foto?')){atual=null;ir(tipoAtual==='ativ'&&ativ&&ativ.n>0?'inicio':'inicio')}}
 async function compartilhar(){if(!atual||!atual.reg)return;salvarFotoUrl(atual.reg.foto,rotuloArquivo(atual.reg),atual.reg.dataLocal)}
-const rotuloArquivo=r=>r.tipo==='ativ'?r.atividade:r.especie;
+const rotuloArquivo=r=>(r.tombo?r.tombo+'_':'')+(r.tipo==='ativ'?r.atividade:r.especie);
 
 // ---------- mapa (Leaflet) ----------
 let mapa=null,marcador=null,pontoMapa=null,camadas=null,camadaSat=false,resolverMapa=null;
@@ -644,7 +653,7 @@ let vendo=null;
 async function verRegistro(id){const r=(await todos()).find(x=>x.id===id);if(!r)return;vendo=r;
   $('verImg').src=r.foto||r.mini;
   const tit=r.tipo==='ativ'?esc(r.atividade)+' — '+esc(r.descricao||''):'<i>'+esc(r.especie)+'</i>'+(r.popular?' ('+esc(r.popular)+')':'');
-  $('verTxt').innerHTML=tit+' · '+fmtData(new Date(r.quando||r.criado))+' · '+(r.enviado?'enviado ✅':'aguardando envio ⏳')
+  $('verTxt').innerHTML=(r.tombo?'<b>'+esc(r.tombo)+'</b> · ':'')+tit+' · '+fmtData(new Date(r.quando||r.criado))+' · '+(r.enviado?'enviado ✅':'aguardando envio ⏳')
     +(r.foto?'':'<br>Esta foto foi enviada antes desta versão do app; no aparelho ficou só a miniatura. A foto completa está no Drive.');
   $('btVerSalvar').style.display=r.foto?'':'none';ir('ver')}
 async function salvarFotoUrl(dataUrl,nomeBase,dataLocal){const b=await (await fetch(dataUrl)).blob();
