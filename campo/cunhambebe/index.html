@@ -9,15 +9,15 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-:root{--azul:#1e4575;--verde:#18965f;--ambar:#c8811a;--cinza:#6b6f76;--fundo:#f4f2ec;--card:#fff}
+:root{--azul:#1e4575;--verde:#18965f;--ambar:#c8811a;--roxo:#7d3c98;--verm:#c0392b;--cinza:#6b6f76;--fundo:#f4f2ec;--card:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:#1d2330;min-height:100vh}
 header{background:var(--azul);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:12px}
 header img{width:44px;height:44px;border-radius:50%;background:#fff}
 header h1{font-size:17px;margin:0;line-height:1.2}
 header small{opacity:.8;font-size:12.5px}
-header button{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;padding:6px}
-main{padding:14px 14px 40px;max-width:560px;margin:0 auto}
+header button{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;padding:6px;cursor:pointer}
+main{padding:14px 14px 40px;max-width:600px;margin:0 auto}
 .tela{display:none}.tela.on{display:block}
 .card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 h2{font-size:18px;margin:0 0 10px;color:var(--azul)}
@@ -25,48 +25,84 @@ label{display:block;font-size:13px;font-weight:600;color:#444;margin:12px 0 5px}
 input,select,textarea{width:100%;font-size:17px;padding:12px;border:1.5px solid #cfd3da;border-radius:10px;background:#fff;font-family:inherit}
 input:focus,textarea:focus{outline:none;border-color:var(--azul)}
 textarea{min-height:64px;resize:vertical}
-.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700;background:var(--azul);color:#fff;margin-top:12px;font-family:inherit}
-.btn.verde{background:var(--verde)}.btn.claro{background:#e6e9ef;color:var(--azul)}.btn.peq{padding:10px;font-size:15px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700;background:var(--azul);color:#fff;margin-top:12px;font-family:inherit;cursor:pointer}
+.btn.verde{background:var(--verde)}.btn.claro{background:#e6e9ef;color:var(--azul)}.btn.peq{padding:10px;font-size:15px}.btn.roxo{background:var(--roxo)}
 .btn:disabled{opacity:.45}
 .linha{display:flex;gap:10px}.linha .btn{flex:1}
 .gps{display:flex;align-items:center;gap:12px}
 .gps .bola{width:16px;height:16px;border-radius:50%;background:#bbb;flex:none;box-shadow:0 0 0 4px rgba(0,0,0,.06)}
-.gps.PEC .bola{background:var(--verde)}.gps.ZA .bola{background:var(--ambar)}.gps.FORA .bola{background:#c0392b}
+.gps.PEC .bola{background:var(--verde)}.gps.ZA .bola{background:var(--ambar)}.gps.FORA .bola{background:var(--verm)}
 .gps b{font-size:16px;display:block}.gps span{font-size:13px;color:var(--cinza)}
 .chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;background:#e6e9ef;color:var(--azul)}
 .chip.PEC{background:#dff3e9;color:#0f6b43}.chip.ZA{background:#fbecd6;color:#8a5507}.chip.FORA{background:#f6dcd9;color:#8e2a1f}
+.selo{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:10px;color:#fff;margin-left:4px;vertical-align:middle;font-style:normal}
+.selo.amea{background:var(--verm)}.selo.exo{background:var(--roxo)}.selo.pec{background:#dff3e9;color:#0f6b43}
 .fila{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.lista .item{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #eee}
+.lista .item{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #eee;cursor:pointer}
 .lista .item:first-child{border-top:0}
 .lista img{width:58px;height:58px;object-fit:cover;border-radius:8px;flex:none;background:#ddd}
-.lista .t{flex:1;min-width:0}.lista .t b{display:block;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lista .t{flex:1;min-width:0}.lista .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lista .t span{font-size:12.5px;color:var(--cinza)}
 .st{font-size:18px}
 .passo{font-size:12px;font-weight:700;color:var(--cinza);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
-.atalhos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.atalhos button{border:1px solid #cfd3da;background:#fff;border-radius:20px;padding:7px 12px;font-size:14px;font-style:italic;color:#333}
+.tipos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tipo{border:0;border-radius:14px;padding:18px 12px;color:#fff;font-family:inherit;font-size:16px;font-weight:800;text-align:left;cursor:pointer;line-height:1.25;min-height:96px}
+.tipo span{display:block;font-size:26px;margin-bottom:6px}.tipo small{display:block;font-weight:500;font-size:12.5px;opacity:.9;margin-top:3px}
+.tipo.bio{background:var(--verde)}.tipo.ativ{background:var(--azul)}
 #previa{width:100%;border-radius:10px;display:block;background:#222}
 .aviso{font-size:13px;color:#8a5507;background:#fbecd6;border-radius:8px;padding:8px 10px;margin-top:10px}
-.ok{font-size:14px;color:#0f6b43;background:#dff3e9;border-radius:8px;padding:10px;margin-top:10px}
 .mudo{font-size:13px;color:var(--cinza);line-height:1.45}
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:#1d2330;color:#fff;padding:12px 18px;border-radius:24px;font-size:15px;transition:.3s;z-index:50;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140px);background:#1d2330;color:#fff;padding:12px 18px;border-radius:24px;font-size:15px;transition:.3s;z-index:90;max-width:90vw;text-align:center}
 #toast.on{transform:translateX(-50%) translateY(0)}
-.sug{position:relative}
-#sugLista{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1.5px solid #cfd3da;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);max-height:300px;overflow:auto;z-index:20;display:none}
-#sugLista div{padding:10px 12px;border-top:1px solid #f0f0f0;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-#sugLista div:first-child{border-top:0}
-#sugLista i{font-size:16px}#sugLista small{font-size:12px;color:var(--cinza);white-space:nowrap}
-#sugLista em{font-style:normal;font-size:11px;font-weight:700;color:#8e2a1f;background:#f6dcd9;border-radius:10px;padding:2px 6px;margin-left:4px}
-#sugLista .vazio{color:var(--cinza);font-size:13px}
-#eInfo{font-size:13px;margin-top:6px;color:var(--cinza)}
+/* sugestões: lista dentro do cartão (não flutua), itens grandes */
+#sugLista{margin-top:6px;border:1.5px solid #cfd3da;border-radius:10px;overflow:hidden;display:none;max-height:360px;overflow-y:auto}
+#sugLista button{display:block;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #eee;padding:12px;font-family:inherit;cursor:pointer}
+#sugLista button:first-child{border-top:0}
+#sugLista button:active,#sugLista button:hover{background:#eef3f8}
+#sugLista i{font-size:16px;color:#1d2330}#sugLista small{display:block;font-size:12.5px;color:var(--cinza);margin-top:2px}
+#sugLista .vazio{padding:12px;color:var(--cinza);font-size:13px}
+#eInfo{margin-top:8px}
+.infobox{background:#f4f7fb;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.check{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;font-weight:600;color:#333;cursor:pointer}
+.check input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--roxo)}
+.btnNaoSei{display:block;width:100%;margin-top:10px;border:1.5px dashed var(--azul);background:#fff;color:var(--azul);border-radius:12px;padding:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+/* caixa taxonômica */
+.migalha{font-size:13px;color:var(--cinza);margin-bottom:8px;line-height:1.6}
+.migalha b{color:var(--azul)}
+.opcoes{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;margin-top:8px}
+.opcoes button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:#fff;border:1.5px solid #dfe3ea;border-radius:10px;padding:12px;font-family:inherit;font-size:15.5px;cursor:pointer}
+.opcoes button small{color:var(--cinza);font-size:12.5px;white-space:nowrap}
+.opcoes button em{font-style:normal;color:var(--cinza);font-size:12.5px;display:block}
+.reinos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.reinos button{border:0;border-radius:12px;padding:16px 6px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit}
+.reinos span{display:block;font-size:28px}
+.atividades{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.atividades button{border:1.5px solid #dfe3ea;background:#fff;border-radius:12px;padding:12px 8px;font-size:14.5px;font-weight:700;color:#1d2330;cursor:pointer;font-family:inherit;text-align:left;line-height:1.25}
+.atividades button span{font-size:22px;display:block;margin-bottom:4px}
+.atividades button.on{border-color:var(--azul);background:#e8eef7;box-shadow:inset 0 0 0 1.5px var(--azul)}
 #pizza .graf{display:flex;align-items:center;gap:16px}
 #pizza svg{flex:none;width:132px;height:132px}
 #pizza ul{list-style:none;margin:0;padding:0;font-size:13.5px;flex:1;min-width:0}
 #pizza li{display:flex;align-items:center;gap:7px;padding:3px 0}
 #pizza li i{width:11px;height:11px;border-radius:3px;flex:none}
 #pizza li b{margin-left:auto;font-weight:700}
-#teste{position:fixed;right:8px;bottom:8px;background:#fff;border:2px dashed #c0392b;border-radius:10px;padding:6px;font-size:12px;z-index:40;display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+/* janelas */
+.veu{position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.veu.on{display:flex}
+.janela{background:#fff;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:600px}
+#mapaVeu{align-items:stretch}
+#mapaBox{background:#fff;width:100%;max-width:1100px;margin:auto;height:100%;display:flex;flex-direction:column}
+#mapaTopo{padding:12px 14px;background:var(--azul);color:#fff;display:flex;align-items:center;gap:10px}
+#mapaTopo b{font-size:15px;flex:1}
+#mapa{flex:1;min-height:200px}
+#mapaRodape{padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#mapaRodape .btn{margin:0;width:auto;flex:1;min-width:140px}
+#mapaInfo{width:100%;font-size:13.5px;color:#333}
+#teste{position:fixed;right:8px;top:calc(70px + env(safe-area-inset-top));opacity:.9;background:#fff;border:2px dashed var(--verm);border-radius:10px;padding:6px;font-size:12px;z-index:40;display:none}
 #teste button{display:block;width:100%;margin:3px 0;font-size:12px}
+.pc-so,.pc-si{display:none}body.pc .pc-si{display:inline}body.pc .cel-si{display:none}body.pc .pc-so{display:block}body.pc .cel-so{display:none!important}
+@media (min-width:900px){main{max-width:760px}}
 </style>
 </head>
 <body>
@@ -81,7 +117,7 @@ textarea{min-height:64px;resize:vertical}
 <section class="tela" id="t-cadastro">
   <div class="card">
     <h2>Cadastro</h2>
-    <p class="mudo">Feito uma vez neste celular. Seu nome e cargo vão em cada foto e na planilha.</p>
+    <p class="mudo">Feito uma vez neste aparelho. Seu nome e cargo vão em cada foto e na planilha.</p>
     <label for="cNome">Nome</label>
     <input id="cNome" autocomplete="name" placeholder="Nome e sobrenome">
     <label for="cCargo">Cargo / função</label>
@@ -95,47 +131,89 @@ textarea{min-height:64px;resize:vertical}
 <section class="tela" id="t-inicio">
   <div class="card"><div class="passo" id="ola"></div>
     <div class="gps" id="gpsBox"><div class="bola"></div><div><b id="gpsTit">Procurando sinal de GPS…</b><span id="gpsSub">Deixe o céu à vista, se puder</span></div></div>
-    <button class="btn verde peq" id="btAtivarGPS" style="display:none" onclick="ativarGPS()">📍 Ativar localização</button>
+    <button class="btn verde peq cel-so" id="btAtivarGPS" style="display:none" onclick="ativarGPS()">📍 Ativar localização</button>
     <div id="gpsAjuda" style="display:none">
       <div class="mudo" id="gpsAjudaTxt" style="margin-top:12px;background:#f4f2ec;border-radius:10px;padding:10px 12px"></div>
       <button class="btn peq" onclick="tentarGPS()">Tentar de novo</button>
     </div>
   </div>
-  <button class="btn verde" onclick="novoRegistro()" style="font-size:19px;padding:18px">＋ Novo registro</button>
-  <div class="card" style="margin-top:12px">
+  <div class="tipos">
+    <button class="tipo bio" onclick="novoBio()"><span>🌿</span>Monitoramento da Biodiversidade<small>Fauna, flora e funga</small></button>
+    <button class="tipo ativ" onclick="novaAtividade()"><span>📋</span>Registro de Atividade<small>Educação ambiental, fiscalização, reuniões…</small></button>
+  </div>
+  <div class="card">
     <div class="fila"><div><b id="filaTit">Nenhum registro ainda</b><div class="mudo" id="filaSub"></div></div>
       <button class="btn peq claro" id="btEnviarTodos" style="width:auto;margin:0" onclick="enviarFila(true)">Enviar</button></div>
   </div>
   <div class="card" id="pizza" style="display:none"></div>
+  <div class="card" id="resAtiv" style="display:none"></div>
   <div class="card lista" id="lista" style="display:none"></div>
 </section>
 
-<!-- PASSO 1: ESPÉCIE -->
+<!-- BIODIVERSIDADE: ESPÉCIE -->
 <section class="tela" id="t-especie">
   <div class="card">
-    <div class="passo">Passo 1 de 2</div>
+    <div class="passo">Monitoramento da Biodiversidade · Passo 1 de 2</div>
     <h2>Qual é a espécie provável?</h2>
-    <div class="sug"><input id="eNome" placeholder="Nome científico ou popular" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false">
-    <div id="sugLista"></div></div>
+    <input id="eNome" placeholder="Nome científico ou popular" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false">
+    <div id="sugLista"></div>
     <div id="eInfo"></div>
-    <div class="atalhos" id="recentes"></div>
-    <div class="atalhos"><button onclick="document.getElementById('eNome').value='A identificar';irFoto()" style="font-style:normal">Não sei · a identificar</button></div>
+    <button class="btnNaoSei" onclick="abrirTaxon()">Não sei a espécie → escolher o grupo (fauna, flora, funga…)</button>
+    <label class="check"><input type="checkbox" id="eExo"> Espécie exótica</label>
     <label for="eObs">Observação <span style="font-weight:400;color:#888">(opcional)</span></label>
     <textarea id="eObs" placeholder="Ex.: 2 indivíduos, vocalizando, na borda da trilha"></textarea>
-    <div class="linha"><button class="btn claro" onclick="ir('inicio')">Voltar</button><button class="btn" onclick="irFoto()">Continuar</button></div>
+    <div class="linha"><button class="btn claro" onclick="ir('inicio')">Voltar</button><button class="btn" onclick="bioContinuar()">Continuar</button></div>
   </div>
 </section>
 
-<!-- PASSO 2: FOTO -->
+<!-- BIODIVERSIDADE: CAIXA TAXONÔMICA -->
+<section class="tela" id="t-taxon">
+  <div class="card">
+    <div class="passo">Identificar até onde souber</div>
+    <h2 id="txTit">É fauna, flora ou funga?</h2>
+    <div class="migalha" id="txMigalha"></div>
+    <div id="txReinos" class="reinos">
+      <button style="background:#8a5a2b" onclick="txEscolher('Fauna')"><span>🐾</span>Fauna</button>
+      <button style="background:var(--verde)" onclick="txEscolher('Flora')"><span>🌿</span>Flora</button>
+      <button style="background:#b5651d" onclick="txEscolher('Funga')"><span>🍄</span>Funga</button>
+    </div>
+    <input id="txBusca" placeholder="Filtrar a lista…" style="display:none;margin-top:6px" autocomplete="off">
+    <div class="opcoes" id="txOpcoes"></div>
+    <button class="btn verde" id="txUsar" style="display:none" onclick="txUsar()"></button>
+    <div class="linha"><button class="btn claro" onclick="txVoltar()">◀ Voltar</button><button class="btn claro" onclick="ir('especie')">Cancelar</button></div>
+  </div>
+</section>
+
+<!-- ATIVIDADE -->
+<section class="tela" id="t-atividade">
+  <div class="card">
+    <div class="passo">Registro de Atividade · Passo 1 de 2</div>
+    <h2>Qual atividade?</h2>
+    <div class="atividades" id="aTipos"></div>
+    <label for="aDesc">Descrição curta</label>
+    <input id="aDesc" placeholder="Ex.: Palestra na Escola Municipal X">
+    <label for="aPart">Participantes <span style="font-weight:400;color:#888">(opcional, nº de pessoas)</span></label>
+    <input id="aPart" type="number" inputmode="numeric" min="0" placeholder="Ex.: 25">
+    <label for="aObs">Observação <span style="font-weight:400;color:#888">(opcional)</span></label>
+    <textarea id="aObs" placeholder="Detalhes, encaminhamentos, ocorrências…"></textarea>
+    <div class="linha"><button class="btn claro" onclick="ir('inicio')">Voltar</button><button class="btn" onclick="ativContinuar()">Continuar</button></div>
+  </div>
+</section>
+
+<!-- FOTO (comum) -->
 <section class="tela" id="t-foto">
   <div class="card">
-    <div class="passo">Passo 2 de 2</div>
-    <h2 id="fEsp" style="font-style:italic"></h2>
+    <div class="passo" id="fPasso">Passo 2 de 2</div>
+    <h2 id="fTit"></h2>
     <div class="gps" id="gpsBox2"><div class="bola"></div><div><b id="gpsTit2"></b><span id="gpsSub2"></span></div></div>
     <div class="aviso" id="fAviso" style="display:none"></div>
-    <button class="btn verde" id="btFoto" onclick="document.getElementById('arq').click()" style="font-size:19px;padding:18px">📷 Tirar foto</button>
-    <button class="btn claro peq" onclick="ir('especie')">Voltar</button>
-    <input type="file" id="arq" accept="image/*" capture="environment" hidden onchange="fotoTirada(this)">
+    <button class="btn verde cel-so" onclick="$('arq').click()" style="font-size:19px;padding:18px">📷 Tirar foto</button>
+    <button class="btn" id="btArquivo" onclick="$('arqGaleria').click()">🖼️ <span class="cel-si">Escolher foto da galeria</span><span class="pc-si">Escolher foto do computador</span></button>
+    <button class="btn claro" onclick="marcarNoMapa()">🗺️ Marcar o local no mapa</button>
+    <p class="mudo" id="fLocInfo" style="margin:8px 2px 0"></p>
+    <button class="btn claro peq" onclick="voltarDaFoto()">Voltar</button>
+    <input type="file" id="arq" accept="image/*" capture="environment" hidden onchange="fotoTirada(this,false)">
+    <input type="file" id="arqGaleria" accept="image/*" hidden onchange="fotoTirada(this,true)">
   </div>
 </section>
 
@@ -143,7 +221,9 @@ textarea{min-height:64px;resize:vertical}
 <section class="tela" id="t-previa">
   <div class="card" style="padding:10px">
     <img id="previa" alt="Foto com legenda">
-    <div class="linha"><button class="btn claro" onclick="document.getElementById('arq').click()">Tirar outra</button><button class="btn claro" onclick="compartilhar()">Salvar no celular</button></div>
+    <p class="mudo" id="pvInfo" style="margin:8px 4px 0"></p>
+    <div class="linha"><button class="btn claro peq" onclick="refazerFoto()">Outra foto</button><button class="btn claro peq" onclick="alterarData()">Alterar data</button><button class="btn claro peq" onclick="marcarNoMapa(true)">Local no mapa</button></div>
+    <button class="btn claro peq" onclick="compartilhar()">Salvar no aparelho</button>
     <button class="btn verde" id="btEnviar" onclick="confirmar()" style="font-size:19px;padding:17px">Enviar ↑</button>
     <button class="btn claro peq" onclick="descartar()">Descartar</button>
   </div>
@@ -154,7 +234,7 @@ textarea{min-height:64px;resize:vertical}
   <div class="card" style="padding:10px">
     <img id="verImg" alt="Foto do registro" style="width:100%;border-radius:10px;display:block;background:#222">
     <p class="mudo" id="verTxt" style="margin:10px 4px 0"></p>
-    <button class="btn verde" id="btVerSalvar" onclick="salvarRegistro()">Salvar no celular</button>
+    <button class="btn verde" id="btVerSalvar" onclick="salvarRegistro()">Salvar no aparelho</button>
     <button class="btn claro peq" onclick="ir('inicio')">Voltar</button>
   </div>
 </section>
@@ -166,19 +246,32 @@ textarea{min-height:64px;resize:vertical}
     <p class="mudo" id="cfgUser"></p>
     <button class="btn claro" onclick="trocarUsuario()">Trocar usuário</button>
   </div>
-  <div class="card" id="instalar" style="display:none">
+  <div class="card cel-so" id="instalar" style="display:none">
     <h2 style="font-size:16px;margin:0">📲 Instalar no celular (uso sem internet)</h2>
     <p class="mudo" id="instTxt" style="margin:6px 0 0"></p>
     <button class="btn verde peq" id="btInstalar" style="display:none" onclick="instalar()">Instalar no celular</button>
   </div>
-  <div class="card">
-    <h2 style="font-size:16px">Nomes recentes</h2>
-    <p class="mudo" id="histTxt" style="margin:0"></p>
-    <button class="btn claro peq" onclick="limparHistorico()">Limpar nomes recentes</button>
-  </div>
   <button class="btn peq" onclick="ir('inicio')">Voltar</button>
 </section>
 </main>
+
+<!-- janela: mais fotos da atividade -->
+<div class="veu" id="maisVeu"><div class="janela">
+  <h2 id="maisTit">Registro guardado ✓</h2>
+  <p class="mudo" style="margin-top:-4px">Quer tirar mais fotos desta mesma atividade? Não precisa descrever de novo.</p>
+  <button class="btn verde cel-so" onclick="maisFoto(false)">📷 Tirar mais uma foto</button>
+  <button class="btn" onclick="maisFoto(true)">🖼️ Escolher mais uma foto <span class="cel-si">da galeria</span><span class="pc-si">do computador</span></button>
+  <button class="btn claro" onclick="encerrarAtividade()">Concluir atividade</button>
+</div></div>
+
+<!-- janela: mapa -->
+<div class="veu" id="mapaVeu"><div id="mapaBox">
+  <div id="mapaTopo"><b>Toque no mapa onde a foto foi feita</b><button class="btn peq claro" style="width:auto;margin:0" onclick="trocarCamada()" id="btCamada">Satélite</button></div>
+  <div id="mapa"></div>
+  <div id="mapaRodape"><div id="mapaInfo">Nenhum ponto marcado.</div>
+    <button class="btn claro" onclick="fecharMapa(null)">Cancelar</button><button class="btn verde" id="btUsarPonto" disabled onclick="fecharMapa(pontoMapa)">Usar este ponto</button></div>
+</div></div>
+
 <div id="toast"></div>
 <div id="teste"></div>
 
@@ -189,18 +282,23 @@ function __mostraErro(m){window.__erros.push(m);var d=document.getElementById('e
   d.style.cssText='margin:14px;padding:12px;border-radius:10px;background:#f6dcd9;color:#8e2a1f;font:13px system-ui;word-break:break-word';
   (document.querySelector('main')||document.body).prepend(d)}
   d.innerHTML='<b>O app encontrou um erro.</b> Mande um print desta mensagem:<br><br>'+window.__erros.map(function(x){return String(x).replace(/</g,'&lt;')}).join('<br>')+'<br><br><small>'+navigator.userAgent.replace(/</g,'&lt;')+'</small><br><br><button onclick="location.reload()" style="padding:8px 14px;border:0;border-radius:8px;background:#1e4575;color:#fff">Recarregar</button>'}
-window.addEventListener('error',function(e){__mostraErro((e.message||'erro')+' ['+(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+']')});
+window.addEventListener('error',function(e){if(e.target&&e.target!==window&&e.target.tagName)return;__mostraErro((e.message||'erro')+' ['+(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+']')},true);
 window.addEventListener('unhandledrejection',function(e){__mostraErro('Promessa: '+((e.reason&&(e.reason.message||e.reason.name))||e.reason))});
 </script>
 <script src="limites-pec.js"></script>
-<script src="especies-pec.js"></script>
+<script src="especies-base.js"></script>
 <script>
 // ===== Endereço do Apps Script (preencher após implantar) =====
 const ENDPOINT_PADRAO='';
-const VERSAO='v6';
+const VERSAO='v7';
 const CHAVE='PEC-REGISTRO-2026'; // igual à do Apps Script
 const TESTE=new URLSearchParams(location.search).has('teste');
 const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const semAc=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+// computador: mouse e sem toque (ou ?pc=1)
+const MODO_PC=new URLSearchParams(location.search).has('pc')||(matchMedia('(pointer: fine)').matches&&!('ontouchstart' in window)&&!navigator.maxTouchPoints);
+if(MODO_PC)document.body.classList.add('pc');
 
 // ---------- armazenamento ----------
 let usuario=null; try{usuario=JSON.parse(localStorage.getItem('rc-pec-usuario'))}catch(e){}
@@ -213,26 +311,35 @@ function tx(modo,fn){return new Promise((ok,erro)=>{const t=db.transaction('reg'
   t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>erro(t.error)})}
 const todos=()=>tx('readonly',s=>s.getAll());
 const gravar=r=>tx('readwrite',s=>s.put(r));
-const apagar=id=>tx('readwrite',s=>s.delete(id));
+
+// ---------- base de espécies ----------
+const LISTA=ESP.map(([e,i,p,m])=>{const fm=FAM[i],mm=(m||'').split('|'),ori=mm[0]||'',fl=mm[1]||'';
+  const cat=(fl.match(/CR|EN|VU/)||[''])[0];
+  return {e,reino:fm[0],grupo:fm[1],ordem:fm[2],fam:fm[3],gen:e.split(' ')[0],p:p||'',o:ori,pec:fl.includes('p'),exo:fl.includes('x'),cat,k:semAc(e),kp:semAc(p),kf:semAc(fm[3])}});
+const POR_NOME=new Map(LISTA.map(x=>[x.k,x]));
+const info=n=>POR_NOME.get(semAc(n));
+const popEsp=n=>{const x=info(n);return x&&x.p&&x.o!=='g'?x.p:''};
+const NOMECAT={CR:'Criticamente em Perigo',EN:'Em Perigo',VU:'Vulnerável'};
 
 // ---------- geografia ----------
 function dentro(p,anel){let d=false;for(let i=0,j=anel.length-1;i<anel.length;j=i++){const[xi,yi]=anel[i],[xj,yj]=anel[j];
   if(((yi>p.lat)!==(yj>p.lat))&&(p.lon<(xj-xi)*(p.lat-yi)/(yj-yi)+xi))d=!d}return d}
 function situacao(p){if(!p)return'SEMGPS';if(dentro(p,LIMITE_PEC))return'PEC';if(dentro(p,LIMITE_ZA))return'ZA';return'FORA'}
 const NOME_SIT={PEC:'Parque Estadual Cunhambebe',ZA:'Zona de Amortecimento · PE Cunhambebe',FORA:'Fora do PEC e da Zona de Amortecimento',SEMGPS:'Sem localização'};
-const CURTO_SIT={PEC:'PEC',ZA:'ZA',FORA:'Fora',SEMGPS:'Sem GPS'};
+const CURTO_SIT={PEC:'PEC',ZA:'ZA',FORA:'Fora',SEMGPS:'Sem local'};
+const FONTE={gps:'GPS do celular',foto:'dados da foto',mapa:'marcado no mapa'};
 
-let pos=null,watch=null,simulado=false;
-let gpsPedido=false,gpsDiag='';
+let pos=null,watch=null,simulado=false,gpsPedido=false,gpsDiag='',gpsErro='',gpsNegado=false;
 function diag(e){gpsDiag='Diagnóstico: erro '+e.code+' ('+(e.message||'sem mensagem')+') · '+(instalado()?'app da tela inicial':'navegador')+' · '+(window.isSecureContext?'https':'sem https')+' · '+VERSAO;}
+function lerPos(g){return {lat:g.coords.latitude,lon:g.coords.longitude,acc:Math.round(g.coords.accuracy),alt:g.coords.altitude!=null?Math.round(g.coords.altitude):null,t:Date.now()}}
 // pedido feito no toque do usuário (o iPhone exige isso nos apps da tela inicial)
 function ativarGPS(){if(!('geolocation' in navigator))return;gpsPedido=true;gpsErro='';gpsNegado=false;
   $('gpsTit').textContent='Procurando sinal de GPS…';$('btAtivarGPS').style.display='none';
-  navigator.geolocation.getCurrentPosition(g=>{try{localStorage.setItem('rc-pec-gps','1')}catch(e){}
-      pos={lat:g.coords.latitude,lon:g.coords.longitude,acc:Math.round(g.coords.accuracy),alt:g.coords.altitude!=null?Math.round(g.coords.altitude):null,t:Date.now()};mostrarGPS();ligarGPS()},
+  navigator.geolocation.getCurrentPosition(g=>{try{localStorage.setItem('rc-pec-gps','1')}catch(e){}pos=lerPos(g);mostrarGPS();ligarGPS()},
     e=>{diag(e);gpsNegado=e.code===1;gpsErro=gpsNegado?'Localização bloqueada':'Sem sinal de GPS';mostrarGPS();if(!gpsNegado)ligarGPS()},
     {enableHighAccuracy:true,timeout:30000,maximumAge:0})}
 async function iniciarGPS(){
+  if(MODO_PC){mostrarGPS();return}
   let ok=false;try{ok=localStorage.getItem('rc-pec-gps')==='1'}catch(e){}
   if(!ok&&navigator.permissions&&navigator.permissions.query){try{ok=(await navigator.permissions.query({name:'geolocation'})).state==='granted'}catch(e){}}
   if(ok){gpsPedido=true;ligarGPS()}else mostrarGPS()}
@@ -240,31 +347,34 @@ function ligarGPS(){
   if(simulado)return;gpsPedido=true;
   if(!('geolocation' in navigator)){mostrarGPS();return}
   if(watch!==null)navigator.geolocation.clearWatch(watch);
-  watch=navigator.geolocation.watchPosition(g=>{if(simulado)return;
-    try{localStorage.setItem('rc-pec-gps','1')}catch(e){}
-    pos={lat:g.coords.latitude,lon:g.coords.longitude,acc:Math.round(g.coords.accuracy),alt:g.coords.altitude!=null?Math.round(g.coords.altitude):null,t:Date.now()};mostrarGPS()},
+  watch=navigator.geolocation.watchPosition(g=>{if(simulado)return;try{localStorage.setItem('rc-pec-gps','1')}catch(e){}pos=lerPos(g);mostrarGPS()},
     e=>{diag(e);if(e.code!==1&&pos)return;gpsNegado=e.code===1;gpsErro=gpsNegado?'Localização bloqueada':'Sem sinal de GPS';mostrarGPS()},
     {enableHighAccuracy:true,maximumAge:5000,timeout:30000});
 }
-let gpsErro='',gpsNegado=false;
 function tentarGPS(){pos=null;ativarGPS()}
+const ehIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function ajudaGPS(){
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  const sa=instalado()&&ios;
-  return ios?('<b>Para liberar no iPhone:</b><br>1. <b>Ajustes › Privacidade e Segurança › Serviços de Localização</b> ligado; em <b>Sites do Safari</b>: <b>Durante o Uso</b> e <b>Localização Precisa</b>.<br>2. Abra este endereço no <b>Safari</b>, toque em <b>aA › Configurações do Site › Localização › Permitir</b> e recarregue.'
-    +(sa?'<br>3. Se no Safari funcionar e aqui não: <b>antes, envie os registros pendentes</b>. Depois segure o ícone › <b>Remover App</b>; no Safari › <b>Compartilhar › Adicionar à Tela de Início</b>, <b>desligue “Abrir como App Web”</b> e toque em <b>Adicionar</b>.<br><b style="color:#8e2a1f">Apagar o ícone apaga registros ainda não enviados.</b>':'<br>3. Toque em <b>Tentar de novo</b>; se perguntar, <b>Permitir</b>.'))
+  const sa=instalado()&&ehIOS;
+  return ehIOS?('<b>Para liberar no iPhone:</b><br>1. <b>Ajustes › Privacidade e Segurança › Serviços de Localização</b> ligado; em <b>Sites do Safari</b>: <b>Durante o Uso</b> e <b>Localização Precisa</b>.'
+    +'<br>2. Nessa mesma tela, desça até <b>Serviços do Sistema</b> e ligue <b>Navegação na Web no App</b> (iOS 18.2 ou mais novo).'
+    +'<br>3. Abra este endereço no <b>Safari</b>, toque em <b>aA › Configurações do Site › Localização › Permitir</b> e recarregue.'
+    +(sa?'<br>4. Se no Safari funcionar e aqui não: <b>antes, envie os registros pendentes</b>. Depois segure o ícone › <b>Remover App</b>; no Safari › <b>Compartilhar › Adicionar à Tela de Início</b>, <b>desligue “Abrir como App Web”</b> e toque em <b>Adicionar</b>.<br><b style="color:#8e2a1f">Apagar o ícone apaga registros ainda não enviados.</b>':'<br>4. Toque em <b>Tentar de novo</b>; se perguntar, <b>Permitir</b>.'))
     :'<b>Para liberar no Android:</b><br>1. Ligue a <b>Localização</b> do celular (puxe a barra de cima) e a <b>Localização precisa</b>.<br>2. No Chrome: cadeado ao lado do endereço › <b>Permissões › Localização › Permitir</b>.<br>3. Se o app já está instalado: segure o ícone › <b>Informações do app › Permissões › Localização › Permitir</b>.<br>4. Toque em <b>Tentar de novo</b>.'}
+let locManual=null; // ponto marcado no mapa (vale para o próximo registro)
 function mostrarGPS(){
   const s=situacao(pos);
   for(const k of ['','2']){const box=$('gpsBox'+k);if(!box)continue;box.className='gps '+s;
     if(!pos){$('gpsTit'+k).textContent=gpsErro||'Procurando sinal de GPS…';$('gpsSub'+k).textContent=gpsErro?'Verifique a localização do celular':'Deixe o céu à vista, se puder'}
     else{$('gpsTit'+k).textContent=NOME_SIT[s];$('gpsSub'+k).textContent=fmtCoord(pos)+' · precisão ±'+pos.acc+' m'}}
+  if(MODO_PC&&!pos&&!simulado){$('gpsTit').textContent='Modo computador';$('gpsSub').textContent='O local vem dos dados da foto ou do mapa';
+    $('gpsTit2').textContent='Local: dados da foto ou mapa';$('gpsSub2').textContent='Se a foto não tiver GPS, o mapa abre para você marcar o ponto';$('btAtivarGPS').style.display='none';$('gpsAjuda').style.display='none';
+    $('fAviso').style.display='none';return}
   const esperando=!gpsPedido&&!pos&&!simulado;$('btAtivarGPS').style.display=esperando?'':'none';
-  if(esperando){$('gpsTit').textContent='Localização desligada';$('gpsSub').textContent='Toque no botão e depois em Permitir';if($('gpsTit2')){$('gpsTit2').textContent='Localização desligada';$('gpsSub2').textContent='Volte ao início e toque em Ativar localização'}}
+  if(esperando){$('gpsTit').textContent='Localização desligada';$('gpsSub').textContent='Toque no botão e depois em Permitir';$('gpsTit2').textContent='Localização desligada';$('gpsSub2').textContent='Volte ao início e toque em Ativar localização, ou marque no mapa'}
   $('gpsAjuda').style.display=gpsNegado&&!pos?'':'none';if(gpsNegado)$('gpsAjudaTxt').innerHTML=ajudaGPS()+'<br><br><span style="font-size:11px;color:#888">'+esc(gpsDiag)+'</span>';
-  if(gpsNegado&&!pos){$('gpsSub').textContent='O celular não deixou o app ver o GPS';if($('gpsSub2'))$('gpsSub2').textContent='Volte ao início para ver como liberar'}
+  if(gpsNegado&&!pos){$('gpsSub').textContent='O celular não deixou o app ver o GPS';$('gpsSub2').textContent='Volte ao início para ver como liberar, ou marque no mapa'}
   const av=$('fAviso');
-  if(!pos){av.style.display='';av.textContent='Ainda sem localização. Você pode tirar a foto, mas o registro ficará sem coordenada.'}
+  if(!pos){av.style.display='';av.textContent='Ainda sem localização do GPS. Se a foto não tiver coordenada, marque o local no mapa.'}
   else if(pos.acc>100){av.style.display='';av.textContent='GPS impreciso (±'+pos.acc+' m). Se der, espere alguns segundos para melhorar.'}
   else av.style.display='none';
 }
@@ -276,31 +386,43 @@ function fmtData(d){return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFul
 function ir(t){document.querySelectorAll('.tela').forEach(e=>e.classList.remove('on'));$('t-'+t).classList.add('on');scrollTo(0,0);
   $('btConfig').style.display=usuario?'':'none';
   if(t==='inicio')desenharInicio();
-  if(t==='config'){mostrarInstalar();const n=historico().length;$('histTxt').textContent=n?((n===1?'O último nome usado aparece':'Os '+Math.min(n,6)+' últimos nomes usados aparecem')+' como atalho no Passo 1. Ficam guardados só neste celular ('+n+' no total) até você limpar.'):'Nenhum nome guardado.';$('cfgUser').textContent=usuario?('Conectado como '+usuario.nome+' — '+usuario.cargo):''}
-  if(t==='foto')mostrarGPS();}
+  if(t==='config'){mostrarInstalar();$('cfgUser').textContent=usuario?('Conectado como '+usuario.nome+' — '+usuario.cargo):''}
+  if(t==='foto')mostrarFoto();}
 function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||2800)}
 
 function salvarCadastro(){const nome=$('cNome').value.trim(),cargo=$('cCargo').value.trim();
   if(nome.length<3){toast('Escreva seu nome');return} if(!cargo){toast('Escreva seu cargo');return}
-  usuario={nome,cargo};localStorage.setItem('rc-pec-usuario',JSON.stringify(usuario));if(!pos&&!simulado)ativarGPS();ir('inicio');enviarFila()}
-function trocarUsuario(){if(!confirm('Trocar o usuário deste celular? Registros ainda não enviados continuam guardados.'))return;
+  usuario={nome,cargo};localStorage.setItem('rc-pec-usuario',JSON.stringify(usuario));if(!pos&&!simulado&&!MODO_PC)ativarGPS();ir('inicio');enviarFila()}
+function trocarUsuario(){if(!confirm('Trocar o usuário deste aparelho? Registros ainda não enviados continuam guardados.'))return;
   localStorage.removeItem('rc-pec-usuario');usuario=null;$('cNome').value='';$('cCargo').value='';ir('cadastro')}
 
 // ---------- início ----------
+const ATIVIDADES=[['Educação ambiental','🎓'],['Fiscalização','🛡️'],['Reunião técnica','🗂️'],['Relação com a comunidade','🤝'],['Reunião interna','👥'],['Vistoria','🔎']];
+const ICONE_ATIV=Object.fromEntries(ATIVIDADES);
+let enviando=false;
 async function desenharInicio(){
   $('ola').textContent='Olá, '+usuario.nome.split(' ')[0]+' · '+usuario.cargo;mostrarGPS();
   const rs=(await todos()).sort((a,b)=>b.criado.localeCompare(a.criado));
   const pend=rs.filter(r=>!r.enviado).length;
   $('filaTit').textContent=rs.length?(pend?pend+(pend>1?' registros aguardando envio':' registro aguardando envio'):'Tudo enviado ✓'):'Nenhum registro ainda';
-  $('filaSub').textContent=rs.length?(rs.length+' neste celular'+(enviando?' · enviando…':'')):'Toque em “Novo registro” para começar';
+  $('filaSub').textContent=rs.length?(rs.length+' neste aparelho'+(enviando?' · enviando…':'')):'Escolha acima o tipo de registro';
   $('btEnviarTodos').style.display=pend?'':'none';
+  const bio=rs.filter(r=>(r.tipo||'bio')==='bio'),at=rs.filter(r=>r.tipo==='ativ');
+  desenharPizza(bio);
+  const ra=$('resAtiv');ra.style.display=at.length?'':'none';
+  if(at.length){const c={};at.forEach(r=>{c[r.atividade]=(c[r.atividade]||0)+1});
+    ra.innerHTML='<h2 style="font-size:15px">Minhas atividades ('+at.length+' foto'+(at.length>1?'s':'')+')</h2><div class="chips">'+Object.entries(c).map(([a,n])=>`<span class="chip">${ICONE_ATIV[a]||'📋'} ${esc(a)} · ${n}</span>`).join('')+'</div>'}
   const l=$('lista');l.style.display=rs.length?'':'none';
-  desenharPizza(rs);
-  l.innerHTML='<h2 style="font-size:15px">Minha lista</h2>'+rs.slice(0,30).map(r=>`<div class="item" onclick="verRegistro('${r.id}')" style="cursor:pointer"><img src="${r.mini}" alt=""><div class="t"><b>${esc(r.especie)}</b>${popEsp(r.especie)?`<span style="display:block">${esc(popEsp(r.especie))}</span>`:''}<span>${fmtData(new Date(r.criado))} · <span class="chip ${r.situacao}">${CURTO_SIT[r.situacao]}</span></span></div><div class="st" title="${r.enviado?'Enviado':'Aguardando envio'}">${r.enviado?'✅':'⏳'}</div></div>`).join('');
+  l.innerHTML='<h2 style="font-size:15px">Minha lista</h2>'+rs.slice(0,40).map(r=>{
+    const sit=`<span class="chip ${r.situacao}">${CURTO_SIT[r.situacao]||''}</span>`;
+    const tit=(r.tipo==='ativ')?`${ICONE_ATIV[r.atividade]||'📋'} ${esc(r.atividade)}`:`<i>${esc(r.especie)}</i>${r.ameaca?'<span class="selo amea">'+esc(r.ameaca)+'</span>':''}${r.exotica?'<span class="selo exo">exótica</span>':''}`;
+    const sub=(r.tipo==='ativ')?esc(r.descricao||'')+(r.fotoN>1?' · foto '+r.fotoN:''):esc(r.popular||'');
+    return `<div class="item" onclick="verRegistro('${r.id}')"><img src="${r.mini}" alt=""><div class="t"><b>${tit}</b>${sub?`<span style="display:block">${sub}</span>`:''}<span>${fmtData(new Date(r.quando||r.criado))} · ${sit}</span></div><div class="st" title="${r.enviado?'Enviado':'Aguardando envio'}">${r.enviado?'✅':'⏳'}</div></div>`}).join('');
 }
-const CORES_GRUPO={'Aves':'#2f7fc1','Flora':'#18965f','Mamíferos':'#8a5a2b','Répteis':'#7a8b1f','Anfíbios':'#1aa3a3','Peixes':'#3b5bdb','Insetos':'#d9822b',
-  'Aracnídeos':'#7b4fa8','Fungos':'#b5651d','Outros invertebrados':'#c2477a','Outros (algas, protistas, bactérias)':'#6b8e8e','A identificar':'#a7adb5','Fora da lista':'#55606e'};
-function grupoDe(r){if(/^a identificar$/i.test(r.especie))return'A identificar';if(r.grupo)return r.grupo;const x=NA_LISTA.get(semAc(r.especie));return x?x.g:'Fora da lista'}
+const CORES_GRUPO={'Aves':'#2f7fc1','Mamíferos':'#8a5a2b','Répteis':'#7a8b1f','Anfíbios':'#1aa3a3','Peixes':'#3b5bdb','Insetos':'#d9822b','Aracnídeos':'#7b4fa8','Outros invertebrados':'#c2477a',
+  'Angiospermas':'#18965f','Samambaias e licófitas':'#4caf50','Briófitas':'#9ccc65','Gimnospermas':'#2e7d32','Algas':'#6b8e8e','Outras plantas':'#66bb6a','Flora':'#18965f',
+  'Fungos':'#b5651d','Funga':'#b5651d','Fauna':'#8a5a2b','A identificar':'#a7adb5','Fora da lista':'#55606e'};
+function grupoDe(r){if(/^a identificar$/i.test(r.especie||''))return'A identificar';if(r.grupo)return r.grupo;if(r.reino)return r.reino;const x=info(r.especie);return x?x.grupo:'Fora da lista'}
 function desenharPizza(rs){const box=$('pizza');if(!rs.length){box.style.display='none';return}box.style.display='';
   const c={};rs.forEach(r=>{const g=grupoDe(r);c[g]=(c[g]||0)+1});
   const it=Object.entries(c).sort((a,b)=>b[1]-a[1]),tot=rs.length;let a0=-Math.PI/2,fat='';
@@ -309,118 +431,229 @@ function desenharPizza(rs){const box=$('pizza');if(!rs.length){box.style.display
   else for(const [g,n] of it){const a1=a0+2*Math.PI*n/tot,x0=C+R*Math.cos(a0),y0=C+R*Math.sin(a0),x1=C+R*Math.cos(a1),y1=C+R*Math.sin(a1);
     fat+=`<path d="M${C},${C}L${x0.toFixed(2)},${y0.toFixed(2)}A${R},${R} 0 ${a1-a0>Math.PI?1:0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}Z" fill="${CORES_GRUPO[g]||'#999'}" stroke="#fff" stroke-width="1.5"/>`;a0=a1}
   fat+=`<circle cx="${C}" cy="${C}" r="30" fill="#fff"/><text x="${C}" y="${C-2}" text-anchor="middle" font-size="20" font-weight="800" fill="#1e4575">${tot}</text><text x="${C}" y="${C+14}" text-anchor="middle" font-size="10" fill="#6b6f76">${tot>1?'registros':'registro'}</text>`;
-  box.innerHTML='<h2 style="font-size:15px">Meus registros por grupo</h2><div class="graf"><svg viewBox="0 0 132 132" role="img" aria-label="Registros por grupo">'+fat+'</svg><ul>'
+  box.innerHTML='<h2 style="font-size:15px">Biodiversidade por grupo</h2><div class="graf"><svg viewBox="0 0 132 132" role="img" aria-label="Registros por grupo">'+fat+'</svg><ul>'
     +it.map(([g,n])=>`<li><i style="background:${CORES_GRUPO[g]||'#999'}"></i><span>${esc(g)}</span><b>${n}</b></li>`).join('')+'</ul></div>'}
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-// ---------- novo registro ----------
-function historico(){try{return JSON.parse(localStorage.getItem('rc-pec-hist'))||[]}catch(e){return[]}}
-// ---------- autocompletar (lista do PEC + nomes já usados) ----------
-const semAc=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-const LISTA=ESPECIES_PEC.map(([e,g,f,p,c,o])=>({e,g,f,p,c,o,k:semAc(e),kf:semAc(f),kp:semAc(p)}));
-const popEsp=n=>{const x=NA_LISTA.get(semAc(n));return x&&x.p&&x.o!=='g'?x.p:''};
-const NA_LISTA=new Map(LISTA.map(x=>[x.k,x]));
-function sugerir(){const q=semAc($('eNome').value),box=$('sugLista');mostrarInfo();
+// ---------- BIODIVERSIDADE ----------
+let bio=null; // {especie,nivel,reino,grupo,ordem,familia,genero}
+function novoBio(){bio=null;atual=null;ativ=null;$('eNome').value='';$('eObs').value='';$('eInfo').innerHTML='';$('sugLista').style.display='none';$('eExo').checked=false;
+  ir('especie');if(!MODO_PC)setTimeout(()=>$('eNome').focus(),250)}
+function sugerir(){const q=semAc($('eNome').value),box=$('sugLista');bio=null;mostrarInfo();
   if(q.length<2){box.style.display='none';return}
-  const pal=q.split(/\s+/),hist=historico().filter(n=>semAc(n).includes(q)&&!NA_LISTA.has(semAc(n))).slice(0,3).map(n=>({e:n,f:'já usado',c:'',p:'',g:''}));
-  const ini=[],meio=[];
-  for(const x of LISTA){const ps=x.k.split(' ');
-    const cien=pal.length===1?(ps.some(p=>p.startsWith(pal[0]))||x.kf.startsWith(pal[0])):(ps[0].startsWith(pal[0])&&(ps[1]||'').startsWith(pal[1]));
-    const pop=x.kp&&(x.kp.startsWith(q)||x.kp.includes(' '+q)||x.kp.includes('-'+q));
-    if(cien||pop){x._r=(x.kp===q||x.k===q)?0:(x.kp.startsWith(q)||x.k.startsWith(q))?1:2;(x._r<2?ini:meio).push(x)}}
-  ini.sort((a,b)=>a._r-b._r);
-  const res=hist.concat(ini,meio).slice(0,40);
-  box.innerHTML=res.length?res.map((x,i)=>`<div data-i="${i}" style="display:block"><span><i>${esc(x.e)}</i>${x.c?'<em>'+esc(x.c)+'</em>':''}</span><small style="float:right">${esc(x.g||x.f)}</small><br><small style="white-space:normal">${x.p?esc(x.p)+(x.o==='g'?' (grupo)':'')+' · ':''}${esc(x.f)}</small></div>`).join('')
-    :'<div class="vazio">Não está na lista de espécies do PEC. Pode continuar com o nome digitado.</div>';
-  box._res=res;box.style.display='block'}
-function mostrarInfo(){const x=NA_LISTA.get(semAc($('eNome').value));
-  $('eInfo').innerHTML=x?('✓ Na lista do PEC · '+(x.p?'<b>'+esc(x.p)+'</b>'+(x.o==='g'?' (grupo)':'')+' · ':'')+esc(x.g)+' · '+esc(x.f)+(x.c?' · <b style="color:#8e2a1f">ameaçada (MMA 2026: '+esc(x.c)+')</b>':'')):''}
-document.addEventListener('DOMContentLoaded',()=>{});
+  const pal=q.split(/\s+/);const res=[];
+  for(const x of LISTA){
+    const ps=x.k.split(' ');
+    const cien=pal.length===1?(ps[0].startsWith(pal[0])||(ps[1]||'').startsWith(pal[0])||x.kf.startsWith(pal[0])):(ps[0].startsWith(pal[0])&&(ps[1]||'').startsWith(pal[1]));
+    const pop=x.kp&&(x.kp.startsWith(q)||x.kp.includes(' '+q)||x.kp.includes('-'+q)||x.kp.includes('/ '+q));
+    if(!cien&&!pop)continue;
+    let r=(x.kp===q||x.k===q)?0:(x.kp.startsWith(q)||x.k.startsWith(q))?2:4;
+    if(x.o==='g'&&r<4&&!x.k.startsWith(q))r+=1; if(!x.pec)r+=2.5;
+    res.push([r,x]);if(res.length>4000)break}
+  res.sort((a,b)=>a[0]-b[0]||a[1].e.localeCompare(b[1].e));
+  const top=res.slice(0,20).map(a=>a[1]);
+  box._res=top;
+  box.innerHTML=top.length?top.map((x,i)=>`<button type="button" data-i="${i}"><i>${esc(x.e)}</i>${x.cat?'<span class="selo amea">'+x.cat+'</span>':''}${x.exo?'<span class="selo exo">exótica</span>':''}${x.pec?'<span class="selo pec">PEC</span>':''}<small>${x.p?esc(x.p)+(x.o==='g'?' (nome do grupo)':'')+' · ':''}${esc(x.grupo)} · ${esc(x.fam)}</small></button>`).join('')
+    :'<div class="vazio">Não encontrei na lista. Pode continuar com o nome digitado ou usar “Não sei a espécie”.</div>';
+  box.style.display='block'}
+function escolherSug(i){const x=$('sugLista')._res[i];if(!x)return;$('eNome').value=x.e;$('sugLista').style.display='none';bio=null;$('eExo').checked=!!x.exo;mostrarInfo();$('eNome').blur()}
+function mostrarInfo(){const x=info($('eNome').value);
+  if(bio&&bio.nivel!=='espécie'){$('eInfo').innerHTML='<div class="infobox">Identificado até <b>'+esc(bio.nivel)+'</b>: '+esc(bio.especie)+(bio.reino?' · '+esc([bio.reino,bio.grupo,bio.ordem,bio.familia].filter(Boolean).join(' › ')):'')+'</div>';return}
+  if(!x){$('eInfo').innerHTML='';return}
+  $('eInfo').innerHTML='<div class="infobox">'+(x.pec?'✓ Registrada no PEC · ':'')+(x.p?'<b>'+esc(x.p)+'</b>'+(x.o==='g'?' (nome do grupo)':'')+' · ':'')+esc(x.grupo)+' · '+esc(x.fam)
+    +(x.cat?'<br><b style="color:#8e2a1f">Espécie ameaçada ('+esc(x.cat)+' · '+NOMECAT[x.cat]+')</b>':'')+(x.exo?'<br><b style="color:#5b2c6f">Espécie exótica</b>':'')+'</div>'}
 $('eNome').addEventListener('input',sugerir);
-$('eNome').addEventListener('focus',sugerir);
-$('sugLista').addEventListener('pointerdown',e=>{const d=e.target.closest('[data-i]');if(!d)return;e.preventDefault();
-  $('eNome').value=$('sugLista')._res[+d.dataset.i].e;$('sugLista').style.display='none';mostrarInfo()});
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sug'))$('sugLista').style.display='none'});
+$('sugLista').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)escolherSug(+b.dataset.i)});
+function bioContinuar(){const n=$('eNome').value.trim();
+  if(!n){toast('Escreva o nome provável ou use “Não sei a espécie”');return}
+  if(!bio||bio.especie!==n){const x=info(n);bio=x?{especie:x.e,nivel:'espécie',reino:x.reino,grupo:x.grupo,ordem:x.ordem,familia:x.fam,genero:x.gen}:{especie:n,nivel:'espécie (fora da lista)',reino:'',grupo:'',ordem:'',familia:'',genero:n.split(' ')[0]}}
+  bio.obs=$('eObs').value.trim();bio.exotica=$('eExo').checked;
+  $('fPasso').textContent='Monitoramento da Biodiversidade · Passo 2 de 2';$('fTit').innerHTML='<i>'+esc(bio.especie)+'</i>';tipoAtual='bio';ir('foto')}
 
-function novoRegistro(){atual=null;$('eNome').value='';$('eObs').value='';$('eInfo').innerHTML='';$('sugLista').style.display='none';
-  const h=historico();
-  $('recentes').innerHTML=h.slice(0,6).map(n=>`<button onclick="$('eNome').value=this.textContent;mostrarInfo()">${esc(n)}</button>`).join('');
-  ir('especie');setTimeout(()=>$('eNome').focus(),250)}
-function irFoto(){const n=$('eNome').value.trim();if(!n){toast('Escreva o nome provável ou toque em “a identificar”');return}
-  $('fEsp').textContent=n;ir('foto')}
+// ---------- caixa taxonômica ----------
+const NIVEIS=['reino','grupo','ordem','fam','gen'];
+const NOME_NIVEL={reino:'reino',grupo:'grupo',ordem:'ordem',fam:'família',gen:'gênero'};
+const TIT_NIVEL={grupo:'Qual grupo?',ordem:'Qual ordem?',fam:'Qual família?',gen:'Qual gênero?'};
+let txCaminho=[];
+function abrirTaxon(){txCaminho=[];$('txBusca').value='';txDesenhar();ir('taxon')}
+function txFiltrados(){return LISTA.filter(x=>txCaminho.every(c=>x[c.n]===c.v))}
+function txProximo(){let i=txCaminho.length;const fs=txFiltrados();
+  while(i<NIVEIS.length){const n=NIVEIS[i];const vals=new Set(fs.map(x=>x[n]).filter(Boolean));if(vals.size)return {n,fs};i++}return null}
+function txDesenhar(){
+  const raiz=!txCaminho.length;$('txReinos').style.display=raiz?'':'none';
+  $('txMigalha').innerHTML=raiz?'Escolha o que você viu. Depois vá refinando até onde souber — pode parar em qualquer nível.':'Você escolheu: '+txCaminho.map(c=>'<b>'+esc(c.v)+'</b>').join(' › ');
+  const ult=txCaminho[txCaminho.length-1];
+  $('txUsar').style.display=raiz?'none':'';if(ult)$('txUsar').textContent='Usar “'+txRotulo(ult)+'” e continuar';
+  if(raiz){$('txTit').textContent='É fauna, flora ou funga?';$('txOpcoes').innerHTML='';$('txBusca').style.display='none';return}
+  const pr=txProximo();
+  if(!pr){$('txTit').textContent='Chegou ao gênero';$('txOpcoes').innerHTML='<p class="mudo">Toque no botão verde para usar o gênero, ou volte e escreva o nome da espécie.</p>';$('txBusca').style.display='none';return}
+  $('txTit').textContent=TIT_NIVEL[pr.n]||'Escolha';
+  const cont={},pop={};pr.fs.forEach(x=>{const v=x[pr.n];if(!v)return;cont[v]=(cont[v]||0)+1;if(pr.n==='gen'&&x.o==='g'&&x.p)pop[v]=x.p});
+  let it=Object.entries(cont);const qb=semAc($('txBusca').value);
+  if(qb)it=it.filter(([v])=>semAc(v).includes(qb)||semAc(pop[v]||'').includes(qb));
+  const ORD=['Aves','Mamíferos','Répteis','Anfíbios','Insetos','Aracnídeos','Outros invertebrados','Peixes','Angiospermas','Samambaias e licófitas','Briófitas','Gimnospermas','Algas'];
+  it.sort((a,b)=>pr.n==='grupo'?((ORD.indexOf(a[0])+99)%99)-((ORD.indexOf(b[0])+99)%99)||b[1]-a[1]:a[0].localeCompare(b[0]));
+  $('txBusca').style.display=Object.keys(cont).length>12?'':'none';
+  $('txOpcoes').innerHTML=it.map(([v,n])=>`<button type="button" data-v="${esc(v)}" data-n="${pr.n}"><span>${esc(v)}${pop[v]?'<em>'+esc(pop[v])+'</em>':''}</span><small>${n} sp${n>1?'p':''}.</small></button>`).join('')||'<p class="mudo">Nada encontrado com esse filtro.</p>'}
+$('txOpcoes').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;txCaminho.push({n:b.dataset.n,v:b.dataset.v});$('txBusca').value='';txDesenhar();$('txOpcoes').scrollTop=0;scrollTo(0,0)});
+$('txBusca').addEventListener('input',txDesenhar);
+function txEscolher(r){txCaminho=[{n:'reino',v:r}];txDesenhar()}
+function txVoltar(){if(!txCaminho.length){ir('especie');return}txCaminho.pop();$('txBusca').value='';txDesenhar()}
+function txRotulo(c){if(c.n==='gen')return c.v+' sp.';if(c.n==='reino')return c.v+' (não identificada)';return c.v+' ('+NOME_NIVEL[c.n]+')'}
+function txUsar(){const ult=txCaminho[txCaminho.length-1];if(!ult)return;const g=k=>(txCaminho.find(c=>c.n===k)||{}).v||'';
+  const fs=txFiltrados();const um=fs[0]||{};
+  bio={especie:txRotulo(ult),nivel:NOME_NIVEL[ult.n],reino:g('reino'),grupo:g('grupo')||(['ordem','fam','gen'].includes(ult.n)?um.grupo:''),ordem:g('ordem')||(['fam','gen'].includes(ult.n)?um.ordem:''),familia:g('fam')||(ult.n==='gen'?um.fam:''),genero:g('gen')};
+  $('eNome').value=bio.especie;$('sugLista').style.display='none';$('eExo').checked=false;ir('especie');mostrarInfo()}
 
+// ---------- ATIVIDADES ----------
+let ativ=null,tipoAtual='bio';
+function novaAtividade(){ativ={atividade:'',n:0};atual=null;bio=null;$('aDesc').value='';$('aPart').value='';$('aObs').value='';
+  $('aTipos').innerHTML=ATIVIDADES.map(([a,i])=>`<button type="button" data-a="${esc(a)}"><span>${i}</span>${esc(a)}</button>`).join('');ir('atividade')}
+$('aTipos').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;ativ.atividade=b.dataset.a;$('aTipos').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+function ativContinuar(){if(!ativ||!ativ.atividade){toast('Escolha a atividade');return}
+  const d=$('aDesc').value.trim();if(!d){toast('Escreva uma descrição curta');return}
+  Object.assign(ativ,{descricao:d,participantes:$('aPart').value.trim(),obs:$('aObs').value.trim(),ativId:'A'+Date.now().toString(36),n:0});
+  $('fPasso').textContent='Registro de Atividade · Passo 2 de 2';$('fTit').textContent=(ICONE_ATIV[ativ.atividade]||'📋')+' '+ativ.atividade;tipoAtual='ativ';ir('foto')}
+function maisFoto(galeria){$('maisVeu').classList.remove('on');tipoAtual='ativ';(galeria?$('arqGaleria'):$('arq')).click();ir('foto')}
+function encerrarAtividade(){$('maisVeu').classList.remove('on');ativ=null;ir('inicio');enviarFila(true)}
+
+// ---------- foto ----------
+function mostrarFoto(){mostrarGPS();
+  $('fLocInfo').textContent=locManual?('📍 Local marcado no mapa: '+fmtCoord(locManual)+' · '+NOME_SIT[situacao(locManual)]+' (vale para esta foto)'):''}
+function voltarDaFoto(){locManual=null;ir(tipoAtual==='ativ'?'atividade':'especie')}
 let atual=null;
-function fotoTirada(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
-  const p=pos?{...pos}:null, quando=new Date();
+// EXIF: data e GPS gravados pela câmera (fotos do computador ou da galeria)
+function lerExif(buf){try{const v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return{};let o=2;
+  while(o<v.byteLength-4){const m=v.getUint16(o);if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){return exifTiff(v,o+10)}
+    if((m&0xFF00)!==0xFF00)break;o+=2+v.getUint16(o+2)}}catch(e){}return{}}
+function exifTiff(v,t){const le=v.getUint16(t)===0x4949;const u16=a=>v.getUint16(a,le),u32=a=>v.getUint32(a,le);
+  const ifd=(a)=>{const n=u16(a),r={};for(let i=0;i<n;i++){const e=a+2+i*12;r[u16(e)]={tipo:u16(e+2),n:u32(e+4),off:e+8}}return r};
+  const val=(x)=>{if(!x)return null;const sz={1:1,2:1,3:2,4:4,5:8,7:1,10:8}[x.tipo]||1;const p=x.n*sz>4?t+u32(x.off):x.off;
+    if(x.tipo===2){let s='';for(let i=0;i<x.n-1;i++)s+=String.fromCharCode(v.getUint8(p+i));return s}
+    if(x.tipo===5||x.tipo===10){const a=[];for(let i=0;i<x.n;i++)a.push(u32(p+i*8)/(u32(p+i*8+4)||1));return a}
+    if(x.tipo===3)return u16(p);if(x.tipo===4)return u32(p);return v.getUint8(p)};
+  const r={},i0=ifd(t+u32(t+4));
+  if(i0[0x8769]){const ie=ifd(t+val(i0[0x8769]));const d=val(ie[0x9003])||val(ie[0x9004]);if(d){const m=d.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):?(\d\d)?/);if(m)r.data=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0))}}
+  if(!r.data&&i0[0x0132]){const d=val(i0[0x0132]);const m=d&&d.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/);if(m)r.data=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5])}
+  if(i0[0x8825]){const g=ifd(t+val(i0[0x8825]));const la=val(g[2]),lo=val(g[4]);
+    if(la&&lo){const dec=a=>a[0]+a[1]/60+a[2]/3600;let lat=dec(la),lon=dec(lo);if((val(g[1])||'N')==='S')lat=-lat;if((val(g[3])||'E')==='W')lon=-lon;
+      if(Math.abs(lat)>0.0001||Math.abs(lon)>0.0001)r.gps={lat,lon,acc:null,alt:g[6]?Math.round(val(g[6])[0]):null}}}
+  return r}
+async function fotoTirada(inp,daGaleria){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  let ex={};try{ex=lerExif(await f.slice(0,262144).arrayBuffer())}catch(e){}
+  let p=null,fonte='';
+  if(locManual){p={...locManual};fonte='mapa'}
+  else if(daGaleria&&ex.gps){p=ex.gps;fonte='foto'}
+  else if(!daGaleria&&pos&&!MODO_PC){p={...pos};fonte='gps'}
+  else if(ex.gps){p=ex.gps;fonte='foto'}
+  else if(pos&&!MODO_PC){p={...pos};fonte='gps'}
+  const quando=(daGaleria&&ex.data)?ex.data:(daGaleria&&MODO_PC&&f.lastModified?new Date(f.lastModified):new Date());
   const url=URL.createObjectURL(f),img=new Image();
-  img.onload=()=>{URL.revokeObjectURL(url);
-    const especie=$('eNome').value.trim(),obs=$('eObs').value.trim(),sit=situacao(p);
-    const original=redimensionar(img,2560,.9);
-    const marcada=compor(img,{especie,sit,p,quando});
-    const mini=redimensionar(img,160,.7);
-    atual={id:quando.getTime().toString(36)+'-'+Math.random().toString(36).slice(2,7),criado:quando.toISOString(),dataLocal:fmtData(quando),
-      autor:usuario.nome,cargo:usuario.cargo,especie,obs,situacao:sit,lat:p?+p.lat.toFixed(6):null,lon:p?+p.lon.toFixed(6):null,acc:p?p.acc:null,alt:p?p.alt:null,
-      familia:(NA_LISTA.get(semAc(especie))||{}).f||'',ameaca:(NA_LISTA.get(semAc(especie))||{}).c||'',popular:popEsp(especie),grupo:(NA_LISTA.get(semAc(especie))||{}).g||'',
-      teste:TESTE,foto:marcada,original,mini,enviado:false};
-    $('previa').src=marcada;ir('previa')};
+  img.onload=async()=>{URL.revokeObjectURL(url);
+    atual={img,p,fonte,quando,dataFonte:(daGaleria&&ex.data)?'foto':(daGaleria&&MODO_PC?'arquivo':'agora')};
+    if(!p){toast('A foto não tem coordenada: marque o local no mapa',3500);const pt=await abrirMapa();if(pt){atual.p=pt;atual.fonte='mapa'}}
+    montarAtual();ir('previa')};
   img.onerror=()=>toast('Não consegui abrir a foto');img.src=url}
-
+function montarAtual(){const a=atual,quando=a.quando,p=a.p,sit=situacao(p);
+  const base={id:(a.id||(Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7))),criado:new Date().toISOString(),quando:quando.toISOString(),dataLocal:fmtData(quando),
+    autor:usuario.nome,cargo:usuario.cargo,situacao:sit,lat:p?+p.lat.toFixed(6):null,lon:p?+p.lon.toFixed(6):null,acc:p?p.acc:null,alt:p?p.alt:null,fonteLoc:p?a.fonte:'',teste:TESTE,enviado:false};
+  a.id=base.id;
+  let reg;
+  if(tipoAtual==='ativ'){reg={...base,tipo:'ativ',atividade:ativ.atividade,descricao:ativ.descricao,participantes:ativ.participantes,obs:ativ.obs,ativId:ativ.ativId,fotoN:ativ.n+1}}
+  else{const x=bio.nivel==='espécie'?info(bio.especie):null;
+    reg={...base,tipo:'bio',especie:bio.especie,nivel:bio.nivel,reino:bio.reino,grupo:bio.grupo,ordem:bio.ordem,familia:bio.familia,genero:bio.genero,
+      popular:x?popEsp(x.e):'',ameaca:x?x.cat:'',exotica:!!bio.exotica,naLista:!!(x&&x.pec),obs:bio.obs}}
+  reg.foto=compor(a.img,reg);reg.original=redimensionar(a.img,2560,.9);reg.mini=redimensionar(a.img,160,.7);
+  a.reg=reg;$('previa').src=reg.foto;
+  $('pvInfo').innerHTML='📅 '+reg.dataLocal+' ('+({foto:'data da foto',arquivo:'data do arquivo',agora:'agora'}[a.dataFonte]||'')+') · 📍 '+(p?fmtCoord(p)+' ('+FONTE[a.fonte]+')':'sem local')}
 function redimensionar(img,max,q){const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
   const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
+function refazerFoto(){const keep=locManual;atual=null;locManual=keep;ir('foto')}
+function alterarData(){if(!atual)return;const d=atual.quando,v=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+  const r=prompt('Data e hora do registro (AAAA-MM-DD HH:MM):',v);if(!r)return;const m=r.match(/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/);
+  if(!m){toast('Formato não reconhecido');return}atual.quando=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);atual.dataFonte='informada';montarAtual()}
 
 const LOGO=new Image();LOGO.src='logo-pec.png';
-function compor(img,{especie,sit,p,quando}){
+function compor(img,r){
   const s=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight));
   const W=Math.round(img.naturalWidth*s),H=Math.round(img.naturalHeight*s);
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0,W,H);
   const f=Math.max(W,H)*.019, m=f*1.1, logo=f*4.2;
+  const p=r.lat!=null?{lat:r.lat,lon:r.lon}:null;
+  const selos=[];let tit;
+  if(r.tipo==='ativ'){selos.push([(r.atividade||'').toUpperCase(),'#1e4575']);tit=r.descricao+(r.fotoN>1?'  ·  foto '+r.fotoN:'')}
+  else{if(r.ameaca)selos.push(['ESPÉCIE AMEAÇADA · '+r.ameaca+' · '+(NOMECAT[r.ameaca]||''),'#c0392b']);if(r.exotica)selos.push(['ESPÉCIE EXÓTICA','#7d3c98']);tit=r.especie+(r.popular?'  ('+r.popular+')':'')}
   const linhas=[
-    {t:especie+(popEsp(especie)?'  ('+popEsp(especie)+')':''),font:`italic 700 ${f*1.35}px system-ui,sans-serif`},
-    {t:NOME_SIT[sit]+(TESTE?'  [TESTE]':''),font:`600 ${f}px system-ui,sans-serif`},
-    {t:(p?fmtCoord(p)+'  (±'+p.acc+' m)'+(p.alt!=null?'  ·  alt. '+p.alt+' m':''):'sem coordenada')+'  ·  '+fmtData(quando),font:`500 ${f*.9}px system-ui,sans-serif`},
-    {t:usuario.nome+' — '+usuario.cargo,font:`500 ${f*.85}px system-ui,sans-serif`}];
-  const cat=(NA_LISTA.get(semAc(especie))||{}).c||'', NOMECAT={CR:'Criticamente em Perigo',EN:'Em Perigo',VU:'Vulnerável'};
-  const selo=cat?f*1.25:0;
-  const alt=[f*1.35,f,f*.9,f*.85].reduce((a,b)=>a+b*1.32,0)+selo, faixa=Math.max(alt,logo)+m*2;
+    {t:tit,font:`${r.tipo==='ativ'?'':'italic '}700 ${f*1.35}px system-ui,sans-serif`,h:1.35},
+    {t:NOME_SIT[r.situacao]+(r.teste?'  [TESTE]':''),font:`600 ${f}px system-ui,sans-serif`,h:1},
+    {t:(p?fmtCoord(p)+(r.acc?'  (±'+r.acc+' m)':(r.fonteLoc==='mapa'?'  (mapa)':''))+(r.alt!=null?'  ·  alt. '+r.alt+' m':''):'sem coordenada')+'  ·  '+r.dataLocal,font:`500 ${f*.9}px system-ui,sans-serif`,h:.9},
+    {t:r.autor+' — '+r.cargo,font:`500 ${f*.85}px system-ui,sans-serif`,h:.85}];
+  const selo=selos.length?f*1.25:0;
+  const alt=linhas.reduce((a,l)=>a+l.h*f*1.32,0)+selo, faixa=Math.max(alt,logo)+m*2;
   const gr=g.createLinearGradient(0,H-faixa-f*2,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.3,'rgba(0,0,0,.45)');gr.addColorStop(1,'rgba(0,0,0,.72)');
   g.fillStyle=gr;g.fillRect(0,H-faixa-f*2,W,faixa+f*2);
   g.fillStyle='#fff';g.textBaseline='top';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=f*.25;
   let y=H-m-alt;const maxW=W-m*3-logo;
-  if(cat){const txt='ESPÉCIE AMEAÇADA · '+cat+' · '+(NOMECAT[cat]||'');g.font=`800 ${f*.78}px system-ui,sans-serif`;
-    const tw=g.measureText(txt).width,ph=f*1.0,pw=tw+f*1.1,r=ph/2;g.save();g.shadowBlur=0;g.fillStyle='#c0392b';
-    g.beginPath();g.moveTo(m+r,y);g.lineTo(m+pw-r,y);g.arc(m+pw-r,y+r,r,-Math.PI/2,Math.PI/2);g.lineTo(m+r,y+ph);g.arc(m+r,y+r,r,Math.PI/2,Math.PI*1.5);g.fill();
-    g.fillStyle='#fff';g.textBaseline='middle';g.fillText(txt,m+f*.55,y+ph/2+f*.03);g.restore();g.textBaseline='top';y+=selo}
-  for(const [i,l] of linhas.entries()){g.font=l.font;let t=l.t;while(g.measureText(t).width>maxW&&t.length>4)t=t.slice(0,-2)+'…';g.globalAlpha=i===0?1:.92;g.fillText(t,m,y);y+=[1.35,1,.9,.85][i]*f*1.32}
+  if(selos.length){let x=m;g.font=`800 ${f*.78}px system-ui,sans-serif`;
+    for(const [txt,cor] of selos){const tw=g.measureText(txt).width,ph=f*1.0,pw=tw+f*1.1,rr=ph/2;g.save();g.shadowBlur=0;g.fillStyle=cor;
+      g.beginPath();g.moveTo(x+rr,y);g.lineTo(x+pw-rr,y);g.arc(x+pw-rr,y+rr,rr,-Math.PI/2,Math.PI/2);g.lineTo(x+rr,y+ph);g.arc(x+rr,y+rr,rr,Math.PI/2,Math.PI*1.5);g.fill();
+      g.fillStyle='#fff';g.textBaseline='middle';g.fillText(txt,x+f*.55,y+ph/2+f*.03);g.restore();x+=pw+f*.4}
+    g.textBaseline='top';y+=selo}
+  for(const [i,l] of linhas.entries()){g.font=l.font;let t=l.t;while(g.measureText(t).width>maxW&&t.length>4)t=t.slice(0,-2)+'…';g.globalAlpha=i===0?1:.92;g.fillText(t,m,y);y+=l.h*f*1.32}
   g.globalAlpha=.88;g.shadowBlur=0;if(LOGO.complete&&LOGO.naturalWidth)g.drawImage(LOGO,W-m-logo,H-m-logo,logo,logo);g.globalAlpha=1;
   return c.toDataURL('image/jpeg',.88)}
 
-async function confirmar(){if(!atual)return;$('btEnviar').disabled=true;
-  await gravar(atual);
-  const h=historico().filter(n=>n.toLowerCase()!==atual.especie.toLowerCase());if(atual.especie!=='A identificar')h.unshift(atual.especie);localStorage.setItem('rc-pec-hist',JSON.stringify(h.slice(0,200)));
-  atual=null;$('btEnviar').disabled=false;
+async function confirmar(){if(!atual||!atual.reg)return;$('btEnviar').disabled=true;
+  const reg=atual.reg;await gravar(reg);
+  atual=null;locManual=null;$('btEnviar').disabled=false;
   if(navigator.vibrate)navigator.vibrate(60);
+  if(reg.tipo==='ativ'){ativ.n=reg.fotoN;$('maisTit').textContent='Foto '+reg.fotoN+' guardada ✓';$('maisVeu').classList.add('on');if(navigator.onLine)enviarFila();return}
   ir('inicio');
-  if(!navigator.onLine){toast('Guardado no celular. Será enviado quando houver sinal.',3800);return}
+  if(!navigator.onLine){toast('Guardado no aparelho. Será enviado quando houver sinal.',3800);return}
   toast('Enviando…');enviarFila(true)}
-function descartar(){if(confirm('Descartar esta foto?')){atual=null;ir('inicio')}}
-async function compartilhar(){if(!atual)return;salvarFotoUrl(atual.foto,atual.especie,atual.dataLocal)}
+function descartar(){if(confirm('Descartar esta foto?')){atual=null;ir(tipoAtual==='ativ'&&ativ&&ativ.n>0?'inicio':'inicio')}}
+async function compartilhar(){if(!atual||!atual.reg)return;salvarFotoUrl(atual.reg.foto,rotuloArquivo(atual.reg),atual.reg.dataLocal)}
+const rotuloArquivo=r=>r.tipo==='ativ'?r.atividade:r.especie;
+
+// ---------- mapa (Leaflet) ----------
+let mapa=null,marcador=null,pontoMapa=null,camadas=null,camadaSat=false,resolverMapa=null;
+function carregarLeaflet(){return new Promise((ok,erro)=>{if(window.L)return ok();
+  const l=document.createElement('link');l.rel='stylesheet';l.href='leaflet/leaflet.css';document.head.appendChild(l);
+  const s=document.createElement('script');s.src='leaflet/leaflet.js';s.onload=ok;s.onerror=()=>erro(new Error('não consegui carregar o mapa'));document.head.appendChild(s)})}
+async function abrirMapa(){try{await carregarLeaflet()}catch(e){toast('O mapa precisa de internet');return null}
+  $('mapaVeu').classList.add('on');pontoMapa=null;$('btUsarPonto').disabled=true;$('mapaInfo').textContent='Toque (ou clique) no mapa para marcar o ponto.';
+  if(!mapa){mapa=L.map('mapa',{zoomControl:true});
+    camadas={rua:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),
+      sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
+    camadas.rua.addTo(mapa);
+    const za=L.polygon(LIMITE_ZA.map(([x,y])=>[y,x]),{color:'#c8811a',weight:2,fillOpacity:.06}).addTo(mapa);
+    L.polygon(LIMITE_PEC.map(([x,y])=>[y,x]),{color:'#18965f',weight:2,fillOpacity:.10}).addTo(mapa);
+    mapa.fitBounds(za.getBounds());
+    mapa.on('click',e=>{pontoMapa={lat:e.latlng.lat,lon:e.latlng.lng,acc:null,alt:null};
+      if(marcador)marcador.setLatLng(e.latlng);else marcador=L.marker(e.latlng).addTo(mapa);
+      $('mapaInfo').innerHTML='📍 '+fmtCoord(pontoMapa)+' · <b>'+NOME_SIT[situacao(pontoMapa)]+'</b>';$('btUsarPonto').disabled=false})}
+  setTimeout(()=>{mapa.invalidateSize();const c=(atual&&atual.p)||locManual||pos;if(c){mapa.setView([c.lat,c.lon],15);if(marcador)marcador.setLatLng([c.lat,c.lon]);else marcador=L.marker([c.lat,c.lon]).addTo(mapa)}},60);
+  return new Promise(ok=>{resolverMapa=ok})}
+function trocarCamada(){if(!mapa)return;camadaSat=!camadaSat;if(camadaSat){mapa.removeLayer(camadas.rua);camadas.sat.addTo(mapa)}else{mapa.removeLayer(camadas.sat);camadas.rua.addTo(mapa)}$('btCamada').textContent=camadaSat?'Mapa':'Satélite'}
+function fecharMapa(pt){$('mapaVeu').classList.remove('on');const r=resolverMapa;resolverMapa=null;if(r)r(pt)}
+async function marcarNoMapa(naPrevia){const pt=await abrirMapa();if(!pt)return;
+  if(naPrevia&&atual){atual.p=pt;atual.fonte='mapa';montarAtual()}else{locManual=pt;mostrarFoto();toast('Local marcado. Agora tire ou escolha a foto.')}}
 
 // ---------- ver / salvar registro ----------
 let vendo=null;
 async function verRegistro(id){const r=(await todos()).find(x=>x.id===id);if(!r)return;vendo=r;
   $('verImg').src=r.foto||r.mini;
-  $('verTxt').innerHTML='<i>'+esc(r.especie)+'</i>'+(popEsp(r.especie)?' ('+esc(popEsp(r.especie))+')':'')+' · '+fmtData(new Date(r.criado))+' · '+(r.enviado?'enviado ✅':'aguardando envio ⏳')
-    +(r.foto?'':'<br>Esta foto foi enviada antes desta versão do app; no celular ficou só a miniatura. A foto completa está no Drive.');
+  const tit=r.tipo==='ativ'?esc(r.atividade)+' — '+esc(r.descricao||''):'<i>'+esc(r.especie)+'</i>'+(r.popular?' ('+esc(r.popular)+')':'');
+  $('verTxt').innerHTML=tit+' · '+fmtData(new Date(r.quando||r.criado))+' · '+(r.enviado?'enviado ✅':'aguardando envio ⏳')
+    +(r.foto?'':'<br>Esta foto foi enviada antes desta versão do app; no aparelho ficou só a miniatura. A foto completa está no Drive.');
   $('btVerSalvar').style.display=r.foto?'':'none';ir('ver')}
-async function salvarFotoUrl(dataUrl,especie,dataLocal){const b=await (await fetch(dataUrl)).blob();
-  const nome=('registro_'+especie+'_'+dataLocal).replace(/[^\wÀ-ú]+/g,'_')+'.jpg',arq=new File([b],nome,{type:'image/jpeg'});
-  if(navigator.canShare&&navigator.canShare({files:[arq]})){try{await navigator.share({files:[arq]})}catch(e){}return}
+async function salvarFotoUrl(dataUrl,nomeBase,dataLocal){const b=await (await fetch(dataUrl)).blob();
+  const nome=('registro_'+nomeBase+'_'+dataLocal).replace(/[^\wÀ-ú]+/g,'_')+'.jpg',arq=new File([b],nome,{type:'image/jpeg'});
+  if(!MODO_PC&&navigator.canShare&&navigator.canShare({files:[arq]})){try{await navigator.share({files:[arq]})}catch(e){}return}
   const a=document.createElement('a');a.href=dataUrl;a.download=nome;document.body.appendChild(a);a.click();a.remove()}
-function salvarRegistro(){if(vendo&&vendo.foto)salvarFotoUrl(vendo.foto,vendo.especie,vendo.dataLocal||fmtData(new Date(vendo.criado)))}
+function salvarRegistro(){if(vendo&&vendo.foto)salvarFotoUrl(vendo.foto,rotuloArquivo(vendo),vendo.dataLocal||fmtData(new Date(vendo.criado)))}
 
 // ---------- envio ----------
-let enviando=false;
 async function enviarFila(avisar){
   if(enviando||!usuario)return;enviando=true;
   try{await enviarFila2(avisar)}finally{enviando=false;if($('t-inicio').classList.contains('on'))desenharInicio()}}
@@ -428,51 +661,45 @@ async function enviarFila2(avisar){const url=endpoint();
   const pend=(await todos()).filter(r=>!r.enviado).sort((a,b)=>a.criado.localeCompare(b.criado));
   if(!pend.length)return;
   if(!url&&TESTE){for(const r of pend){r.enviado=true;r.enviadoEm=new Date().toISOString();r.original='';await gravar(r)}
-    if($('t-inicio').classList.contains('on'))desenharInicio();toast('DEMONSTRAÇÃO: envio simulado ✓ (nada foi para o Drive)',3800);return}
-  if(!url){if(avisar)toast('Servidor ainda não configurado. Os registros ficam guardados no celular.',4000);return}
+    toast('DEMONSTRAÇÃO: envio simulado ✓ (nada foi para o Drive)',3800);return}
+  if(!url){if(avisar)toast('Servidor ainda não configurado. Os registros ficam guardados no aparelho.',4000);return}
   if(!navigator.onLine){if(avisar)toast('Sem internet. Os registros ficam guardados.',3500);return}
   if($('t-inicio').classList.contains('on'))desenharInicio();
   let ok=0,falha='';
   for(const r of pend){
-    try{const corpo={codigo:CHAVE,id:r.id,criado:r.criado,dataLocal:r.dataLocal,autor:r.autor,cargo:r.cargo,especie:r.especie,popular:r.popular||'',grupo:r.grupo||'',familia:r.familia||'',ameaca:r.ameaca||'',naLista:!!NA_LISTA.get(semAc(r.especie)),obs:r.obs,
-        situacao:CURTO_SIT[r.situacao],local:NOME_SIT[r.situacao],lat:r.lat,lon:r.lon,acc:r.acc,alt:r.alt,teste:r.teste,versao:VERSAO,
-        foto:r.foto.split(',')[1],original:r.original.split(',')[1]};
+    try{const corpo={...r,codigo:CHAVE,versao:VERSAO,tipo:r.tipo||'bio',situacao:CURTO_SIT[r.situacao],local:NOME_SIT[r.situacao],
+        fonteLoc:FONTE[r.fonteLoc]||'',foto:(r.foto||'').split(',')[1]||'',original:(r.original||'').split(',')[1]||''};
+      delete corpo.mini;delete corpo.enviado;
       const resp=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(corpo)});
       const j=await resp.json();
       if(!j.ok){falha=j.erro==='codigo'?'Servidor recusou o envio (chave). Avise a coordenação.':('Erro do servidor: '+(j.erro||'?'));break}
-      r.enviado=true;r.enviadoEm=new Date().toISOString();r.link=j.link||'';
-      // guarda só a miniatura depois de enviado (libera espaço)
-      r.original='';await gravar(r);ok++;
+      r.enviado=true;r.enviadoEm=new Date().toISOString();r.link=j.link||'';r.original='';await gravar(r);ok++;
     }catch(e){falha='Falha na conexão. Tento de novo quando o sinal melhorar.';break}
   }
-    if($('t-inicio').classList.contains('on'))desenharInicio();
   if(falha&&avisar)toast(falha,4500);else if(ok)toast(ok>1?ok+' registros enviados ✓':'Registro enviado ✓');
 }
 addEventListener('online',()=>enviarFila());
 setInterval(()=>enviarFila(),120000);
 
-function limparHistorico(){if(!confirm('Apagar os nomes recentes deste celular? Os registros não são afetados.'))return;localStorage.removeItem('rc-pec-hist');toast('Nomes recentes apagados');ir('config')}
 // ---------- instalar como app ----------
 let pedidoInstalar=null;
 const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const ehIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function mostrarInstalar(){const c=$('instalar');c.style.display='';if(instalado()){$('instTxt').textContent='✓ Já instalado neste celular. Funciona sem internet.';$('btInstalar').style.display='none';return}
-  c.style.display='';
   if(pedidoInstalar){$('instTxt').textContent='Instale uma vez, com internet. Depois o app abre mesmo sem sinal na mata.';$('btInstalar').style.display=''}
-  else if(ehIOS){$('instTxt').innerHTML='No <b>Safari</b>: <b>Compartilhar</b> (quadrado com seta ↑) › <b>Adicionar à Tela de Início</b> › <b>desligue “Abrir como App Web”</b> › <b>Adicionar</b>. Assim o ícone abre no Safari, onde a localização funciona. Faça isso com internet; depois funciona mesmo sem sinal.';$('btInstalar').style.display='none'}
+  else if(ehIOS){$('instTxt').innerHTML='Antes: <b>Ajustes › Privacidade e Segurança › Serviços de Localização › Serviços do Sistema</b> › ligue <b>Navegação na Web no App</b>.<br>Depois, no <b>Safari</b>: <b>Compartilhar</b> (quadrado com seta ↑) › <b>Adicionar à Tela de Início</b> › <b>Adicionar</b>. Se o GPS ficar bloqueado no ícone, reinstale com <b>“Abrir como App Web” desligado</b>. Faça isso com internet; depois funciona mesmo sem sinal.';$('btInstalar').style.display='none'}
   else{$('instTxt').innerHTML='No <b>Chrome</b>, toque no menu <b>⋮</b> e depois em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>). Faça isso com internet; depois o app abre mesmo sem sinal.';$('btInstalar').style.display='none'}}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedidoInstalar=e;mostrarInstalar()});
-addEventListener('appinstalled',()=>{pedidoInstalar=null;mostrarInstalar();toast('App instalado ✓')});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedidoInstalar=e});
+addEventListener('appinstalled',()=>{pedidoInstalar=null;toast('App instalado ✓')});
 async function instalar(){if(!pedidoInstalar)return;pedidoInstalar.prompt();await pedidoInstalar.userChoice;pedidoInstalar=null;mostrarInstalar()}
 
 // ---------- modo teste ----------
 function painelTeste(){const d=$('teste');d.style.display='block';
   const op=[['Dentro do PEC',-43.95374,-22.90988],['Na ZA',-44.31779,-22.91105],['Fora (Angra)',-44.318,-23.006]];
-  d.innerHTML='<b>TESTE</b>'+op.map((o,i)=>`<button onclick='simular(${JSON.stringify(o)})'>${o[0]}</button>`).join('')+'<button onclick="simular(null)">GPS real</button>';}
+  d.innerHTML='<b>TESTE</b>'+op.map(o=>`<button onclick='simular(${JSON.stringify(o)})'>${o[0]}</button>`).join('')+'<button onclick="simular(null)">GPS real</button>';}
 function simular(o){if(!o){simulado=false;pos=null;ligarGPS();mostrarGPS();return}simulado=true;pos={lon:o[1],lat:o[2],acc:8,alt:620};mostrarGPS()}
 
 // ---------- início do app ----------
-abrirDB().then(()=>{ir(usuario?'inicio':'cadastro');iniciarGPS();if(TESTE)painelTeste();enviarFila()}).catch(e=>__mostraErro('Banco do celular (IndexedDB): '+(e&&(e.message||e.name)||e)));
+abrirDB().then(()=>{ir(usuario?'inicio':'cadastro');iniciarGPS();if(TESTE)painelTeste();enviarFila()}).catch(e=>__mostraErro('Banco do aparelho (IndexedDB): '+(e&&(e.message||e.name)||e)));
 if('serviceWorker' in navigator&&!TESTE)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
