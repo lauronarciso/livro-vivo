@@ -208,7 +208,7 @@ B.forEach(b=>scene.add(b.g));
 /* ---------- estado hidrológico ---------- */
 const KOUT=0.5;const kg=b=>b.bare?0.06:0.02;const gmax=b=>b.bare?5:30;
 function zera(){
-  B[0].G=9.5;B[1].G=2.5;
+  B[0].G=B[0].G0=9.5;B[1].G=B[1].G0=2.5;
   B.forEach(b=>{b.Q=kg(b)*b.G/KOUT;b.T=b.bare?0.08:0;b.bed=0;b.cai=0;b.entra=0;b.terra=0;b.pts=[];b.flow=[];b.rain=[];b.acc=0;b.accF=0});
   B.forEach(b=>{for(let k=0;k<90;k++)b.flow.push({z:-D+Math.random()*2*D,o:(Math.random()*2-1),v:0.6+Math.random()*0.6})});
   atualizaLeito(true);
@@ -240,8 +240,8 @@ function passoSim(b,dt){
   const runFrac=b.bare?0.73:0.12;
   const infil=r*(1-runFrac),run=r*runFrac;
   const base=kg(b)*b.G;
-  b.G=Math.min(gmax(b),b.G+(infil-base)*dt);
-  b.Q+= (run+base-KOUT*b.Q)*dt;
+  b.G=Math.min(gmax(b),b.G+(infil-base+kg(b)*b.G0)*dt); // recarga regional: sem chuva o lençol volta ao normal, não seca de vez
+  b.Q=Math.max(0,b.Q+(run+base-KOUT*b.Q)*dt);
   if(b.bare){b.T=Math.min(1,b.T+(run*0.35-b.T*0.03)*dt);b.bed=Math.min(0.013,b.bed+run*0.0006*dt)}
   else b.T=Math.max(0,b.T+(run*0.02-b.T*0.08)*dt);
   /* chuva visual */
