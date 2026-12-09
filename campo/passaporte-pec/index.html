@@ -212,7 +212,7 @@ const ICONES={
 let nId=0;
 function svgCarimbo(uc,c,reg,fundo){
   const id='c'+(++nId), cor=c.cor, data=reg?new Date(reg.data).toLocaleDateString('pt-BR'):'';
-  const rot=reg?reg.rot:0, LW=92;
+  const rot=reg?reg.rot:0, LW=124;
   return `<svg viewBox="-110 -110 220 220" xmlns="http://www.w3.org/2000/svg" style="color:${cor}">
   <defs>
     <filter id="${id}f" x="-10%" y="-10%" width="120%" height="120%">
@@ -235,7 +235,6 @@ function svgCarimbo(uc,c,reg,fundo){
     <text font-size="12" letter-spacing=".6" text-anchor="middle"><textPath href="#${id}b" startOffset="50%">${c.titulo} · ${data||uc.curto.toUpperCase()}</textPath></text>
     <circle cx="-74" cy="0" r="3"/><circle cx="74" cy="0" r="3"/>
     <rect x="-${LW/2}" y="${-LW*uc.logoProp/2}" width="${LW}" height="${LW*uc.logoProp}" fill="${cor}" mask="url(#${id}m)"/>
-    ${reg&&reg.teste?'<text y="-'+(LW*uc.logoProp/2+6)+'" font-size="8" letter-spacing="1.5" text-anchor="middle">TESTE</text>':''}
   </g></svg>`;
 }
 
@@ -394,7 +393,7 @@ function salvarFoto(){
 function painelTeste(){
   const uc=UCS[0], op=[['Fora do PEC (Rio de Janeiro)',-43.1964,-22.9083],['Dentro do PEC, longe dos atrativos',-44.1,-22.9755],['Na zona de amortecimento',-44.04267,-22.95678]];
   uc.carimbos.filter(c=>c.tipo==='ponto').forEach(c=>op.push([c.rotulo,c.lon,c.lat]));
-  document.getElementById('painelTeste').innerHTML=`<div class="teste"><b>Modo teste</b> · simula a posição para conferir o passaporte sem ir ao parque. Carimbos feitos aqui saem marcados "TESTE".
+  document.getElementById('painelTeste').innerHTML=`<div class="teste"><b>Modo teste</b> · simula a posição para conferir o passaporte sem ir ao parque.
    <select onchange="simular(this.value)"><option value="-1">GPS real</option>${op.map((o,i)=>`<option value="${i}" ${simulado===o[0]?'selected':''}>${o[0]}</option>`).join('')}</select>
    <div class="linha"><button onclick="zerar()">Zerar passaporte</button></div></div>`;
   window._op=op;
