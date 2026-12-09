@@ -342,14 +342,15 @@ function somBatida(){try{const A=new (window.AudioContext||window.webkitAudioCon
 let cam={foto:null,stamp:null,svg:'',nome:'',x:.74,y:.78,w:.38,ultima:null};
 function svgParaImagem(svg){return new Promise(ok=>{const i=new Image();
   i.onload=()=>ok(i);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg width="800" height="800" '))})}
-async function tirarFoto(ucId,cId){
+function tirarFoto(ucId,cId){
+  // abre a câmera direto no toque (o iPhone bloqueia se houver espera antes); o carimbo é preparado depois
   const uc=UCS.find(u=>u.id===ucId),c=uc.carimbos.find(x=>x.id===cId),reg=dados.carimbos[ucId+'-'+cId];
-  cam.svg=svgCarimbo(uc,c,reg,true); cam.stamp=await svgParaImagem(cam.svg); cam.nome=`passaporte-${ucId}-${cId}`;
+  cam.svg=svgCarimbo(uc,c,reg,true); cam.stamp=null; cam.nome=`passaporte-${ucId}-${cId}`;
   document.getElementById('arquivo').click();
 }
 function arquivoEscolhido(inp){
   const fl=inp.files&&inp.files[0]; if(!fl)return; const i=new Image();
-  i.onload=()=>{cam.foto=i;document.getElementById('previaImg').src=i.src;document.getElementById('camCarimbo').innerHTML=cam.svg;
+  i.onload=async()=>{cam.foto=i;cam.stamp=await svgParaImagem(cam.svg);document.getElementById('previaImg').src=i.src;document.getElementById('camCarimbo').innerHTML=cam.svg;
     document.getElementById('camera').classList.add('on');requestAnimationFrame(()=>{tamanho(cam.w)})};
   i.src=URL.createObjectURL(fl); inp.value='';
 }
