@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Passaporte · Parque Estadual Cunhambebe</title>
+<meta name="theme-color" content="#1e4575">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  :root{--azul:#1e4575;--verde:#18965f;--ceu:#1cbaec;--fundo:#f6f3ec;--papel:#fffdf8;--linha:#e3dccd;--suave:#5b6a88}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--fundo);color:var(--azul);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .app{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  header img{width:74px;height:auto}
+  header small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--verde);font-weight:700}
+  header h1{margin:2px 0 0;font-size:25px;line-height:1.05;font-weight:800}
+  .intro{font-size:14.5px;line-height:1.45;color:#3a4a6b;margin:0 0 18px}
+  .uc{background:var(--papel);border:1px solid var(--linha);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 1px 0 rgba(30,69,117,.05)}
+  .uc h2{margin:0;font-size:18px;line-height:1.2}
+  .uc .mun{font-size:12.5px;color:var(--suave);margin-top:3px}
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .slot{aspect-ratio:1;border-radius:50%;border:2px dashed #cfc6b3;display:flex;align-items:center;justify-content:center;
+        text-align:center;font-size:10.5px;color:#a39a86;padding:10px;line-height:1.2;position:relative;background:none;cursor:pointer;font-family:inherit}
+  .slot.ok{border:0;padding:0}
+  .slot svg{width:100%;height:100%}
+  .slot span b{display:block;font-size:12px;color:#8d8470;margin-bottom:2px}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px 16px;font:700 15.5px system-ui,sans-serif;cursor:pointer;
+       background:var(--azul);color:#fff;margin-top:14px}
+  .btn.sec{background:#e9e3d6;color:var(--azul)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .breve{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .breve div{background:var(--papel);border:1px dashed #d6ceba;border-radius:14px;padding:12px;font-size:13px;color:#8d8470;line-height:1.25}
+  .breve div b{display:block;color:#6c6553;font-size:13.5px}
+  h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--suave);margin:26px 0 10px}
+  /* folha de carimbar */
+  .veu{position:fixed;inset:0;background:rgba(20,32,58,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .veu.on{display:flex}
+  .folha{background:var(--fundo);width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
+  .folha .topo{display:flex;justify-content:space-between;align-items:center}
+  .folha h2{margin:0;font-size:19px}
+  .x{border:0;background:#e9e3d6;color:var(--azul);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer}
+  .mapa{display:flex;gap:14px;align-items:center;margin:14px 0 4px}
+  .mapa svg{width:46%;flex:none;background:var(--papel);border:1px solid var(--linha);border-radius:14px}
+  .estado{font-size:14px;line-height:1.45}
+  .estado .grande{font-size:17px;font-weight:800;display:block;margin-bottom:4px}
+  .estado .prec{font-size:12px;color:var(--suave)}
+  .lista{margin-top:10px}
+  .ponto{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:11px 13px;margin-top:8px}
+  .ponto b{font-size:14.5px}.ponto small{display:block;color:var(--suave);font-size:12px;margin-top:2px}
+  .ponto button{border:0;border-radius:11px;padding:10px 13px;font:700 13.5px system-ui;background:var(--verde);color:#fff;cursor:pointer;white-space:nowrap}
+  .ponto button:disabled{background:#d8d1c1;color:#8d8470}
+  .ponto .feito{font-size:12.5px;font-weight:700;color:var(--verde)}
+
+
+      font:600 15px system-ui;color:var(--azul);margin-top:8px;cursor:pointer}
+
+  .palco{position:relative;height:300px;display:flex;align-items:center;justify-content:center;margin-top:8px}
+  .palco .marca{width:270px;height:270px;opacity:0}
+  .palco .marca.bate{animation:bate .55s cubic-bezier(.3,1.6,.5,1) forwards}
+  @keyframes bate{0%{opacity:0;transform:scale(1.9) rotate(var(--r))}60%{opacity:1;transform:scale(.94) rotate(var(--r))}100%{opacity:1;transform:scale(1) rotate(var(--r))}}
+  .parabens{text-align:center;font-size:15px;line-height:1.4;margin:4px 0 0}
+  .parabens b{display:block;font-size:20px}
+  .teste{margin-top:26px;border:1.5px dashed #d9822b;border-radius:14px;padding:12px;background:#fff8ef;font-size:13px}
+  .teste b{color:#a35a12}
+  .teste .linha{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .teste button{border:1px solid #d9b48a;background:#fff;border-radius:9px;padding:7px 10px;font:600 12.5px system-ui;color:#7a4a12;cursor:pointer}
+  .teste button.on{background:#d9822b;color:#fff;border-color:#d9822b}
+  /* câmera */
+  .camera{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column;color:#fff}
+  .camera.on{display:flex}
+  .camera .barra{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+  .camera .barra button{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:20px;padding:9px 14px;font:600 14px system-ui;cursor:pointer}
+  #quadro{position:relative;flex:1;overflow:hidden;touch-action:none}
+  #quadro video,#quadro .previa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #camCarimbo{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;opacity:.93;cursor:grab;touch-action:none;filter:drop-shadow(0 0 1px rgba(255,255,255,.5))}
+  #camCarimbo svg{width:100%;height:100%;display:block;pointer-events:none}
+  #camAviso{position:absolute;left:20px;right:20px;top:40%;text-align:center;font-size:15px;line-height:1.5}
+  #camAviso button{margin-top:10px;border:0;background:#fff;color:var(--azul);border-radius:12px;padding:11px 16px;font:700 14px system-ui}
+  .camera .dica{position:absolute;left:0;right:0;top:10px;text-align:center;font-size:12.5px;opacity:.85;pointer-events:none;text-shadow:0 1px 3px #000}
+  .camera .baixo{display:flex;align-items:center;justify-content:space-around;padding:16px 20px calc(18px + env(safe-area-inset-bottom))}
+  .obturador{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);cursor:pointer}
+  .obturador:active{background:#fff}
+  .camera .lado{width:68px;height:68px;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:50%;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+  .camera .lado small{font:600 11px system-ui}
+  .camera .lado:active{background:rgba(255,255,255,.35)}
+  .camera .lado.vazio{background:none}
+  .tamanho{display:flex;align-items:center;gap:12px;padding:12px 18px 0}
+  .tamanho button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:600 24px system-ui;line-height:1;cursor:pointer}
+  .tamanho input{flex:1;accent-color:#fff;height:30px}
+  .camera .acoes{display:flex;gap:10px;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+  .camera .acoes button{flex:1;border:0;border-radius:14px;padding:14px;font:700 15px system-ui;cursor:pointer}
+  #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+  #flash.on{animation:flash .35s}
+  @keyframes flash{0%{opacity:.9}100%{opacity:0}}
+  .grupo{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--suave);font-weight:700;margin:18px 0 0}
+  .barra{height:7px;border-radius:5px;background:#e9e3d6;margin-top:10px;overflow:hidden}.barra i{display:block;height:100%;background:var(--verde);border-radius:5px}
+  .mapa{flex-direction:column;align-items:stretch}.mapa svg{width:100%}
+  .leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--suave);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .teste select{width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid #d9b48a;font:600 13px system-ui;color:#7a4a12;background:#fff}
+  footer{margin-top:28px;font-size:11.5px;color:var(--suave);text-align:center;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <img src="logo.png" alt="Parque Estadual Cunhambebe">
+    <div><small>Parque Estadual Cunhambebe</small><h1 id="titulo">Meu passaporte<br>do PEC</h1></div>
+  </header>
+  <p class="intro">Conheça os principais cumes, mirantes, cachoeiras e trilhas do Parque Estadual Cunhambebe e carimbe seu passaporte. O carimbo só aparece quando você está lá de verdade: o celular confere pelo GPS.</p>
+
+  <div id="ucs"></div>
+  <div id="painelTeste"></div>
+  <footer>Parque Estadual Cunhambebe · Rio de Janeiro<br>Sua localização é usada só neste aparelho e não é enviada a ninguém.</footer>
+</div>
+
+<div class="veu" id="veu"><div class="folha" id="folha"></div></div>
+
+<div class="camera" id="camera">
+  <div class="barra"><button onclick="fecharCamera()">✕ Fechar</button><span style="font:600 14px system-ui">Foto com o carimbo</span><span style="width:70px"></span></div>
+  <div id="quadro">
+    <div id="visor"><video id="video" playsinline muted autoplay></video><div class="dica">Arraste para mover · use dois dedos para o tamanho</div></div>
+    <div id="previa" class="previa" style="display:none"><img id="previaImg" alt="Sua foto com o carimbo"></div>
+    <div id="camCarimbo"></div><div id="camAviso"></div><div id="flash"></div>
+  </div>
+  <div id="botoesVisor">
+    <div class="tamanho"><button onclick="tamanho(cam.w-.06)" aria-label="Carimbo menor">−</button>
+      <input type="range" id="tam" min="15" max="90" value="40" oninput="tamanho(this.value/100)" aria-label="Tamanho do carimbo">
+      <button onclick="tamanho(cam.w+.06)" aria-label="Carimbo maior">+</button></div>
+    <div class="baixo"><span class="lado vazio"></span><button class="obturador" onclick="disparar()" aria-label="Tirar foto"></button>
+      <button class="lado" onclick="virarCamera()" aria-label="Virar a câmera"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><path d="M8.6 12.6a3.5 3.5 0 0 1 6.1-1.4M15.4 14.4a3.5 3.5 0 0 1-6.1 1.4"/><path d="M14.9 9.6v1.8h-1.8M9.1 17.4v-1.8h1.8"/></svg><small>Virar</small></button></div>
+  </div>
+  <div class="acoes" id="botoesPrevia" style="display:none"><button style="background:rgba(255,255,255,.16);color:#fff" onclick="outraFoto()">Tirar outra</button><button style="background:#fff;color:#1e4575" onclick="salvarFoto()">Salvar / compartilhar</button></div>
+  <input type="file" id="arquivo" accept="image/*" capture="environment" hidden onchange="arquivoEscolhido(this)">
+</div>
+<script src="pec.js"></script>
+<script src="pec-logo.js"></script>
+<script>
+/* ===================== CONFIGURAÇÃO ===================== */
+// Pontos: cumes e mirantes (POI dos KMLs do PEC) e destino de cada trilha (ponto mais distante do traçado de GPS).
+const G_VIS='Visitas', G_CUME='Cumes', G_MIR='Mirantes e história', G_AGUA='Cachoeiras e rios';
+const UCS = [{
+  id:'pec',
+  nome:'Parque Estadual Cunhambebe',
+  curto:'PEC',
+  mun:'Rio de Janeiro',
+  logo: LOGO_PEC, logoProp:1,
+  limites:[{anel:LIMITE_ZA, cor:'#c8811a', nome:'Zona de amortecimento'},{anel:LIMITE_PEC, cor:'#18965f', nome:'Parque'}],
+  bbox:BBOX_PEC_ZA,
+  grupos:[G_VIS,G_CUME,G_MIR,G_AGUA],
+  carimbos:[
+    { id:'pec', grupo:G_VIS, titulo:'VISITA AO PEC', rotulo:'Dentro do Parque', tipo:'area', zona:'pec', cor:'#18965f', ajuda:'Dentro do parque' },
+    { id:'za',  grupo:G_VIS, titulo:'ENTORNO DO PEC', rotulo:'Zona de amortecimento', tipo:'area', zona:'za', cor:'#18965f', ajuda:'No entorno do parque' },
+
+    { id:'papagaio', grupo:G_CUME, titulo:'PICO DO PAPAGAIO', rotulo:'Pico do Papagaio', tipo:'ponto', cor:'#1e4575', lon:-44.17331, lat:-22.89541, raio:120, ajuda:'No cume' },
+    { id:'pedrachata', grupo:G_CUME, titulo:'PEDRA CHATA', rotulo:'Cume da Pedra Chata', tipo:'ponto', cor:'#1e4575', lon:-44.16514, lat:-22.90389, raio:120, ajuda:'No cume' },
+    { id:'tresorelhas', grupo:G_CUME, titulo:'TRÊS ORELHAS', rotulo:'Três Orelhas de Mangaratiba', tipo:'ponto', cor:'#1e4575', lon:-44.17297, lat:-22.92756, raio:120, ajuda:'No cume maior' },
+    { id:'paoacucar', grupo:G_CUME, titulo:'PÃO DE AÇÚCAR', rotulo:'Pão de Açúcar', tipo:'ponto', cor:'#1e4575', lon:-44.17309, lat:-22.92266, raio:120, ajuda:'No cume' },
+    { id:'mazomba', grupo:G_CUME, titulo:'AGULHAS MAZOMBA', rotulo:'Agulhas da Mazomba', tipo:'ponto', cor:'#1e4575', lon:-43.9271, lat:-22.87048, raio:120, ajuda:'Na agulha maior' },
+
+    { id:'sahy', grupo:G_MIR, titulo:'MIRANTE DO SAHY', rotulo:'Mirante do Sahy', tipo:'ponto', cor:'#8a5a2b', lon:-43.98932, lat:-22.90847, raio:100, ajuda:'No mirante' },
+    { id:'imperial', grupo:G_MIR, titulo:'MIRANTE IMPERIAL', rotulo:'Mirante Imperial', tipo:'ponto', cor:'#8a5a2b', lon:-44.01997, lat:-22.91098, raio:100, ajuda:'No mirante' },
+    { id:'sjm', grupo:G_MIR, titulo:'SÃO JOÃO MARCOS', rotulo:'Ruínas de São João Marcos', tipo:'ponto', cor:'#8a5a2b', lon:-44.03067, lat:-22.79761, raio:150, ajuda:'Nas ruínas' },
+
+    { id:'itimirim', grupo:G_AGUA, titulo:'ITIMIRIM', rotulo:'Cachoeira do Itimirim', tipo:'ponto', cor:'#127fa6', lon:-43.88187, lat:-22.89384, raio:100, ajuda:'Na cachoeira' },
+    { id:'veu', grupo:G_AGUA, titulo:'VÉU DA NOIVA', rotulo:'Cachoeira do Véu da Noiva (Muriqui)', tipo:'ponto', cor:'#127fa6', lon:-43.95281, lat:-22.91558, raio:100, ajuda:'Na cachoeira' },
+    { id:'encanto', grupo:G_AGUA, titulo:'ENCANTO', rotulo:'Cachoeira do Encanto', tipo:'ponto', cor:'#127fa6', lon:-44.29747, lat:-22.87759, raio:100, ajuda:'Na cachoeira' },
+    { id:'espelho', grupo:G_AGUA, titulo:'ESPELHO', rotulo:'Cachoeira do Espelho (Caputera)', tipo:'ponto', cor:'#127fa6', lon:-44.2124, lat:-22.96621, raio:100, ajuda:'Na cachoeira' },
+    { id:'prata', grupo:G_AGUA, titulo:'RIO DA PRATA', rotulo:'Trilha do Rio da Prata', tipo:'ponto', cor:'#127fa6', lon:-44.00122, lat:-22.84713, raio:100, ajuda:'No fim da trilha' }
+  ]
+}];
+const CHAVE='pec-passaporte-v1';
+let TESTE=/[?&]teste=1/.test(location.search);
+
+/* ===================== ESTADO ===================== */
+let dados={carimbos:{}};
+try{ dados=JSON.parse(localStorage.getItem(CHAVE))||dados }catch(e){}
+function salvar(){ try{ localStorage.setItem(CHAVE,JSON.stringify(dados)) }catch(e){} }
+let pos=null;          // {lon,lat,acc}
+let simulado=null;     // nome da simulação ativa
+let vigia=null, ucAberta=null;
+
+/* ===================== GEOMETRIA ===================== */
+const R=6371000, rad=Math.PI/180;
+function dist(a,b){const dLa=(b.lat-a.lat)*rad,dLo=(b.lon-a.lon)*rad;
+  const h=Math.sin(dLa/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function dentro(p,anel){let d=false;for(let i=0,j=anel.length-1;i<anel.length;j=i++){const[xi,yi]=anel[i],[xj,yj]=anel[j];
+  if((yi>p.lat)!==(yj>p.lat)&&p.lon<(xj-xi)*(p.lat-yi)/(yj-yi)+xi)d=!d}return d}
+function distBorda(p,anel){ // metros, aproximação plana local
+  const kx=111320*Math.cos(p.lat*rad),ky=110540;let m=Infinity;
+  for(let i=0;i<anel.length-1;i++){const ax=(anel[i][0]-p.lon)*kx,ay=(anel[i][1]-p.lat)*ky,bx=(anel[i+1][0]-p.lon)*kx,by=(anel[i+1][1]-p.lat)*ky;
+    const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1)));m=Math.min(m,Math.hypot(ax+t*dx,ay+t*dy))}return m}
+function zonaDe(p){ if(dentro(p,LIMITE_PEC)) return 'pec'; if(dentro(p,LIMITE_ZA)) return 'za'; return 'fora' }
+const NOMEZ={pec:'o Parque',za:'a zona de amortecimento'};
+function situacao(uc,c){
+  if(!pos) return {ok:false,txt:'Aguardando localização'};
+  const folga=Math.min(pos.acc||0,50);
+  if(c.tipo==='area'){
+    if(zonaDe(pos)===c.zona) return {ok:true,txt:c.zona==='pec'?'Você está dentro do Parque':'Você está na zona de amortecimento'};
+    const d=distBorda(pos,c.zona==='pec'?LIMITE_PEC:LIMITE_ZA); if(d<=20+folga) return {ok:true,txt:'Você está no limite'};
+    return {ok:false,txt:'Faltam '+fmt(d)+' até '+NOMEZ[c.zona]};
+  }
+  const d=dist(pos,c); if(d<=c.raio+folga) return {ok:true,txt:'Você chegou!'};
+  return {ok:false,txt:'Faltam '+fmt(d-c.raio)};
+}
+const fmt=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' km';
+
+/* ===================== DESENHO DO CARIMBO ===================== */
+const ICONES={
+  serra:'<path d="M-46 22 L-24 -8 L-12 6 L6 -26 L22 -2 L30 -10 L46 22 Z" fill="currentColor"/><path d="M6 -26 L0 -14 L6 -17 L12 -12 Z" fill="#fffdf8" opacity=".9"/><g fill="currentColor"><path d="M-36 22 l5 -14 l5 14z"/><path d="M-27 22 l4 -11 l4 11z"/></g>',
+  mirante:'<path d="M-46 22 L-20 -14 L-6 4 L10 -18 L46 22 Z" fill="currentColor"/><circle cx="22" cy="-22" r="7" fill="none" stroke="currentColor" stroke-width="3"/><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M22 -36v-5M34 -32l4 -4M10 -32l-4 -4M37 -22h5M7 -22h-5"/></g>',
+  pico:'<path d="M-46 22 L-8 -26 L4 -14 L14 -22 L46 22 Z" fill="currentColor"/><path d="M-8 -26 v-20" stroke="currentColor" stroke-width="3"/><path d="M-8 -46 l18 5 l-18 5z" fill="currentColor"/>'
+};
+let nId=0;
+function svgCarimbo(uc,c,reg){
+  const id='c'+(++nId), cor=c.cor, data=reg?new Date(reg.data).toLocaleDateString('pt-BR'):'';
+  const rot=reg?reg.rot:0, LW=92;
+  return `<svg viewBox="-110 -110 220 220" xmlns="http://www.w3.org/2000/svg" style="color:${cor}">
+  <defs>
+    <filter id="${id}f" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="${(reg&&reg.seed)||3}" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.55" result="m"/>
+      <feComposite in="SourceGraphic" in2="m" operator="in" result="t"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7" result="d"/>
+      <feDisplacementMap in="t" in2="d" scale="2.4"/>
+    </filter>
+    <path id="${id}a" d="M-80 0 A80 80 0 0 1 80 0"/>
+    <mask id="${id}m" maskUnits="userSpaceOnUse" x="-80" y="-80" width="160" height="160"><image href="${uc.logo}" x="-${LW/2}" y="${-LW*uc.logoProp/2}" width="${LW}" height="${LW*uc.logoProp}" preserveAspectRatio="none"/></mask>
+    <path id="${id}b" d="M-86 0 A86 86 0 0 0 86 0"/>
+  </defs>
+  <g transform="rotate(${rot})" filter="url(#${id}f)" fill="${cor}" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900">
+    <circle r="104" fill="none" stroke="${cor}" stroke-width="5"/>
+    <circle r="94" fill="none" stroke="${cor}" stroke-width="1.6"/>
+    <circle r="68" fill="none" stroke="${cor}" stroke-width="1.6"/>
+    <text font-size="12.6" letter-spacing=".9" text-anchor="middle"><textPath href="#${id}a" startOffset="50%">PARQUE ESTADUAL CUNHAMBEBE</textPath></text>
+    <text font-size="12" letter-spacing=".6" text-anchor="middle"><textPath href="#${id}b" startOffset="50%">${c.titulo} · ${data||uc.curto.toUpperCase()}</textPath></text>
+    <circle cx="-74" cy="0" r="3"/><circle cx="74" cy="0" r="3"/>
+    <rect x="-${LW/2}" y="${-LW*uc.logoProp/2}" width="${LW}" height="${LW*uc.logoProp}" fill="${cor}" mask="url(#${id}m)"/>
+    ${reg&&reg.teste?'<text y="-'+(LW*uc.logoProp/2+6)+'" font-size="8" letter-spacing="1.5" text-anchor="middle">TESTE</text>':''}
+  </g></svg>`;
+}
+
+/* ===================== PASSAPORTE ===================== */
+function desenhar(){
+  document.getElementById('ucs').innerHTML=UCS.map(uc=>{
+    const feitos=uc.carimbos.filter(c=>dados.carimbos[uc.id+'-'+c.id]).length, tot=uc.carimbos.length;
+    const slot=c=>{const r=dados.carimbos[uc.id+'-'+c.id];
+      return r?`<button class="slot ok" aria-label="Carimbo ${c.rotulo}" onclick="verCarimbo('${uc.id}','${c.id}')">${svgCarimbo(uc,c,r)}</button>`
+              :`<button class="slot" onclick="abrir('${uc.id}')"><span><b>${c.titulo}</b>${c.ajuda}</span></button>`};
+    return `<div class="uc"><h2>${uc.nome}</h2><div class="mun">${uc.mun} · ${feitos} de ${tot} carimbos</div>
+    <div class="barra"><i style="width:${Math.round(feitos/tot*100)}%"></i></div>
+    ${uc.grupos.map(g=>`<div class="grupo">${g}</div><div class="slots">${uc.carimbos.filter(c=>c.grupo===g).map(slot).join('')}</div>`).join('')}
+    <button class="btn" onclick="abrir('${uc.id}')">${feitos===tot?'Ver no mapa':'Carimbar meu passaporte'}</button></div>`}).join('');
+  if(TESTE) painelTeste();
+}
+
+/* ===================== FOLHA (mapa + pontos) ===================== */
+const veu=document.getElementById('veu'), folha=document.getElementById('folha');
+function fechar(){veu.classList.remove('on');ucAberta=null}
+veu.addEventListener('click',e=>{if(e.target===veu)fechar()});
+
+function abrir(ucId){
+  ucAberta=UCS.find(u=>u.id===ucId); veu.classList.add('on'); telaPontos();
+  if(!vigia&&!simulado) ligarGPS();
+}
+function ligarGPS(){
+  if(!('geolocation' in navigator)){erroGPS='Este aparelho não tem localização disponível.';telaPontos();return}
+  vigia=navigator.geolocation.watchPosition(p=>{
+    if(simulado) return;
+    pos={lon:p.coords.longitude,lat:p.coords.latitude,acc:p.coords.accuracy}; erroGPS=null; if(ucAberta&&!emDesafio) telaPontos();
+  },e=>{erroGPS=e.code===1?'A localização foi bloqueada. Libere o acesso à localização para este site nas configurações do navegador.':'Não consegui pegar o sinal de GPS. Tente num lugar mais aberto.'; if(ucAberta&&!emDesafio) telaPontos();},
+  {enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+}
+let erroGPS=null, emDesafio=false;
+
+function miniMapa(uc){
+  const [x0,y0,x1,y1]=uc.bbox, k=Math.cos(((y0+y1)/2)*rad), W=340, s=W/((x1-x0)*k), H=(y1-y0)*s, m=10;
+  const P=(lon,lat)=>[(lon-x0)*k*s+m,(y1-lat)*s+m];
+  let g='';
+  uc.limites.forEach(l=>{const d='M'+l.anel.map(p=>P(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join('L')+'Z';
+    g+=`<path d="${d}" fill="${l.cor}22" stroke="${l.cor}" stroke-width="1.4" stroke-linejoin="round"/>`});
+  uc.carimbos.filter(c=>c.tipo==='ponto').forEach(c=>{const[x,y]=P(c.lon,c.lat);const f=dados.carimbos[uc.id+'-'+c.id];
+    g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6" fill="${f?c.cor:'#fff'}" stroke="${c.cor}" stroke-width="2"/>`});
+  if(pos){let[x,y]=P(pos.lon,pos.lat);const fora=x<0||y<0||x>W+2*m||y>H+2*m;
+    x=Math.max(6,Math.min(W+2*m-6,x));y=Math.max(6,Math.min(H+2*m-6,y));
+    g+=fora?`<circle cx="${x}" cy="${y}" r="6" fill="#d9822b" stroke="#fff" stroke-width="2"/>`
+           :`<circle cx="${x}" cy="${y}" r="13" fill="#1cbaec44"/><circle cx="${x}" cy="${y}" r="6" fill="#1cbaec" stroke="#fff" stroke-width="2.2"/>`}
+  return `<svg viewBox="0 0 ${W+2*m} ${(H+2*m).toFixed(0)}">${g}</svg>
+  <div class="leg"><span><i style="background:#18965f55;border:1px solid #18965f"></i>Parque</span><span><i style="background:#c8811a55;border:1px solid #c8811a"></i>Zona de amortecimento</span><span><i style="background:#fff;border:2px solid #1e4575"></i>Carimbo</span></div>`;
+}
+
+function telaPontos(){
+  const uc=ucAberta; if(!uc) return; emDesafio=false;
+  let est;
+  if(erroGPS) est=`<span class="grande">Sem localização</span>${erroGPS}`;
+  else if(!pos) est=`<span class="grande">Procurando você…</span>Se o celular perguntar, permita o uso da localização.`;
+  else{
+    const z=zonaDe(pos), tit={pec:'Você está dentro do Parque!',za:'Você está na zona de amortecimento',fora:'Você está fora do Parque'}[z];
+    const dq=z==='fora'?distBorda(pos,LIMITE_ZA):0;
+    est=`<span class="grande">${tit}</span>${z==='fora'?'Faltam '+fmt(dq)+' até a zona de amortecimento.':'Os carimbos de cada atrativo aparecem quando você chega perto dele.'}
+      <span class="prec">${simulado?'Posição simulada ('+simulado+')':'Precisão do GPS: ±'+Math.round(pos.acc)+' m'}</span>`;
+    if(!simulado&&pos.acc>150) est+=`<span class="prec"> · sinal fraco, aguarde um pouco</span>`;
+  }
+  const fraco=pos&&!simulado&&pos.acc>150;
+  const linha=c=>{const f=dados.carimbos[uc.id+'-'+c.id],s=situacao(uc,c);
+    return `<div class="ponto"><div><b>${c.rotulo}</b><small>${f?'Carimbado em '+new Date(f.data).toLocaleDateString('pt-BR'):s.txt}</small></div>
+     ${f?'<span class="feito">✓ Feito</span>':`<button ${s.ok&&!fraco?'':'disabled'} onclick="carimbar('${c.id}')">Carimbar</button>`}</div>`};
+  folha.innerHTML=`<div class="topo"><h2>${uc.nome}</h2><button class="x" onclick="fechar()" aria-label="Fechar">×</button></div>
+   <div class="mapa">${miniMapa(uc)}<div class="estado">${est}</div></div>
+   <div class="lista">${uc.grupos.map(g=>`<div class="grupo" style="margin-top:14px">${g}</div>`+uc.carimbos.filter(c=>c.grupo===g).map(linha).join('')).join('')}</div>`;
+}
+
+/* ===================== CARIMBADA ===================== */
+function carimbar(cId){
+  const uc=ucAberta,c=uc.carimbos.find(x=>x.id===cId);
+  const reg={data:Date.now(),rot:Math.round(Math.random()*24-12),seed:1+Math.floor(Math.random()*90),teste:!!simulado};
+  dados.carimbos[uc.id+'-'+c.id]=reg; salvar();
+  mostrarCarimbo(uc,c,reg,true); desenhar();
+}
+function mostrarCarimbo(uc,c,reg,novo){
+  emDesafio=true;
+  const todos=uc.carimbos.every(x=>dados.carimbos[uc.id+'-'+x.id]);
+  folha.innerHTML=`<div class="topo"><h2>${c.rotulo}</h2><button class="x" onclick="${novo?'telaPontos()':'fechar()'}" aria-label="Fechar">×</button></div>
+   <div class="palco"><div class="marca" style="--r:0deg">${svgCarimbo(uc,c,reg)}</div></div>
+   <p class="parabens">${novo?`<b>Carimbado!</b>${todos?'Você completou todos os carimbos da '+uc.curto+'!':'Seu passaporte ganhou mais um carimbo.'}`
+     :'Carimbado em '+new Date(reg.data).toLocaleDateString('pt-BR')}</p>
+   <button class="btn" onclick="tirarFoto('${uc.id}','${c.id}')">📷 Tirar foto com o carimbo</button>
+   <button class="btn sec" onclick="${novo?'telaPontos()':'fechar()'}">${novo?'Voltar aos carimbos':'Fechar'}</button>`;
+  const m=folha.querySelector('.marca');
+  if(novo){ requestAnimationFrame(()=>m.classList.add('bate')); if(navigator.vibrate) setTimeout(()=>navigator.vibrate(60),300); somBatida(); }
+  else m.style.opacity=1;
+}
+function verCarimbo(ucId,cId){const uc=UCS.find(u=>u.id===ucId);ucAberta=uc;veu.classList.add('on');
+  mostrarCarimbo(uc,uc.carimbos.find(c=>c.id===cId),dados.carimbos[ucId+'-'+cId],false)}
+
+function somBatida(){try{const A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime+.28;
+  const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.18);
+  o.connect(g).connect(A.destination);o.start(t);o.stop(t+.2)}catch(e){}}
+
+/* ===================== CÂMERA COM O CARIMBO ===================== */
+let cam={stream:null,img:null,nome:'',frente:false,x:.66,y:.70,w:.40};
+function svgParaImagem(svg){return new Promise(ok=>{const i=new Image();
+  i.onload=()=>ok(i);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg width="800" height="800" '))})}
+async function tirarFoto(ucId,cId){
+  const uc=UCS.find(u=>u.id===ucId),c=uc.carimbos.find(x=>x.id===cId),reg=dados.carimbos[ucId+'-'+cId];
+  const svg=svgCarimbo(uc,c,reg);
+  cam.img=await svgParaImagem(svg); cam.nome=`passaporte-${ucId}-${cId}`;
+  const el=document.getElementById('camera'); el.classList.add('on');
+  document.getElementById('camCarimbo').innerHTML=svg;
+  tamanho(cam.w); mostrarVisor();
+  await abrirCamera();
+}
+async function abrirCamera(){
+  pararCamera(); const v=document.getElementById('video'), aviso=document.getElementById('camAviso');
+  aviso.textContent='';
+  try{
+    document.querySelector('.camera .lado:not(.vazio)').style.visibility='';
+    cam.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:cam.frente?'user':{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    v.srcObject=cam.stream; v.style.transform=cam.frente?'scaleX(-1)':''; await v.play();
+  }catch(e){
+    aviso.innerHTML='Não consegui abrir a câmera aqui.<br><button onclick="document.getElementById(\'arquivo\').click()">Usar a câmera do celular</button>';
+  }
+}
+function pararCamera(){if(cam.stream){cam.stream.getTracks().forEach(t=>t.stop());cam.stream=null}}
+function fecharCamera(){pararCamera();document.getElementById('camera').classList.remove('on')}
+function virarCamera(){cam.frente=!cam.frente;abrirCamera()}
+function tamanho(w){cam.w=Math.min(.9,Math.max(.15,w));const r=document.getElementById('tam');if(r)r.value=Math.round(cam.w*100);posicionar()}
+function posicionar(){const e=document.getElementById('camCarimbo');
+  e.style.left=(cam.x*100)+'%';e.style.top=(cam.y*100)+'%';e.style.width=(cam.w*100)+'%'}
+function mostrarVisor(){vis(true)}
+function vis(v){const d=(id,on)=>document.getElementById(id).style.display=on?'':'none';d('visor',v);d('camCarimbo',v);d('botoesVisor',v);d('previa',!v);d('botoesPrevia',!v)}
+// arrastar o carimbo com o dedo; aumentar/diminuir com dois dedos
+(function(){
+  const area=()=>document.getElementById('quadro').getBoundingClientRect(); const toques=new Map(); let ini=null;
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#quadro')||document.getElementById('visor').style.display==='none'||e.target.closest('button'))return;e.preventDefault();
+    toques.set(e.pointerId,{x:e.clientX,y:e.clientY});ini={x:cam.x,y:cam.y,w:cam.w,p:[...toques.values()].map(t=>({...t}))}},{passive:false});
+  document.addEventListener('pointermove',e=>{if(!toques.has(e.pointerId))return;toques.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const r=area(),p=[...toques.values()];
+    if(p.length===1&&ini.p.length===1){cam.x=Math.min(.95,Math.max(.05,ini.x+(p[0].x-ini.p[0].x)/r.width));cam.y=Math.min(.95,Math.max(.05,ini.y+(p[0].y-ini.p[0].y)/r.height))}
+    else if(p.length>=2&&ini.p.length>=2){const d0=Math.hypot(ini.p[0].x-ini.p[1].x,ini.p[0].y-ini.p[1].y),d1=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+      tamanho(ini.w*d1/d0)}
+    posicionar()});
+  document.addEventListener('wheel',e=>{if(!e.target.closest('#quadro'))return;e.preventDefault();tamanho(cam.w*(e.deltaY<0?1.06:.94))},{passive:false});
+  const fim=e=>{if(!toques.delete(e.pointerId))return;ini={x:cam.x,y:cam.y,w:cam.w,p:[...toques.values()].map(t=>({...t}))}};
+  document.addEventListener('pointerup',fim);document.addEventListener('pointercancel',fim);
+})();
+function compor(fonte,fw,fh,espelhar){
+  // recorta a fonte como "cover" no formato do quadro visível e desenha o carimbo na mesma posição
+  const r=document.getElementById('quadro').getBoundingClientRect(), asp=r.width/r.height;
+  let sw=fw,sh=fw/asp; if(sh>fh){sh=fh;sw=fh*asp} const sx=(fw-sw)/2,sy=(fh-sh)/2;
+  const W=Math.min(1600,Math.round(sw)),H=Math.round(W/asp), cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  if(espelhar){x.translate(W,0);x.scale(-1,1)} x.drawImage(fonte,sx,sy,sw,sh,0,0,W,H); x.setTransform(1,0,0,1,0,0);
+  const t=cam.w*W; x.globalAlpha=.93; x.drawImage(cam.img,cam.x*W-t/2,cam.y*H-t/2,t,t); x.globalAlpha=1;
+  return cv;
+}
+function mostrarPrevia(cv){
+  pararCamera(); cam.ultima=cv;
+  document.getElementById('previaImg').src=cv.toDataURL('image/jpeg',.9);
+  vis(false);
+}
+function disparar(){
+  const v=document.getElementById('video'); if(!v.videoWidth) return;
+  const f=document.getElementById('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+  mostrarPrevia(compor(v,v.videoWidth,v.videoHeight,cam.frente));
+}
+function arquivoEscolhido(inp){const fl=inp.files&&inp.files[0];if(!fl)return;const i=new Image();
+  i.onload=()=>mostrarPrevia(compor(i,i.naturalWidth,i.naturalHeight,false));i.src=URL.createObjectURL(fl);inp.value=''}
+function salvarFoto(){
+  cam.ultima.toBlob(async b=>{const nome=cam.nome+'.jpg',f=new File([b],nome,{type:'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Meu passaporte · Parque Estadual Cunhambebe'});return}catch(e){if(e.name==='AbortError')return}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;a.click()},'image/jpeg',.92);
+}
+function outraFoto(){mostrarVisor();abrirCamera()}
+
+/* ===================== MODO TESTE (?teste=1 ou 5 toques no título) ===================== */
+function painelTeste(){
+  const uc=UCS[0], op=[['Fora do PEC (Rio de Janeiro)',-43.1964,-22.9083],['Dentro do PEC, longe dos atrativos',-44.1,-22.9755],['Na zona de amortecimento',-44.04267,-22.95678]];
+  uc.carimbos.filter(c=>c.tipo==='ponto').forEach(c=>op.push([c.rotulo,c.lon,c.lat]));
+  document.getElementById('painelTeste').innerHTML=`<div class="teste"><b>Modo teste</b> · simula a posição para conferir o passaporte sem ir ao parque. Carimbos feitos aqui saem marcados "TESTE".
+   <select onchange="simular(this.value)"><option value="-1">GPS real</option>${op.map((o,i)=>`<option value="${i}" ${simulado===o[0]?'selected':''}>${o[0]}</option>`).join('')}</select>
+   <div class="linha"><button onclick="zerar()">Zerar passaporte</button></div></div>`;
+  window._op=op;
+}
+function simular(i){ i=+i; if(i<0){simulado=null;pos=null;ligarGPS()} else {const o=_op[i];simulado=o[0];pos={lon:o[1],lat:o[2],acc:8}}
+  painelTeste(); if(ucAberta&&!emDesafio) telaPontos(); }
+function zerar(){dados={carimbos:{}};salvar();desenhar()}
+(function(){let n=0,t=0;document.getElementById('titulo').addEventListener('click',()=>{const a=Date.now();n=a-t<900?n+1:1;t=a;if(n>=5){TESTE=true;n=0;painelTeste()}})})();
+
+desenhar();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
