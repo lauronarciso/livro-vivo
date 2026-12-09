@@ -97,10 +97,12 @@
   #flash.on{animation:flash .35s}
   @keyframes flash{0%{opacity:.9}100%{opacity:0}}
   .grupo{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--suave);font-weight:700;margin:18px 0 0}
-  .barra{height:7px;border-radius:5px;background:#e9e3d6;margin-top:10px;overflow:hidden}.barra i{display:block;height:100%;background:var(--verde);border-radius:5px}
+  .progresso{height:7px;border-radius:5px;background:#e9e3d6;margin-top:10px;overflow:hidden}.progresso i{display:block;height:100%;background:var(--verde);border-radius:5px}
   .mapa{flex-direction:column;align-items:stretch}.mapa svg{width:100%}
   .leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--suave);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
   .teste select{width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid #d9b48a;font:600 13px system-ui;color:#7a4a12;background:#fff}
+  #previaImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+  .camera .dica2{text-align:center;font-size:12.5px;opacity:.85;padding:8px 14px 0}
   footer{margin-top:28px;font-size:11.5px;color:var(--suave);text-align:center;line-height:1.5}
 </style>
 </head>
@@ -121,21 +123,14 @@
 
 <div class="camera" id="camera">
   <div class="barra"><button onclick="fecharCamera()">✕ Fechar</button><span style="font:600 14px system-ui">Foto com o carimbo</span><span style="width:70px"></span></div>
-  <div id="quadro">
-    <div id="visor"><video id="video" playsinline muted autoplay></video><div class="dica">Arraste para mover · use dois dedos para o tamanho</div></div>
-    <div id="previa" class="previa" style="display:none"><img id="previaImg" alt="Sua foto com o carimbo"></div>
-    <div id="camCarimbo"></div><div id="camAviso"></div><div id="flash"></div>
-  </div>
-  <div id="botoesVisor">
-    <div class="tamanho"><button onclick="tamanho(cam.w-.06)" aria-label="Carimbo menor">−</button>
-      <input type="range" id="tam" min="15" max="90" value="40" oninput="tamanho(this.value/100)" aria-label="Tamanho do carimbo">
-      <button onclick="tamanho(cam.w+.06)" aria-label="Carimbo maior">+</button></div>
-    <div class="baixo"><span class="lado vazio"></span><button class="obturador" onclick="disparar()" aria-label="Tirar foto"></button>
-      <button class="lado" onclick="virarCamera()" aria-label="Virar a câmera"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><path d="M8.6 12.6a3.5 3.5 0 0 1 6.1-1.4M15.4 14.4a3.5 3.5 0 0 1-6.1 1.4"/><path d="M14.9 9.6v1.8h-1.8M9.1 17.4v-1.8h1.8"/></svg><small>Virar</small></button></div>
-  </div>
-  <div class="acoes" id="botoesPrevia" style="display:none"><button style="background:rgba(255,255,255,.16);color:#fff" onclick="outraFoto()">Tirar outra</button><button style="background:#fff;color:#1e4575" onclick="salvarFoto()">Salvar / compartilhar</button></div>
-  <input type="file" id="arquivo" accept="image/*" capture="environment" hidden onchange="arquivoEscolhido(this)">
+  <div id="quadro"><img id="previaImg" alt="Sua foto"><div id="camCarimbo"></div></div>
+  <div class="dica2">Arraste o carimbo para mover · dois dedos ou o controle mudam o tamanho</div>
+  <div class="tamanho"><button onclick="tamanho(cam.w-.04)" aria-label="Carimbo menor">−</button>
+    <input type="range" id="tam" min="12" max="90" value="38" oninput="tamanho(this.value/100)" aria-label="Tamanho do carimbo">
+    <button onclick="tamanho(cam.w+.04)" aria-label="Carimbo maior">+</button></div>
+  <div class="acoes"><button style="background:rgba(255,255,255,.16);color:#fff" onclick="outraFoto()">Tirar outra</button><button style="background:#fff;color:#1e4575" onclick="salvarFoto()">Salvar / compartilhar</button></div>
 </div>
+<input type="file" id="arquivo" accept="image/*" capture="environment" hidden onchange="arquivoEscolhido(this)">
 <script src="pec.js"></script>
 <script src="pec-logo.js"></script>
 <script>
@@ -215,7 +210,7 @@ const ICONES={
   pico:'<path d="M-46 22 L-8 -26 L4 -14 L14 -22 L46 22 Z" fill="currentColor"/><path d="M-8 -26 v-20" stroke="currentColor" stroke-width="3"/><path d="M-8 -46 l18 5 l-18 5z" fill="currentColor"/>'
 };
 let nId=0;
-function svgCarimbo(uc,c,reg){
+function svgCarimbo(uc,c,reg,fundo){
   const id='c'+(++nId), cor=c.cor, data=reg?new Date(reg.data).toLocaleDateString('pt-BR'):'';
   const rot=reg?reg.rot:0, LW=92;
   return `<svg viewBox="-110 -110 220 220" xmlns="http://www.w3.org/2000/svg" style="color:${cor}">
@@ -231,6 +226,7 @@ function svgCarimbo(uc,c,reg){
     <mask id="${id}m" maskUnits="userSpaceOnUse" x="-80" y="-80" width="160" height="160"><image href="${uc.logo}" x="-${LW/2}" y="${-LW*uc.logoProp/2}" width="${LW}" height="${LW*uc.logoProp}" preserveAspectRatio="none"/></mask>
     <path id="${id}b" d="M-86 0 A86 86 0 0 0 86 0"/>
   </defs>
+  ${fundo?'<circle r="107" fill="#fff" opacity=".94"/>':''}
   <g transform="rotate(${rot})" filter="url(#${id}f)" fill="${cor}" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900">
     <circle r="104" fill="none" stroke="${cor}" stroke-width="5"/>
     <circle r="94" fill="none" stroke="${cor}" stroke-width="1.6"/>
@@ -251,7 +247,7 @@ function desenhar(){
       return r?`<button class="slot ok" aria-label="Carimbo ${c.rotulo}" onclick="verCarimbo('${uc.id}','${c.id}')">${svgCarimbo(uc,c,r)}</button>`
               :`<button class="slot" onclick="abrir('${uc.id}')"><span><b>${c.titulo}</b>${c.ajuda}</span></button>`};
     return `<div class="uc"><h2>${uc.nome}</h2><div class="mun">${uc.mun} · ${feitos} de ${tot} carimbos</div>
-    <div class="barra"><i style="width:${Math.round(feitos/tot*100)}%"></i></div>
+    <div class="progresso"><i style="width:${Math.round(feitos/tot*100)}%"></i></div>
     ${uc.grupos.map(g=>`<div class="grupo">${g}</div><div class="slots">${uc.carimbos.filter(c=>c.grupo===g).map(slot).join('')}</div>`).join('')}
     <button class="btn" onclick="abrir('${uc.id}')">${feitos===tot?'Ver no mapa':'Carimbar meu passaporte'}</button></div>`}).join('');
   if(TESTE) painelTeste();
@@ -341,80 +337,57 @@ function somBatida(){try{const A=new (window.AudioContext||window.webkitAudioCon
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.18);
   o.connect(g).connect(A.destination);o.start(t);o.stop(t+.2)}catch(e){}}
 
-/* ===================== CÂMERA COM O CARIMBO ===================== */
-let cam={stream:null,img:null,nome:'',frente:false,x:.66,y:.70,w:.40};
+/* ===================== FOTO COM O CARIMBO ===================== */
+// A câmera nativa do celular tira a foto; depois o carimbo é posicionado sobre a foto inteira.
+let cam={foto:null,stamp:null,svg:'',nome:'',x:.74,y:.78,w:.38,ultima:null};
 function svgParaImagem(svg){return new Promise(ok=>{const i=new Image();
   i.onload=()=>ok(i);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg width="800" height="800" '))})}
 async function tirarFoto(ucId,cId){
   const uc=UCS.find(u=>u.id===ucId),c=uc.carimbos.find(x=>x.id===cId),reg=dados.carimbos[ucId+'-'+cId];
-  const svg=svgCarimbo(uc,c,reg);
-  cam.img=await svgParaImagem(svg); cam.nome=`passaporte-${ucId}-${cId}`;
-  const el=document.getElementById('camera'); el.classList.add('on');
-  document.getElementById('camCarimbo').innerHTML=svg;
-  tamanho(cam.w); mostrarVisor();
-  await abrirCamera();
+  cam.svg=svgCarimbo(uc,c,reg,true); cam.stamp=await svgParaImagem(cam.svg); cam.nome=`passaporte-${ucId}-${cId}`;
+  document.getElementById('arquivo').click();
 }
-async function abrirCamera(){
-  pararCamera(); const v=document.getElementById('video'), aviso=document.getElementById('camAviso');
-  aviso.textContent='';
-  try{
-    document.querySelector('.camera .lado:not(.vazio)').style.visibility='';
-    cam.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:cam.frente?'user':{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
-    v.srcObject=cam.stream; v.style.transform=cam.frente?'scaleX(-1)':''; await v.play();
-  }catch(e){
-    aviso.innerHTML='Não consegui abrir a câmera aqui.<br><button onclick="document.getElementById(\'arquivo\').click()">Usar a câmera do celular</button>';
-  }
+function arquivoEscolhido(inp){
+  const fl=inp.files&&inp.files[0]; if(!fl)return; const i=new Image();
+  i.onload=()=>{cam.foto=i;document.getElementById('previaImg').src=i.src;document.getElementById('camCarimbo').innerHTML=cam.svg;
+    document.getElementById('camera').classList.add('on');requestAnimationFrame(()=>{tamanho(cam.w)})};
+  i.src=URL.createObjectURL(fl); inp.value='';
 }
-function pararCamera(){if(cam.stream){cam.stream.getTracks().forEach(t=>t.stop());cam.stream=null}}
-function fecharCamera(){pararCamera();document.getElementById('camera').classList.remove('on')}
-function virarCamera(){cam.frente=!cam.frente;abrirCamera()}
-function tamanho(w){cam.w=Math.min(.9,Math.max(.15,w));const r=document.getElementById('tam');if(r)r.value=Math.round(cam.w*100);posicionar()}
-function posicionar(){const e=document.getElementById('camCarimbo');
-  e.style.left=(cam.x*100)+'%';e.style.top=(cam.y*100)+'%';e.style.width=(cam.w*100)+'%'}
-function mostrarVisor(){vis(true)}
-function vis(v){const d=(id,on)=>document.getElementById(id).style.display=on?'':'none';d('visor',v);d('camCarimbo',v);d('botoesVisor',v);d('previa',!v);d('botoesPrevia',!v)}
-// arrastar o carimbo com o dedo; aumentar/diminuir com dois dedos
+function fecharCamera(){document.getElementById('camera').classList.remove('on')}
+function outraFoto(){document.getElementById('arquivo').click()}
+// retângulo onde a foto aparece (contain) dentro do quadro
+function retang(){const q=document.getElementById('quadro').getBoundingClientRect(),iw=cam.foto.naturalWidth,ih=cam.foto.naturalHeight,
+  s=Math.min(q.width/iw,q.height/ih),dw=iw*s,dh=ih*s;return{ox:(q.width-dw)/2,oy:(q.height-dh)/2,dw,dh}}
+function tamanho(w){cam.w=Math.min(.9,Math.max(.12,w));const r=document.getElementById('tam');if(r)r.value=Math.round(cam.w*100);posicionar()}
+function posicionar(){if(!cam.foto)return;const r=retang(),e=document.getElementById('camCarimbo');
+  e.style.width=(cam.w*r.dw)+'px';e.style.left=(r.ox+cam.x*r.dw)+'px';e.style.top=(r.oy+cam.y*r.dh)+'px'}
+window.addEventListener('resize',posicionar);
+// arrastar o carimbo com o dedo; dois dedos mudam o tamanho
 (function(){
-  const area=()=>document.getElementById('quadro').getBoundingClientRect(); const toques=new Map(); let ini=null;
-  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#quadro')||document.getElementById('visor').style.display==='none'||e.target.closest('button'))return;e.preventDefault();
+  const toques=new Map(); let ini=null;
+  const ativo=e=>document.getElementById('camera').classList.contains('on')&&e.target.closest('#quadro');
+  document.addEventListener('pointerdown',e=>{if(!ativo(e))return;e.preventDefault();
     toques.set(e.pointerId,{x:e.clientX,y:e.clientY});ini={x:cam.x,y:cam.y,w:cam.w,p:[...toques.values()].map(t=>({...t}))}},{passive:false});
   document.addEventListener('pointermove',e=>{if(!toques.has(e.pointerId))return;toques.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    const r=area(),p=[...toques.values()];
-    if(p.length===1&&ini.p.length===1){cam.x=Math.min(.95,Math.max(.05,ini.x+(p[0].x-ini.p[0].x)/r.width));cam.y=Math.min(.95,Math.max(.05,ini.y+(p[0].y-ini.p[0].y)/r.height))}
-    else if(p.length>=2&&ini.p.length>=2){const d0=Math.hypot(ini.p[0].x-ini.p[1].x,ini.p[0].y-ini.p[1].y),d1=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
-      tamanho(ini.w*d1/d0)}
+    const r=retang(),p=[...toques.values()];
+    if(p.length===1&&ini.p.length===1){cam.x=Math.min(1,Math.max(0,ini.x+(p[0].x-ini.p[0].x)/r.dw));cam.y=Math.min(1,Math.max(0,ini.y+(p[0].y-ini.p[0].y)/r.dh))}
+    else if(p.length>=2&&ini.p.length>=2){const d0=Math.hypot(ini.p[0].x-ini.p[1].x,ini.p[0].y-ini.p[1].y),d1=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);tamanho(ini.w*d1/d0)}
     posicionar()});
-  document.addEventListener('wheel',e=>{if(!e.target.closest('#quadro'))return;e.preventDefault();tamanho(cam.w*(e.deltaY<0?1.06:.94))},{passive:false});
+  document.addEventListener('wheel',e=>{if(!ativo(e))return;e.preventDefault();tamanho(cam.w*(e.deltaY<0?1.06:.94))},{passive:false});
   const fim=e=>{if(!toques.delete(e.pointerId))return;ini={x:cam.x,y:cam.y,w:cam.w,p:[...toques.values()].map(t=>({...t}))}};
   document.addEventListener('pointerup',fim);document.addEventListener('pointercancel',fim);
 })();
-function compor(fonte,fw,fh,espelhar){
-  // recorta a fonte como "cover" no formato do quadro visível e desenha o carimbo na mesma posição
-  const r=document.getElementById('quadro').getBoundingClientRect(), asp=r.width/r.height;
-  let sw=fw,sh=fw/asp; if(sh>fh){sh=fh;sw=fh*asp} const sx=(fw-sw)/2,sy=(fh-sh)/2;
-  const W=Math.min(1600,Math.round(sw)),H=Math.round(W/asp), cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  if(espelhar){x.translate(W,0);x.scale(-1,1)} x.drawImage(fonte,sx,sy,sw,sh,0,0,W,H); x.setTransform(1,0,0,1,0,0);
-  const t=cam.w*W; x.globalAlpha=.93; x.drawImage(cam.img,cam.x*W-t/2,cam.y*H-t/2,t,t); x.globalAlpha=1;
-  return cv;
+// foto final: imagem inteira, carimbo na mesma posição relativa que aparece na tela
+function compor(){
+  const f=cam.foto;let W=f.naturalWidth,H=f.naturalHeight;const m=Math.max(W,H),k=m>2400?2400/m:1;W=Math.round(W*k);H=Math.round(H*k);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.drawImage(f,0,0,W,H);const t=cam.w*W;x.drawImage(cam.stamp,cam.x*W-t/2,cam.y*H-t/2,t,t);return cv;
 }
-function mostrarPrevia(cv){
-  pararCamera(); cam.ultima=cv;
-  document.getElementById('previaImg').src=cv.toDataURL('image/jpeg',.9);
-  vis(false);
-}
-function disparar(){
-  const v=document.getElementById('video'); if(!v.videoWidth) return;
-  const f=document.getElementById('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
-  mostrarPrevia(compor(v,v.videoWidth,v.videoHeight,cam.frente));
-}
-function arquivoEscolhido(inp){const fl=inp.files&&inp.files[0];if(!fl)return;const i=new Image();
-  i.onload=()=>mostrarPrevia(compor(i,i.naturalWidth,i.naturalHeight,false));i.src=URL.createObjectURL(fl);inp.value=''}
 function salvarFoto(){
-  cam.ultima.toBlob(async b=>{const nome=cam.nome+'.jpg',f=new File([b],nome,{type:'image/jpeg'});
+  compor().toBlob(async b=>{const nome=cam.nome+'.jpg',f=new File([b],nome,{type:'image/jpeg'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Meu passaporte · Parque Estadual Cunhambebe'});return}catch(e){if(e.name==='AbortError')return}}
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;a.click()},'image/jpeg',.92);
 }
-function outraFoto(){mostrarVisor();abrirCamera()}
 
 /* ===================== MODO TESTE (?teste=1 ou 5 toques no título) ===================== */
 function painelTeste(){
