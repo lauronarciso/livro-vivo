@@ -112,7 +112,7 @@
     <img src="logo.png" alt="Parque Estadual Cunhambebe">
     <div><small>Parque Estadual Cunhambebe</small><h1 id="titulo">Meu passaporte<br>do PEC</h1></div>
   </header>
-  <p class="intro">Conheça os principais cumes, mirantes, cachoeiras e trilhas do Parque Estadual Cunhambebe e carimbe seu passaporte. O carimbo só aparece quando você está lá de verdade: o celular confere pelo GPS.</p>
+  <p class="intro">Visite os atrativos monitorados do Parque Estadual Cunhambebe e carimbe seu passaporte. O carimbo só aparece quando você está lá de verdade: o celular confere pelo GPS.</p>
 
   <div id="ucs"></div>
   <div id="painelTeste"></div>
@@ -136,7 +136,7 @@
 <script>
 /* ===================== CONFIGURAÇÃO ===================== */
 // Pontos: cumes e mirantes (POI dos KMLs do PEC) e destino de cada trilha (ponto mais distante do traçado de GPS).
-const G_VIS='Visitas', G_CUME='Cumes', G_MIR='Mirantes e história', G_AGUA='Cachoeiras e rios';
+const G_MON='Atrativos monitorados';
 const UCS = [{
   id:'pec',
   nome:'Parque Estadual Cunhambebe',
@@ -145,26 +145,14 @@ const UCS = [{
   logo: LOGO_PEC, logoProp:1,
   limites:[{anel:LIMITE_ZA, cor:'#c8811a', nome:'Zona de amortecimento'},{anel:LIMITE_PEC, cor:'#18965f', nome:'Parque'}],
   bbox:BBOX_PEC_ZA,
-  grupos:[G_VIS,G_CUME,G_MIR,G_AGUA],
+  grupos:[G_MON],
+  // Só os atrativos com contador de visitantes (monitorados). Destino = fim/ponto mais distante do traçado de GPS da trilha.
   carimbos:[
-    { id:'pec', grupo:G_VIS, titulo:'VISITA AO PEC', rotulo:'Dentro do Parque', tipo:'area', zona:'pec', cor:'#18965f', ajuda:'Dentro do parque' },
-    { id:'za',  grupo:G_VIS, titulo:'ENTORNO DO PEC', rotulo:'Zona de amortecimento', tipo:'area', zona:'za', cor:'#18965f', ajuda:'No entorno do parque' },
-
-    { id:'papagaio', grupo:G_CUME, titulo:'PICO DO PAPAGAIO', rotulo:'Pico do Papagaio', tipo:'ponto', cor:'#1e4575', lon:-44.17331, lat:-22.89541, raio:120, ajuda:'No cume' },
-    { id:'pedrachata', grupo:G_CUME, titulo:'PEDRA CHATA', rotulo:'Cume da Pedra Chata', tipo:'ponto', cor:'#1e4575', lon:-44.16514, lat:-22.90389, raio:120, ajuda:'No cume' },
-    { id:'tresorelhas', grupo:G_CUME, titulo:'TRÊS ORELHAS', rotulo:'Três Orelhas de Mangaratiba', tipo:'ponto', cor:'#1e4575', lon:-44.17297, lat:-22.92756, raio:120, ajuda:'No cume maior' },
-    { id:'paoacucar', grupo:G_CUME, titulo:'PÃO DE AÇÚCAR', rotulo:'Pão de Açúcar', tipo:'ponto', cor:'#1e4575', lon:-44.17309, lat:-22.92266, raio:120, ajuda:'No cume' },
-    { id:'mazomba', grupo:G_CUME, titulo:'AGULHAS MAZOMBA', rotulo:'Agulhas da Mazomba', tipo:'ponto', cor:'#1e4575', lon:-43.9271, lat:-22.87048, raio:120, ajuda:'Na agulha maior' },
-
-    { id:'sahy', grupo:G_MIR, titulo:'MIRANTE DO SAHY', rotulo:'Mirante do Sahy', tipo:'ponto', cor:'#8a5a2b', lon:-43.98932, lat:-22.90847, raio:100, ajuda:'No mirante' },
-    { id:'imperial', grupo:G_MIR, titulo:'MIRANTE IMPERIAL', rotulo:'Mirante Imperial', tipo:'ponto', cor:'#8a5a2b', lon:-44.01997, lat:-22.91098, raio:100, ajuda:'No mirante' },
-    { id:'sjm', grupo:G_MIR, titulo:'SÃO JOÃO MARCOS', rotulo:'Ruínas de São João Marcos', tipo:'ponto', cor:'#8a5a2b', lon:-44.03067, lat:-22.79761, raio:150, ajuda:'Nas ruínas' },
-
-    { id:'itimirim', grupo:G_AGUA, titulo:'ITIMIRIM', rotulo:'Cachoeira do Itimirim', tipo:'ponto', cor:'#127fa6', lon:-43.88187, lat:-22.89384, raio:100, ajuda:'Na cachoeira' },
-    { id:'veu', grupo:G_AGUA, titulo:'VÉU DA NOIVA', rotulo:'Cachoeira do Véu da Noiva (Muriqui)', tipo:'ponto', cor:'#127fa6', lon:-43.95281, lat:-22.91558, raio:100, ajuda:'Na cachoeira' },
-    { id:'encanto', grupo:G_AGUA, titulo:'ENCANTO', rotulo:'Cachoeira do Encanto', tipo:'ponto', cor:'#127fa6', lon:-44.29747, lat:-22.87759, raio:100, ajuda:'Na cachoeira' },
-    { id:'espelho', grupo:G_AGUA, titulo:'ESPELHO', rotulo:'Cachoeira do Espelho (Caputera)', tipo:'ponto', cor:'#127fa6', lon:-44.2124, lat:-22.96621, raio:100, ajuda:'Na cachoeira' },
-    { id:'prata', grupo:G_AGUA, titulo:'RIO DA PRATA', rotulo:'Trilha do Rio da Prata', tipo:'ponto', cor:'#127fa6', lon:-44.00122, lat:-22.84713, raio:100, ajuda:'No fim da trilha' }
+    { id:'veu', grupo:G_MON, titulo:'VÉU DA NOIVA', rotulo:'Cachoeira Véu da Noiva (Muriqui)', tipo:'ponto', cor:'#127fa6', lon:-43.95281, lat:-22.91558, raio:100, ajuda:'Na cachoeira' },
+    { id:'aguas', grupo:G_MON, titulo:'CAMINHO DAS ÁGUAS', rotulo:'Caminho das Águas', tipo:'ponto', cor:'#18965f', lon:-43.99327, lat:-22.91726, raio:120, ajuda:'No fim da trilha' },
+    { id:'pedrachata', grupo:G_MON, titulo:'PEDRA CHATA', rotulo:'Cume da Pedra Chata', tipo:'ponto', cor:'#1e4575', lon:-44.16514, lat:-22.90389, raio:120, ajuda:'No cume' },
+    { id:'riopedras', grupo:G_MON, titulo:'RIO DAS PEDRAS', rotulo:'Rio das Pedras (Club Med)', tipo:'ponto', cor:'#8a5a2b', lon:-44.10472, lat:-22.98913, raio:120, ajuda:'No ponto da trilha' },
+    { id:'curumim', grupo:G_MON, titulo:'TRILHA DO CURUMIM', rotulo:'Trilha do Curumim', tipo:'ponto', cor:'#7a4fa0', lon:-44.00344, lat:-22.92744, raio:100, ajuda:'No fim da trilha' }
   ]
 }];
 const CHAVE='pec-passaporte-v1';
