@@ -49,7 +49,9 @@
   .estado .grande{font-size:17px;font-weight:800;display:block;margin-bottom:4px}
   .estado .prec{font-size:12px;color:var(--suave)}
   .lista{margin-top:10px}
-  .ponto{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:11px 13px;margin-top:8px}
+  .ponto{flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:11px 13px;margin-top:8px}
+  .ponto .foto{width:100%;height:128px;object-fit:cover;border-radius:10px;margin:-2px 0 2px;background:#e9e3d6;display:block}
+  .ponto .info{flex:1;min-width:0}
   .ponto b{font-size:14.5px}.ponto small{display:block;color:var(--suave);font-size:12px;margin-top:2px}
   .ponto button{border:0;border-radius:11px;padding:10px 13px;font:700 13.5px system-ui;background:var(--verde);color:#fff;cursor:pointer;white-space:nowrap}
   .ponto button:disabled{background:#d8d1c1;color:#8d8470}
@@ -148,11 +150,11 @@ const UCS = [{
   grupos:[G_MON],
   // Só os atrativos com contador de visitantes. Destino = fim/ponto mais distante do traçado de GPS da trilha.
   carimbos:[
-    { id:'veu', grupo:G_MON, titulo:'VÉU DA NOIVA', rotulo:'Cachoeira Véu da Noiva (Muriqui)', tipo:'ponto', cor:'#127fa6', lon:-43.95281, lat:-22.91558, raio:100, ajuda:'Na cachoeira' },
-    { id:'aguas', grupo:G_MON, titulo:'CAMINHO DAS ÁGUAS', rotulo:'Caminho das Águas', tipo:'ponto', cor:'#18965f', lon:-43.99327, lat:-22.91726, raio:120, ajuda:'No fim da trilha' },
-    { id:'pedrachata', grupo:G_MON, titulo:'PEDRA CHATA', rotulo:'Cume da Pedra Chata', tipo:'ponto', cor:'#1e4575', lon:-44.16514, lat:-22.90389, raio:120, ajuda:'No cume' },
-    { id:'riopedras', grupo:G_MON, titulo:'RIO DAS PEDRAS', rotulo:'Rio das Pedras (Club Med)', tipo:'ponto', cor:'#8a5a2b', lon:-44.10472, lat:-22.98913, raio:120, ajuda:'No ponto da trilha' },
-    { id:'curumim', grupo:G_MON, titulo:'TRILHA DO CURUMIM', rotulo:'Trilha do Curumim', tipo:'ponto', cor:'#7a4fa0', lon:-44.00344, lat:-22.92744, raio:100, ajuda:'No fim da trilha' }
+    { id:'veu', foto:'fotos/veu.jpg', grupo:G_MON, titulo:'VÉU DA NOIVA', rotulo:'Cachoeira Véu da Noiva (Muriqui)', tipo:'ponto', cor:'#127fa6', lon:-43.95281, lat:-22.91558, raio:100, ajuda:'Na cachoeira' },
+    { id:'aguas', foto:'fotos/aguas.jpg', grupo:G_MON, titulo:'CAMINHO DAS ÁGUAS', rotulo:'Caminho das Águas', tipo:'ponto', cor:'#18965f', lon:-43.99327, lat:-22.91726, raio:120, ajuda:'No fim da trilha' },
+    { id:'pedrachata', foto:'fotos/pedrachata.jpg', grupo:G_MON, titulo:'PEDRA CHATA', rotulo:'Cume da Pedra Chata', tipo:'ponto', cor:'#1e4575', lon:-44.16514, lat:-22.90389, raio:120, ajuda:'No cume' },
+    { id:'riopedras', foto:'fotos/riopedras.jpg', grupo:G_MON, titulo:'RIO DAS PEDRAS', rotulo:'Rio das Pedras (Club Med)', tipo:'ponto', cor:'#8a5a2b', lon:-44.10472, lat:-22.98913, raio:120, ajuda:'No ponto da trilha' },
+    { id:'curumim', foto:'fotos/curumim.jpg', grupo:G_MON, titulo:'TRILHA DO CURUMIM', rotulo:'Trilha do Curumim', tipo:'ponto', cor:'#7a4fa0', lon:-44.00344, lat:-22.92744, raio:100, ajuda:'No fim da trilha' }
   ]
 }];
 const CHAVE='pec-passaporte-v1';
@@ -289,7 +291,7 @@ function telaPontos(){
   }
   const fraco=pos&&!simulado&&pos.acc>150;
   const linha=c=>{const f=dados.carimbos[uc.id+'-'+c.id],s=situacao(uc,c);
-    return `<div class="ponto"><div><b>${c.rotulo}</b><small>${f?'Carimbado em '+new Date(f.data).toLocaleDateString('pt-BR'):s.txt}</small></div>
+    return `<div class="ponto">${c.foto?`<img class="foto" loading="lazy" alt="${c.rotulo}" src="${c.foto}">`:''}<div class="info"><b>${c.rotulo}</b><small>${f?'Carimbado em '+new Date(f.data).toLocaleDateString('pt-BR'):s.txt}</small></div>
      ${f?'<span class="feito">✓ Feito</span>':`<button ${s.ok&&!fraco?'':'disabled'} onclick="carimbar('${c.id}')">Carimbar</button>`}</div>`};
   folha.innerHTML=`<div class="topo"><h2>${uc.nome}</h2><button class="x" onclick="fechar()" aria-label="Fechar">×</button></div>
    <div class="mapa">${miniMapa(uc)}<div class="estado">${est}</div></div>
