@@ -112,7 +112,7 @@
     <img src="logo.png" alt="Parque Estadual Cunhambebe">
     <div><small>Parque Estadual Cunhambebe</small><h1 id="titulo">Meu passaporte<br>do PEC</h1></div>
   </header>
-  <p class="intro">Visite os atrativos monitorados do Parque Estadual Cunhambebe e carimbe seu passaporte. O carimbo só aparece quando você está lá de verdade: o celular confere pelo GPS.</p>
+  <p class="intro">Visite os atrativos do Parque Estadual Cunhambebe e carimbe seu passaporte. O carimbo só aparece quando você está lá de verdade: o celular confere pelo GPS.</p>
 
   <div id="ucs"></div>
   <div id="painelTeste"></div>
@@ -136,7 +136,7 @@
 <script>
 /* ===================== CONFIGURAÇÃO ===================== */
 // Pontos: cumes e mirantes (POI dos KMLs do PEC) e destino de cada trilha (ponto mais distante do traçado de GPS).
-const G_MON='Atrativos monitorados';
+const G_MON='Atrativos';
 const UCS = [{
   id:'pec',
   nome:'Parque Estadual Cunhambebe',
@@ -146,7 +146,7 @@ const UCS = [{
   limites:[{anel:LIMITE_ZA, cor:'#c8811a', nome:'Zona de amortecimento'},{anel:LIMITE_PEC, cor:'#18965f', nome:'Parque'}],
   bbox:BBOX_PEC_ZA,
   grupos:[G_MON],
-  // Só os atrativos com contador de visitantes (monitorados). Destino = fim/ponto mais distante do traçado de GPS da trilha.
+  // Só os atrativos com contador de visitantes. Destino = fim/ponto mais distante do traçado de GPS da trilha.
   carimbos:[
     { id:'veu', grupo:G_MON, titulo:'VÉU DA NOIVA', rotulo:'Cachoeira Véu da Noiva (Muriqui)', tipo:'ponto', cor:'#127fa6', lon:-43.95281, lat:-22.91558, raio:100, ajuda:'Na cachoeira' },
     { id:'aguas', grupo:G_MON, titulo:'CAMINHO DAS ÁGUAS', rotulo:'Caminho das Águas', tipo:'ponto', cor:'#18965f', lon:-43.99327, lat:-22.91726, raio:120, ajuda:'No fim da trilha' },
