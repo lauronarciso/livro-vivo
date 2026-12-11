@@ -757,7 +757,7 @@ textarea{min-height:70px;resize:vertical}
   <div id="bl"><div id="gps" class="panel"></div></div>
  </div>
  <aside id="side">
-  <div id="grip"><span>deslize para ver a lista</span></div>
+  <div id="grip"><span>toque para ver a lista</span></div>
   <div id="top">
    <div class="hd"><div><h1>Trilhas do PEC e entorno <small style="font-weight:400;color:var(--mut)">v1</small></h1><div class="sub" id="count"></div></div><button class="chip" id="bImp">+ Importar GPX</button></div>
    <input id="q" type="search" placeholder="Buscar trilha…" autocomplete="off">
@@ -1090,13 +1090,13 @@ function sheetPx(st){const vh=window.innerHeight;
  if(st==='half')return Math.round(vh*.5);
  const s=$('#side');if(s.classList.contains('det'))return 150;
  return ($('#grip').offsetHeight||28)+($('#top').scrollHeight||110)+4}
-function sheet(st){sheetSt=st;const s=$('#side');s.classList.toggle('peek',st==='peek');
+function sheet(st){sheetSt=st;const s=$('#side');s.classList.toggle('peek',st==='peek');const cx=$('#shX');if(cx)cx.style.display=isMob()&&st!=='peek'?'block':'none';
  if(!isMob()){document.documentElement.style.removeProperty('--sh');return}
  document.documentElement.style.setProperty('--sh',sheetPx(st)+'px');
- $('#grip').lastChild.textContent=st==='peek'?(s.classList.contains('det')?'deslize para ver detalhes':'deslize para ver a lista'):''}
+ $('#grip').lastChild.textContent=st==='peek'?(s.classList.contains('det')?'toque para ver detalhes':'toque para ver a lista'):''}
 const sheetH=()=>isMob()?sheetPx(sheetSt):0;
 function fitB(b,o){map.fitBounds(b,Object.assign({paddingTopLeft:[10,10],paddingBottomRight:[10,sheetH()+10]},o||{}))}
-function toggleSheet(){sheet(sheetSt==='peek'?'half':sheetSt==='half'?'full':'peek')}
+function toggleSheet(){sheet(sheetSt==='peek'?'full':'peek')}
 window.toggleSheet=toggleSheet;
 (function(){const g=$('#grip'),s=$('#side');let y0=null,h0=0,moved=false;
  g.addEventListener('pointerdown',e=>{y0=e.clientY;h0=s.getBoundingClientRect().height;moved=false;s.classList.add('drag');g.setPointerCapture(e.pointerId)});
@@ -1105,6 +1105,7 @@ window.toggleSheet=toggleSheet;
   if(!moved){toggleSheet();return}
   const opts=[['peek',sheetPx('peek')],['half',vh*.5],['full',vh*.9]];opts.sort((a,b)=>Math.abs(a[1]-h)-Math.abs(b[1]-h));sheet(opts[0][0])});
  g.removeAttribute('onclick');
+ const cx=document.createElement('button');cx.id='shX';cx.setAttribute('aria-label','Fechar');cx.textContent='✕';cx.style.cssText='display:none;position:absolute;top:2px;right:10px;z-index:5;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;cursor:pointer';cx.onclick=()=>sheet('peek');s.style.position=s.style.position;s.appendChild(cx);
  if(!g.querySelector('span'))g.innerHTML='<span></span>';
  window.addEventListener('resize',()=>sheet(sheetSt));
  $('#q').addEventListener('focus',()=>{if(isMob()&&sheetSt==='peek')sheet('full')});
