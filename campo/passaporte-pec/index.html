@@ -135,7 +135,7 @@
 <div class="cad" id="cad"><form class="caixa" onsubmit="salvarPerfil(event)">
   <img src="logo.png" alt="Parque Estadual Cunhambebe">
   <h2>Bem-vindo ao passaporte do PEC</h2>
-  <p>Informe seus dados para começar. Eles aparecem no seu certificado quando você carimbar todos os atrativos.</p>
+  <p>Informe seus dados para começar. Eles aparecem no seu certificado quando você carimbar os principais atrativos.</p>
   <label for="pNome">Nome completo</label><input id="pNome" name="name" autocomplete="name" required minlength="3" placeholder="Como deve aparecer no certificado">
   <label for="pCidade">Cidade / UF <span style="text-transform:none;font-weight:400">(opcional)</span></label><input id="pCidade" autocomplete="address-level2" placeholder="Ex.: Mangaratiba / RJ">
   <button class="btn" type="submit">Começar</button>
@@ -158,7 +158,7 @@
 <script>
 /* ===================== CONFIGURAÇÃO ===================== */
 // Pontos: cumes e mirantes (POI dos KMLs do PEC) e destino de cada trilha (ponto mais distante do traçado de GPS).
-const G_MON='Atrativos';
+const G_MON='Principais atrativos',G_CUM='Cumes e picos',G_CAC='Cachoeiras',G_HIS='História e travessias';
 const UCS = [{
   id:'pec',
   nome:'Parque Estadual Cunhambebe',
@@ -167,7 +167,7 @@ const UCS = [{
   logo: LOGO_PEC, logoProp:1,
   limites:[{anel:LIMITE_ZA, cor:'#c8811a', nome:'Zona de amortecimento'},{anel:LIMITE_PEC, cor:'#18965f', nome:'Parque'}],
   bbox:BBOX_PEC_ZA,
-  grupos:[G_MON],
+  grupos:[G_MON,G_CUM,G_CAC,G_HIS],
   // Só os atrativos com contador de visitantes. Destino = fim/ponto mais distante do traçado de GPS da trilha.
   carimbos:[
     { id:'veu', foto:'fotos/veu.jpg', grupo:G_MON, titulo:'VÉU DA NOIVA', rotulo:'Cachoeira Véu da Noiva (Muriqui)', tipo:'ponto', cor:'#127fa6', lon:-43.95281, lat:-22.91558, raio:100, ajuda:'Na cachoeira' },
@@ -175,6 +175,14 @@ const UCS = [{
     { id:'pedrachata', foto:'fotos/pedrachata.jpg', grupo:G_MON, titulo:'PEDRA CHATA', rotulo:'Cume da Pedra Chata', tipo:'ponto', cor:'#1e4575', lon:-44.16514, lat:-22.90389, raio:120, ajuda:'No cume' },
     { id:'riopedras', foto:'fotos/riopedras.jpg', grupo:G_MON, titulo:'RIO DAS PEDRAS', rotulo:'Rio das Pedras (Club Med)', tipo:'ponto', cor:'#8a5a2b', lon:-44.10472, lat:-22.98913, raio:120, ajuda:'No ponto da trilha' },
     { id:'curumim', foto:'fotos/curumim.jpg', grupo:G_MON, titulo:'TRILHA DO CURUMIM', rotulo:'Trilha do Curumim', tipo:'ponto', cor:'#7a4fa0', lon:-44.00344, lat:-22.92744, raio:100, ajuda:'No fim da trilha' }
+    ,{ id:'papagaio', grupo:G_CUM, titulo:'PICO DO PAPAGAIO', rotulo:'Pico do Papagaio (Lídice)', tipo:'ponto', cor:'#2f7d5b', lon:-44.17331, lat:-22.89541, raio:150, ajuda:'No cume' },
+    { id:'tresorelhas', grupo:G_CUM, titulo:'TRÊS ORELHAS', rotulo:'Cume das Três Orelhas', tipo:'ponto', cor:'#1e4575', lon:-44.17297, lat:-22.92756, raio:150, ajuda:'No cume maior' },
+    { id:'sinfronio', grupo:G_CUM, titulo:'ESTRADA DO SINFRÔNIO', rotulo:'Estrada do Sinfrônio', tipo:'ponto', cor:'#8a5a2b', lon:-44.22763, lat:-22.90551, raio:150, ajuda:'No fim da estrada' },
+    { id:'espelho', grupo:G_CAC, titulo:'CACHOEIRA DO ESPELHO', rotulo:'Cachoeira do Espelho (Caputera)', tipo:'ponto', cor:'#127fa6', lon:-44.2124, lat:-22.96621, raio:120, ajuda:'Na cachoeira' },
+    { id:'itimirim', grupo:G_CAC, titulo:'CACHOEIRA DO ITIMIRIM', rotulo:'Cachoeira do Itimirim', tipo:'ponto', cor:'#18965f', lon:-43.88175, lat:-22.89388, raio:120, ajuda:'Na cachoeira' },
+    { id:'pontebela', grupo:G_HIS, titulo:'PONTE BELA', rotulo:'Ponte Bela (Estrada Imperial)', tipo:'ponto', cor:'#8a5a2b', lon:-43.99656, lat:-22.82851, raio:150, ajuda:'Na ponte' },
+    { id:'saojoao', grupo:G_HIS, titulo:'SÃO JOÃO MARCOS', rotulo:'Ruínas de São João Marcos', tipo:'ponto', cor:'#7a4fa0', lon:-44.03067, lat:-22.79761, raio:150, ajuda:'Nas ruínas' },
+    { id:'rubiao', grupo:G_HIS, titulo:'TRAVESSIA RUBIÃO', rotulo:'Travessia Rubião × Muriqui', tipo:'ponto', cor:'#1e4575', lon:-43.96802, lat:-22.89845, raio:150, ajuda:'No ponto de Rubião' }
   ]
 }];
 const CHAVE='pec-passaporte-v1';
@@ -249,16 +257,17 @@ function svgCarimbo(uc,c,reg,fundo){
 }
 
 /* ===================== PASSAPORTE ===================== */
+function principais(uc){return uc.carimbos.filter(c=>c.grupo===G_MON).every(c=>dados.carimbos[uc.id+'-'+c.id])}
 function desenhar(){
   document.getElementById('ucs').innerHTML=UCS.map(uc=>{
-    const feitos=uc.carimbos.filter(c=>dados.carimbos[uc.id+'-'+c.id]).length, tot=uc.carimbos.length;
+    const feitos=uc.carimbos.filter(c=>dados.carimbos[uc.id+'-'+c.id]).length, tot=uc.carimbos.length, cert=principais(uc);
     const slot=c=>{const r=dados.carimbos[uc.id+'-'+c.id];
       return r?`<button class="slot ok" aria-label="Carimbo ${c.rotulo}" onclick="verCarimbo('${uc.id}','${c.id}')">${svgCarimbo(uc,c,r)}</button>`
               :`<button class="slot" onclick="abrir('${uc.id}')"><span><b>${c.titulo}</b>${c.ajuda}</span></button>`};
     return `<div class="uc"><h2>${uc.nome}</h2><div class="mun">${uc.mun} · ${feitos} de ${tot} carimbos</div>
     <div class="progresso"><i style="width:${Math.round(feitos/tot*100)}%"></i></div>
     ${uc.grupos.map(g=>`<div class="grupo">${g}</div><div class="slots">${uc.carimbos.filter(c=>c.grupo===g).map(slot).join('')}</div>`).join('')}
-    ${feitos===tot?`<button class="btn ouro" onclick="verCertificado('${uc.id}')">🏅 Ver meu certificado</button>`:''}
+    ${cert?`<button class="btn ouro" onclick="verCertificado('${uc.id}')">🏅 Ver meu certificado</button>`:''}
     <button class="btn ${feitos===tot?'sec':''}" onclick="abrir('${uc.id}')">${feitos===tot?'Ver no mapa':'Carimbar meu passaporte'}</button></div>`}).join('');
   const p=dados.perfil; document.getElementById('ola').innerHTML=p?`<div class="ola"><span>Olá, <b>${esc(p.nome.split(' ')[0])}</b>!</span><button onclick="abrirPerfil()">Editar meus dados</button></div>`:'';
   if(TESTE) painelTeste();
@@ -329,10 +338,10 @@ function carimbar(cId){
 }
 function mostrarCarimbo(uc,c,reg,novo){
   emDesafio=true;
-  const todos=uc.carimbos.every(x=>dados.carimbos[uc.id+'-'+x.id]);
+  const todos=principais(uc),completo=uc.carimbos.every(x=>dados.carimbos[uc.id+'-'+x.id]);
   folha.innerHTML=`<div class="topo"><h2>${c.rotulo}</h2><button class="x" onclick="${novo?'telaPontos()':'fechar()'}" aria-label="Fechar">×</button></div>
    <div class="palco"><div class="marca" style="--r:0deg">${svgCarimbo(uc,c,reg)}</div></div>
-   <p class="parabens">${novo?`<b>Carimbado!</b>${todos?'Você completou todos os carimbos da '+uc.curto+'!':'Seu passaporte ganhou mais um carimbo.'}`
+   <p class="parabens">${novo?`<b>Carimbado!</b>${completo?'Você completou todos os carimbos da '+uc.curto+'!':todos?'Você completou os principais atrativos da '+uc.curto+'!':'Seu passaporte ganhou mais um carimbo.'}`
      :'Carimbado em '+new Date(reg.data).toLocaleDateString('pt-BR')}</p>
    ${todos?`<button class="btn ouro" onclick="verCertificado('${uc.id}')">🏅 Ver meu certificado</button>`:''}
    <button class="btn" onclick="tirarFoto('${uc.id}','${c.id}')">📷 Tirar foto com o carimbo</button>
@@ -412,7 +421,7 @@ if(!dados.perfil) abrirPerfil();
 
 /* ===================== CERTIFICADO ===================== */
 let certCanvas=null, certNome='', certUc=null;
-function codigoCert(uc){const t=uc.carimbos.map(c=>dados.carimbos[uc.id+'-'+c.id].data).join('|')+'|'+dados.perfil.nome;
+function codigoCert(uc){const t=uc.carimbos.filter(c=>dados.carimbos[uc.id+'-'+c.id]).map(c=>dados.carimbos[uc.id+'-'+c.id].data).join('|')+'|'+dados.perfil.nome;
   let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return 'PEC-'+(h>>>0).toString(36).toUpperCase().padStart(7,'0').slice(-7)}
 function carregarImg(src){return new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src})}
 function quebra(x,txt,max){const ps=txt.split(' '),ls=[];let l='';ps.forEach(p=>{const t=l?l+' '+p:p;if(x.measureText(t).width>max&&l){ls.push(l);l=p}else l=t});if(l)ls.push(l);return ls}
@@ -430,14 +439,14 @@ async function montarCertificado(uc){
   x.fillStyle='#1e4575';x.fillText(p.nome,W/2,690);
   x.strokeStyle='#b9852b';x.lineWidth=3;x.beginPath();x.moveTo(W/2-420,716);x.lineTo(W/2+420,716);x.stroke();
   let y=776;if(p.cidade){x.fillStyle='#6b7a99';x.font='400 34px '+SANS;x.fillText(p.cidade,W/2,y);y+=30}
-  const datas=uc.carimbos.map(c=>dados.carimbos[uc.id+'-'+c.id].data),fim=new Date(Math.max(...datas)).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+  const ganhos=uc.carimbos.filter(c=>dados.carimbos[uc.id+'-'+c.id]),datas=ganhos.map(c=>dados.carimbos[uc.id+'-'+c.id].data),fim=new Date(Math.max(...datas)).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
   x.fillStyle='#3a4a6b';x.font='400 40px '+SANS;
-  quebra(x,`visitou os ${uc.carimbos.length} atrativos do Parque Estadual Cunhambebe e registrou cada um deles no passaporte digital, com conferência por GPS, concluindo o roteiro em ${fim}.`,1500).forEach((l,i)=>x.fillText(l,W/2,y+60+i*58));
+  quebra(x,`visitou ${ganhos.length===1?'1 atrativo':ganhos.length+' atrativos'} do Parque Estadual Cunhambebe com carimbos conferidos por GPS, concluindo o roteiro em ${fim}.`,1500).forEach((l,i)=>x.fillText(l,W/2,y+60+i*58));
   // carimbos
-  const T=250,G=64,n=uc.carimbos.length,x0=(W-(n*T+(n-1)*G))/2,ys=990;
-  const imgs=await Promise.all(uc.carimbos.map(c=>svgParaImagem(svgCarimbo(uc,c,dados.carimbos[uc.id+'-'+c.id]))));
-  imgs.forEach((im,i)=>x.drawImage(im,x0+i*(T+G),ys,T,T));
-  const teste=uc.carimbos.some(c=>dados.carimbos[uc.id+'-'+c.id].teste);
+  const n=ganhos.length,dois=n>6,per=dois?Math.ceil(n/2):n,G=dois?24:64,T=dois?Math.min(132,Math.floor((1800-(per-1)*G)/per)):250,ys=dois?988:990;
+  const imgs=await Promise.all(ganhos.map(c=>svgParaImagem(svgCarimbo(uc,c,dados.carimbos[uc.id+'-'+c.id]))));
+  imgs.forEach((im,i)=>{const r=dois?Math.floor(i/per):0,k=dois?i%per:i,nl=dois&&r===0?per:(dois?n-per:n),x0=(W-(nl*T+(nl-1)*G))/2;x.drawImage(im,x0+k*(T+G),ys+r*(T+14),T,T)});
+  const teste=ganhos.some(c=>dados.carimbos[uc.id+'-'+c.id].teste);
   x.fillStyle='#6b7a99';x.font='400 27px '+SANS;x.fillText('Código do certificado: '+codigoCert(uc)+(teste?' · posições simuladas':''),W/2,1296);
   x.fillText('Emitido pelo aplicativo Passaporte do PEC · Parque Estadual Cunhambebe · Rio de Janeiro',W/2,1330);
   return cv;
