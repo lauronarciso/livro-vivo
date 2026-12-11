@@ -1213,13 +1213,14 @@ function showEsp(s,q0,from){espBackTo=from||null;
  const MAXP=25;
  d.innerHTML=`<button class="back" id="bk">← ${from==='lista'?'lista de espécies':from&&from.nome?esc(from.nome):'todas as trilhas'}</button>
  <h1><i>${esc(s.s)}</i></h1><div class="sub">${esc(s.p||'')}${s.p?' · ':''}${gIc(s.g)} ${esc(s.g)} · ${esc(s.f||'')}</div>
- <div class="badges" style="margin-top:6px">${stBadges(s)}</div>
+ <div class="badges" style="margin-top:6px">${stBadges(s)}${s.thr?'<a href="#" id="sInfo" class="b" style="text-decoration:none">ⓘ o que significa?</a>':''}</div>
  <div id="fotos"></div>
  ${tn.length?`<b style="display:block;margin-top:10px">Trilhas a até 200 m</b>`+tn.map(t=>`<div class="m">• <a href="#" data-tr="${t.p._i}">${esc(t.p.nome)}</a> – ${t.d} m</div>`).join(''):(s.pts.length?'<div class="m" style="margin-top:10px">Nenhuma trilha do app a menos de 200 m dos pontos.</div>':'')}
  ${s.pts.length?`<b style="display:block;margin-top:10px">${s.pts.length} ponto${s.pts.length>1?'s':''} de registro${here?' (mais perto primeiro)':''}</b>`+pts.slice(0,MAXP).map((q,i)=>ptHtml(s,q,i)).join('')+(pts.length>MAXP?`<div class="sub">+${pts.length-MAXP} pontos (veja no mapa)</div>`:''):'<div class="warn" style="color:inherit;font-weight:400">Sem coordenada: registrada para o PEC só pela literatura.</div>'}
  ${s.lit.length?`<b style="display:block;margin-top:10px">Literatura</b>`+s.lit.map(x=>`<div class="m">• ${esc(x)}</div>`).join(''):''}
  <div class="sub" style="margin-top:8px">Status: Livro Vermelho da Flora Endêmica do RJ (2018), Portarias MMA 2026 e IUCN. Registros de coleções (GBIF/speciesLink) e observações (eBird, iNaturalist e outras).</div>`;
  $('#side').classList.add('det');d.classList.add('on');d.scrollTop=0;
+ if($('#sInfo'))$('#sInfo').onclick=e=>{e.preventDefault();espInfo()};
  $('#bk').onclick=()=>{if(espBackTo==='lista')espList();else if(espBackTo&&espBackTo._i!=null)select(espBackTo._i,true);else back()};
  d.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const q=pts[+b.dataset.go];map.setView([q.y,q.x],16);if(isMob())sheet('peek')});
  d.querySelectorAll('[data-tr]').forEach(a=>a.onclick=e=>{e.preventDefault();select(+a.dataset.tr,true)});
@@ -1238,7 +1239,7 @@ function espList(){const d=$('#detail');
  if(espF==='trilha')arr=arr.filter(a=>trailNear(a.s).length);if(espF==='estrada')arr=arr.filter(a=>a.est);
  arr.sort((a,b)=>here?((a.dm==null)-(b.dm==null))||a.dm-b.dm:(isThr(b.s)-isThr(a.s))||a.s.s.localeCompare(b.s.s));
  const sel=(id,lab,opts,v)=>`<label class="fs">${lab}<select id="${id}">${opts.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
- d.innerHTML=`<button class="back" id="bk">← todas as trilhas</button><h1>Espécies registradas</h1>
+ d.innerHTML=`<button class="back" id="bk">← todas as trilhas</button><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1>Espécies registradas</h1><button class="chip" id="eInfo">ⓘ Ameaçadas?</button></div>
  <div class="sub">${ESP.length} espécies no PEC e entorno · ${NTHR()} ameaçadas${here?' · mais perto de você primeiro':''}</div>
  <input id="eq" type="search" placeholder="Buscar espécie, nome popular ou família…" value="${esc(espQ)}" style="width:100%;margin-top:8px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit">
  <div class="chips">${sel('eSt','Status',[['thr','Só ameaçadas'],['all','Todas as espécies']],espSt)}<label class="fs">Grupos<button class="btn" id="eGr" style="margin-top:2px;padding:8px;text-align:left">${espGrps.size?[...espGrps].join(', '):'Todos'} ▾</button></label>${sel('eF','Perto de',[['','Qualquer lugar'],['trilha','Trilhas (200 m)'],['estrada','Estradas']],espF)}</div>
@@ -1249,6 +1250,7 @@ function espList(){const d=$('#detail');
  ${arr.length>espLim?`<button class="btn" id="eMore" style="width:100%;margin-top:6px">Mostrar mais (${arr.length-espLim})</button>`:''}`;
  $('#side').classList.add('det');d.classList.add('on');
  $('#bk').onclick=()=>{espLim=150;back()};
+ $('#eInfo').onclick=espInfo;
  const eq=$('#eq');eq.oninput=()=>{espQ=eq.value;espLim=150;const p=eq.selectionStart;espList();const n=$('#eq');n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
  $('#eSt').onchange=e=>{espMode=e.target.value;espLim=150;syncEsp();espList()};
  $('#eGr').onclick=()=>{openEspPanel()};
@@ -1280,16 +1282,39 @@ async function espDownload(){const st=$('#espSt');if(!navigator.onLine){st.textC
  const alvo=ESP.filter(s=>isThr(s));let n=0,ok=0;
  for(const s of alvo){n++;const o=await findPhotos(s);for(const f of [o&&o.inat,o&&o.herb].filter(Boolean)){if(await blobFor(f.url,/inaturalist/.test(f.url)?null:gbifImg(f.url)))ok++}st.textContent=`Fotos das ameaçadas: ${n}/${alvo.length} (${ok} imagens)`}
  st.textContent=`Pronto: ${ok} fotos das ${alvo.length} ameaçadas${r?' e '+r.w.length+' trechos de estrada':''} guardados. Fotos das outras espécies ficam guardadas quando você abre a ficha com internet.`}
+
+/* nota explicativa: listas de ameaçadas */
+function espInfo(){let d=$('#espInfo');if(d)d.remove();d=document.createElement('div');d.id='espInfo';
+ d.style.cssText='position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center';
+ const n=(f)=>ESP.filter(f).length;
+ d.innerHTML=`<div style="background:var(--card);color:var(--ink);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px 24px;position:relative;font-size:14px;line-height:1.45">
+ <button id="eiX" aria-label="Fechar" style="position:sticky;top:0;float:right;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px">✕</button>
+ <h1 style="margin-top:2px">O que é “espécie ameaçada”?</h1>
+ <p>Uma espécie é considerada <b>ameaçada</b> quando corre risco de desaparecer. Cientistas avaliam o tamanho e a queda das populações, a área onde a espécie vive e as pressões que ela sofre, e a classificam em categorias:</p>
+ <div class="badges" style="margin:6px 0"><span class="b" style="color:${ST_COR.CR};border-color:${ST_COR.CR}">CR · Criticamente em perigo</span><span class="b" style="color:${ST_COR.EN};border-color:${ST_COR.EN}">EN · Em perigo</span><span class="b" style="color:${ST_COR.VU};border-color:${ST_COR.VU}">VU · Vulnerável</span></div>
+ <p class="sub">CR, EN e VU são as categorias de ameaça. “NT – Quase ameaçada” aparece só como informação e não conta como ameaçada.</p>
+ <p>Uma mesma espécie pode ter status diferente em cada lista, porque cada uma olha para uma área diferente:</p>
+ <div class="navbox"><b>🇧🇷 Nacional – Lista oficial do Brasil</b><br>Publicada por portarias do Ministério do Meio Ambiente (MMA), vale para todo o território brasileiro e <b>tem efeito legal</b>: a espécie passa a ter proteção especial (coleta, captura, transporte e comércio ficam proibidos, salvo autorização para pesquisa e conservação, e a presença dela pesa no licenciamento ambiental). No app aparece como <b>“Brasil · CR/EN/VU”</b>. <span class="sub">(${n(s=>s.br)} espécies)</span></div>
+ <div class="navbox"><b>🏞️ Estadual – Rio de Janeiro</b><br>Usa o <b>Livro Vermelho da Flora Endêmica do Estado do Rio de Janeiro</b> (Martinelli et al., 2018), que avaliou plantas que só existem no RJ. Por isso só aparece em plantas. Ajuda a mostrar a responsabilidade do estado (e do PEC) por espécies que não ocorrem em nenhum outro lugar. No app aparece como <b>“Endêmica RJ · CR/EN/VU”</b>. <span class="sub">(${n(s=>s.rj)} espécies)</span></div>
+ <div class="navbox"><b>🌎 Global – Lista Vermelha da IUCN</b><br>Feita pela União Internacional para a Conservação da Natureza, avalia o risco de extinção da espécie <b>no mundo todo</b>. É a referência científica internacional, mas <b>não tem efeito legal no Brasil</b>. No app aparece como <b>“IUCN · CR/EN/VU”</b>. Quando a espécie só é ameaçada nessa lista, recebe a etiqueta <b>“só IUCN (global)”</b>. <span class="sub">(${n(s=>s.iucnOnly)} espécies só na IUCN)</span></div>
+ <h1 style="margin-top:14px;font-size:15px">Como o app conta</h1>
+ <p>O app considera ameaçada a espécie que está em <b>CR, EN ou VU em pelo menos uma</b> das três listas: <b>${n(s=>s.thr)} espécies</b>.</p>
+ <p>Etiquetas de origem do registro:<br>• <b>registro no PEC</b>: exemplar de coleção dentro do parque, Plano de Manejo ou literatura sobre o PEC;<br>• <b>só no entorno ou incerta</b>: registros só na zona de amortecimento, fora do limite, observações sem exemplar ou identificação incerta (cf./aff.).</p>
+ <p>O <b>painel de evidência robusta</b> usa um critério mais restrito: só listas <b>nacional e estadual</b> e só <b>registros no PEC</b>, o que dá <b>${n(s=>(s.rj||s.br)&&s.pec)} espécies</b>. Para ver o mesmo número aqui, no painel Espécies desmarque “Contar ameaçadas só na IUCN” e marque “Só registros no PEC”.</p>
+ <p class="sub">Fontes: Portarias MMA (lista nacional, versão de 2026 usada no painel); Martinelli et al. 2018, Livro Vermelho da Flora Endêmica do RJ; IUCN Red List. Registros: GBIF, speciesLink, REFLORA, eBird, iNaturalist e literatura.</p></div>`;
+ document.body.appendChild(d);
+ d.onclick=e=>{if(e.target===d)d.remove()};d.querySelector('#eiX').onclick=()=>d.remove()}
 function buildEspPanel(){const pe=$('#pEsp');if(!pe)return;
  const GR=[...new Set(ESP.map(s=>s.g))].sort((a,b)=>a.localeCompare(b,'pt'));
  const cnt=g=>ESP.filter(s=>s.g===g&&(espMode==='all'||isThr(s))&&(!espPec||s.pec)).length;
- pe.innerHTML=`<b>Mostrar no mapa</b>${[['thr',`Só ameaçadas (${NTHR()})`],['all',`Todas as espécies (${ESP.length})`],['none','Nenhuma']].map(([k,t])=>`<label><input type="radio" name="em" value="${k}" ${espMode===k?'checked':''}>${t}</label>`).join('')}
+ pe.innerHTML=`<button class="btn" id="espI" style="width:100%;margin-bottom:6px;padding:6px 8px">ⓘ O que é espécie ameaçada?</button><b>Mostrar no mapa</b>${[['thr',`Só ameaçadas (${NTHR()})`],['all',`Todas as espécies (${ESP.length})`],['none','Nenhuma']].map(([k,t])=>`<label><input type="radio" name="em" value="${k}" ${espMode===k?'checked':''}>${t}</label>`).join('')}
  <b style="display:block;margin-top:6px">Critério</b><label><input type="checkbox" id="cIucn" ${espIucn?'checked':''}>Contar ameaçadas só na IUCN (${ESP.filter(s=>s.iucnOnly).length})</label><label><input type="checkbox" id="cPec" ${espPec?'checked':''}>Só registros no PEC (critério do painel)</label><div class="sub">Painel = sem IUCN + só no PEC (24 ameaçadas).</div>
  <b style="display:block;margin-top:6px">Grupos</b><div>${GR.map(g=>`<label><input type="checkbox" data-g="${esc(g)}" ${!espGrps.size||espGrps.has(g)?'checked':''}>${gIc(g)} ${esc(g)} <span class="sub">(${cnt(g)})</span></label>`).join('')}</div>
  <div class="row" style="margin-top:4px"><button class="btn" id="gAll" style="padding:4px 8px">Todos</button><button class="btn" id="gNone" style="padding:4px 8px">Nenhum</button></div>
  <label style="margin-top:6px"><input type="checkbox" id="cRod" ${rodOn?'checked':''}>Estradas (OpenStreetMap)</label>
  <div class="sub" id="espHint" style="margin-top:4px"></div>
  <div class="row" style="margin-top:6px"><button class="btn p" id="espLst" style="padding:6px 10px">Lista de espécies</button><button class="btn" id="espDl" style="padding:6px 10px">Baixar fotos e estradas</button></div><div class="sub" id="espSt"></div>`;
+ $('#espI').onclick=espInfo;
  pe.querySelectorAll('input[name=em]').forEach(i=>i.onchange=()=>{espMode=i.value;syncEsp();buildEspPanel()});
  const grpChange=()=>{const on=[...pe.querySelectorAll('[data-g]')].filter(x=>x.checked).map(x=>x.dataset.g);espGrps=new Set(on.length===GR.length?[]:on);if(!on.length)espGrps=new Set(['__nenhum__']);syncEsp()};
  pe.querySelectorAll('[data-g]').forEach(x=>x.onchange=grpChange);
