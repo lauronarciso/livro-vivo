@@ -931,7 +931,7 @@ function select(i,fit){
  L.marker(a,{icon:ico('<div style="transform:translate(-10px,-10px);width:20px;height:20px;border-radius:50%;background:#1f7a46;border:2px solid #fff;color:#fff;font:700 11px/16px system-ui;text-align:center">I</div>')}).bindTooltip('Início').addTo(selLayers);
  L.marker(b,{icon:ico('<div style="transform:translate(-10px,-10px);width:20px;height:20px;border-radius:50%;background:#b3261e;border:2px solid #fff;color:#fff;font:700 11px/16px system-ui;text-align:center">F</div>')}).bindTooltip('Fim').addTo(selLayers);
  if(fit)fitB(L.polyline(p.latlngs).getBounds().pad(.1),{maxZoom:16});
- showDetail(p);render();
+ showDetail(p);render();if(typeof espRefresh==='function')espRefresh();
 }
 let navDir=1,offRoute=false,profX=null,profD=null;
 function showDetail(p){navDir=1;offRoute=false;
@@ -968,7 +968,7 @@ function showDetail(p){navDir=1;offRoute=false;
  updDst();
  if(isMob())sheet('half');
 }
-function back(){selI=null;selLayers.clearLayers();$('#side').classList.remove('det');$('#detail').classList.remove('on');render();sheet(isMob()?'peek':sheetSt);fitB(zaL.getBounds().pad(.02))}
+function back(){selI=null;selLayers.clearLayers();$('#side').classList.remove('det');$('#detail').classList.remove('on');render();sheet(isMob()?'peek':sheetSt);fitB(zaL.getBounds().pad(.02));if(typeof espRefresh==='function')espRefresh()}
 let hoverM=null;
 function drawProfile(p){
  const pf=p.perfil,W=300,H=110,pad=8,x0=pf[0][0],x1=pf[pf.length-1][0],zs=pf.map(q=>q[1]),zmin=Math.min(...zs),zmax=Math.max(...zs),rng=Math.max(zmax-zmin,10);
@@ -1086,7 +1086,8 @@ $('#imp').onchange=e=>{[...e.target.files].forEach(importFile);e.target.value=''
 
 /* ---------- espécies registradas (todas) + filtro de ameaçadas + estradas (OSM) ---------- */
 let ESP=[],LOC=[],ESPmeta={},ROADS=null;
-let espMode=store.get('pec_esp_mode','thr'),espGrp=store.get('pec_esp_grp',''),rodOn=store.get('pec_rod_on',false);
+let espMode=store.get('pec_esp_mode','thr'),espGrps=new Set(store.get('pec_esp_grps',[])),rodOn=store.get('pec_rod_on',false);/* espGrps vazio = todos */
+const ESP_ZOOM=14;
 const espGroup=L.layerGroup(),rodGroup=L.layerGroup(),espCanvas=L.canvas({padding:.3});
 const ST_COR={CR:'#b3261e',EN:'#d4581a',VU:'#c99a06',NT:'#7a8a3a'},COR_OK='#2e8b57';
 const stMax=s=>['CR','EN','VU'].find(k=>[s.rj,s.br,s.iucn].includes(k))||'';
@@ -1095,7 +1096,8 @@ const G_IC={Flora:'🌿','Anfíbios':'🐸','Aves':'🐦','Peixes':'🐟','Répt
 const gIc=g=>G_IC[g]||'•';
 const stBadges=s=>[s.rj?`<span class="b" style="color:${ST_COR[s.rj]};border-color:${ST_COR[s.rj]}">Endêmica RJ · ${s.rj}</span>`:'',s.br?`<span class="b" style="color:${ST_COR[s.br]};border-color:${ST_COR[s.br]}">Brasil · ${s.br}</span>`:'',s.iucn?`<span class="b" style="color:${ST_COR[s.iucn]||'#666'};border-color:${ST_COR[s.iucn]||'#666'}">IUCN · ${s.iucn}</span>`:'',!s.thr?'<span class="b">não ameaçada</span>':'',s.ex?`<span class="b">${esc(s.ex)}</span>`:''].join('');
 const gmaps=(y,x)=>`https://www.google.com/maps?q=${y},${x}`;
-const showSp=s=>(espMode==='all'||s.thr)&&(!espGrp||s.g===espGrp);
+const grpOk=s=>!espGrps.size||espGrps.has(s.g);
+const showSp=s=>(espMode==='all'||s.thr)&&grpOk(s);
 
 /* dados: S (espécies), L (locais), O (ocorrência espécie×local) */
 function espBuild(j){ESPmeta=j;
@@ -1171,18 +1173,29 @@ function espForTrail(p){calcLocTr();const m={};LOC.forEach(l=>{const t=l.tr.find
 
 /* mapa: um marcador por local; cor = espécie mais ameaçada do local */
 function locWorst(l,list){let w='';list.forEach(s=>{const m=stMax(s);if(['CR','EN','VU'].indexOf(m)>-1&&(!w||['CR','EN','VU'].indexOf(m)<['CR','EN','VU'].indexOf(w)))w=m});return w}
-function buildEspLayer(){espGroup.clearLayers();if(espMode==='none')return;
- LOC.forEach(l=>{const list=l.sp.map(i=>ESP[i]).filter(showSp);if(!list.length)return;const w=locWorst(l,list);
-  const m=L.circleMarker([l.y,l.x],{renderer:espCanvas,radius:w?7:Math.min(3+Math.sqrt(list.length)*.8,7),color:'#fff',weight:w?2:1,fillColor:w?ST_COR[w]:(l.c==='C3'?'#3a6ea5':COR_OK),fillOpacity:w?1:.75,dashArray:l.ap?'2 2':null});
-  m.on('click',e=>{L.DomEvent.stop(e);locPopup(l,list)});espGroup.addLayer(m)});
- espGroup.eachLayer(m=>{if(m.options.fillColor in {'#b3261e':1,'#d4581a':1,'#c99a06':1})m.bringToFront&&m.bringToFront()})}
+function placa(l,list){const w=locWorst(l,list),cor=w?ST_COR[w]:(l.c==='C3'?'#3a6ea5':COR_OK);
+ const gs={};list.forEach(s=>gs[s.g]=(gs[s.g]||0)+1);const g=Object.keys(gs).sort((a,b)=>gs[b]-gs[a])[0];
+ return L.divIcon({className:'',html:`<div style="transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:auto"><div style="display:flex;align-items:center;gap:2px;background:#fff;border:2px ${l.ap?'dashed':'solid'} ${cor};border-radius:7px;padding:1px 4px;font:600 11px/16px system-ui;color:${cor};box-shadow:0 1px 4px rgba(0,0,0,.35);white-space:nowrap"><span style="font-size:13px">${gIc(g)}</span>${list.length>1?list.length:''}${w?`<span style="background:${cor};color:#fff;border-radius:3px;padding:0 3px;font-size:9.5px;line-height:13px">${w}</span>`:''}</div><div style="width:2px;height:7px;background:${cor}"></div></div>`})}
+let espDrawn=-1;
+function buildEspLayer(){espGroup.clearLayers();espDrawn=0;if(espMode==='none'||!LOC.length)return;
+ const z=map.getZoom(),b=map.getBounds().pad(.15),near=new Set();
+ if(selI!=null){calcLocTr();LOC.forEach(l=>{if(l.tr.some(t=>t.i===selI))near.add(l.i)})}
+ LOC.forEach(l=>{if(!near.has(l.i)&&!(z>=ESP_ZOOM&&b.contains([l.y,l.x])))return;
+  const list=l.sp.map(i=>ESP[i]).filter(showSp);if(!list.length)return;
+  const m=L.marker([l.y,l.x],{icon:placa(l,list),zIndexOffset:locWorst(l,list)?1000:0,keyboard:false});
+  m.on('click',ev=>{L.DomEvent.stop(ev);locPopup(l,list)});espGroup.addLayer(m);espDrawn++});
+ updEspHint()}
+function updEspHint(){const h=$('#espHint');if(!h)return;const z=map.getZoom();
+ h.textContent=espMode==='none'?'Espécies ocultas.':(espDrawn?`${espDrawn} placa${espDrawn>1?'s':''} no mapa. `:'')+(z<ESP_ZOOM&&selI==null?'Aproxime o mapa ou abra uma trilha para ver as placas.':selI!=null&&z<ESP_ZOOM?'Mostrando as espécies a até 200 m da trilha aberta.':'')}
+const espRefresh=()=>{if(LOC.length)buildEspLayer()};
+map.on('moveend',espRefresh);
 function locPopup(l,list){list=list.slice().sort((a,b)=>(b.thr-a.thr)||a.s.localeCompare(b.s));
  if(list.length===1){showEsp(list[0],list[0].pts.find(q=>q.li===l.i));return}
  const div=document.createElement('div');div.className='pick';
  div.innerHTML=`<b style="font-size:12px;color:#6b756e">${list.length} espécies neste ponto${l.loc?' · '+esc(l.loc.slice(0,50)):''}</b>`+list.slice(0,30).map(s=>`<a href="#" data-s="${s.i}">${gIc(s.g)} <i>${esc(s.s)}</i>${s.thr?` <b style="color:${corS(s)}">${stMax(s)}</b>`:''}</a>`).join('')+(list.length>30?`<div class="sub">+${list.length-30} (veja na lista de espécies)</div>`:'');
  div.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();map.closePopup();const s=ESP[+a.dataset.s];showEsp(s,s.pts.find(q=>q.li===l.i))});
  L.popup({maxWidth:280,maxHeight:300}).setLatLng([l.y,l.x]).setContent(div).openOn(map)}
-function applyEsp(){espMode!=='none'?espGroup.addTo(map):map.removeLayer(espGroup);rodOn&&ROADS?rodGroup.addTo(map):map.removeLayer(rodGroup);store.set('pec_esp_mode',espMode);store.set('pec_esp_grp',espGrp);store.set('pec_rod_on',rodOn)}
+function applyEsp(){espMode!=='none'?espGroup.addTo(map):map.removeLayer(espGroup);rodOn&&ROADS?rodGroup.addTo(map):map.removeLayer(rodGroup);store.set('pec_esp_mode',espMode);store.set('pec_esp_grps',[...espGrps]);store.set('pec_rod_on',rodOn)}
 
 /* ficha da espécie */
 const CLS_TX={ZA:'<span class="b za">zona de amortecimento</span>',C5:'<span class="b">fora do limite, etiqueta cita o PEC</span>',C3:'<span class="b osm">hotspot eBird (percurso)</span>'};
@@ -1214,11 +1227,12 @@ function showEsp(s,q0,from){espBackTo=from||null;
  showPhotos(s,$('#fotos'))}
 
 /* lista de espécies */
-let espF='',espQ='',espSt=store.get('pec_esp_lst','thr'),espLim=150;
+let espF='',espQ='',espLim=150;
 function espList(){const d=$('#detail');
  const GR=[...new Set(ESP.map(s=>s.g))].sort((a,b)=>a.localeCompare(b,'pt'));
  const nq=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
- let arr=ESP.filter(s=>(espSt==='all'||s.thr)&&(!espGrp||s.g===espGrp)&&(!espQ||nq(s.s+' '+s.p+' '+s.f).includes(nq(espQ))));
+ const espSt=espMode==='all'?'all':'thr';
+ let arr=ESP.filter(s=>(espSt==='all'||s.thr)&&grpOk(s)&&(!espQ||nq(s.s+' '+s.p+' '+s.f).includes(nq(espQ))));
  arr=arr.map(s=>({s,dm:here&&s.pts.length?Math.min(...s.pts.map(q=>hv(here,[q.y,q.x]))):null,est:s.pts.some(q=>q.est||q.rod)}));
  if(espF==='trilha')arr=arr.filter(a=>trailNear(a.s).length);if(espF==='estrada')arr=arr.filter(a=>a.est);
  arr.sort((a,b)=>here?((a.dm==null)-(b.dm==null))||a.dm-b.dm:(b.s.thr-a.s.thr)||a.s.s.localeCompare(b.s.s));
@@ -1226,7 +1240,7 @@ function espList(){const d=$('#detail');
  d.innerHTML=`<button class="back" id="bk">← todas as trilhas</button><h1>Espécies registradas</h1>
  <div class="sub">${ESP.length} espécies no PEC e entorno · ${NTHR()} ameaçadas${here?' · mais perto de você primeiro':''}</div>
  <input id="eq" type="search" placeholder="Buscar espécie, nome popular ou família…" value="${esc(espQ)}" style="width:100%;margin-top:8px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit">
- <div class="chips">${sel('eSt','Status',[['thr','Só ameaçadas'],['all','Todas as espécies']],espSt)}${sel('eGr','Grupo',[['','Todos']].concat(GR.map(g=>[g,g])),espGrp)}${sel('eF','Perto de',[['','Qualquer lugar'],['trilha','Trilhas (200 m)'],['estrada','Estradas']],espF)}</div>
+ <div class="chips">${sel('eSt','Status',[['thr','Só ameaçadas'],['all','Todas as espécies']],espSt)}<label class="fs">Grupos<button class="btn" id="eGr" style="margin-top:2px;padding:8px;text-align:left">${espGrps.size?[...espGrps].join(', '):'Todos'} ▾</button></label>${sel('eF','Perto de',[['','Qualquer lugar'],['trilha','Trilhas (200 m)'],['estrada','Estradas']],espF)}</div>
  ${espF==='estrada'&&!ROADS?'<div class="sub" style="margin-top:6px">Sem estradas baixadas: mostrando só o que a etiqueta diz ser beira de estrada. Camadas → Baixar fotos e estradas.</div>':''}
  <div class="sub" style="margin-top:6px">${arr.length} espécie${arr.length===1?'':'s'}</div>
  ${arr.slice(0,espLim).map(a=>{const s=a.s;return `<div class="card" data-s="${s.i}"><div class="t"><span>${gIc(s.g)} <i>${esc(s.s)}</i></span><span style="color:${corS(s)}">${stMax(s)}</span></div>
@@ -1235,8 +1249,8 @@ function espList(){const d=$('#detail');
  $('#side').classList.add('det');d.classList.add('on');
  $('#bk').onclick=()=>{espLim=150;back()};
  const eq=$('#eq');eq.oninput=()=>{espQ=eq.value;espLim=150;const p=eq.selectionStart;espList();const n=$('#eq');n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
- $('#eSt').onchange=e=>{espSt=e.target.value;store.set('pec_esp_lst',espSt);espLim=150;espList()};
- $('#eGr').onchange=e=>{espGrp=e.target.value;espLim=150;applyEsp();buildEspLayer();espList()};
+ $('#eSt').onchange=e=>{espMode=e.target.value;espLim=150;syncEsp();espList()};
+ $('#eGr').onclick=()=>{openEspPanel()};
  $('#eF').onchange=e=>{espF=e.target.value;espLim=150;espList()};
  if($('#eMore'))$('#eMore').onclick=()=>{espLim+=300;const t=d.scrollTop;espList();d.scrollTop=t};
  d.querySelectorAll('[data-s]').forEach(c=>c.onclick=()=>showEsp(ESP[+c.dataset.s],null,'lista'));
@@ -1265,18 +1279,34 @@ async function espDownload(){const st=$('#espSt');if(!navigator.onLine){st.textC
  const alvo=ESP.filter(s=>s.thr);let n=0,ok=0;
  for(const s of alvo){n++;const o=await findPhotos(s);for(const f of [o&&o.inat,o&&o.herb].filter(Boolean)){if(await blobFor(f.url,/inaturalist/.test(f.url)?null:gbifImg(f.url)))ok++}st.textContent=`Fotos das ameaçadas: ${n}/${alvo.length} (${ok} imagens)`}
  st.textContent=`Pronto: ${ok} fotos das ${alvo.length} ameaçadas${r?' e '+r.w.length+' trechos de estrada':''} guardados. Fotos das outras espécies ficam guardadas quando você abre a ficha com internet.`}
-function espPanel(){const b=document.createElement('div');b.style.marginTop='8px';
- b.innerHTML=`<b>Biodiversidade</b>
- <label style="display:block">Espécies no mapa<select id="cEsp" style="margin-top:2px"><option value="thr">Só ameaçadas</option><option value="all">Todas as espécies registradas</option><option value="none">Não mostrar</option></select></label>
- <label><input type="checkbox" id="cRod" ${rodOn?'checked':''}>Estradas (OpenStreetMap)</label>
- <button class="btn p" id="espDl" style="padding:6px 10px;margin-top:4px">Baixar fotos e estradas</button><div class="sub" id="espSt"></div>`;
- const ref=pl.querySelector('#tc');pl.insertBefore(b,ref);
- $('#cEsp').value=espMode;
- $('#cEsp').onchange=e=>{espMode=e.target.value;buildEspLayer();applyEsp()};
- $('#cRod').onchange=async e=>{rodOn=e.target.checked;if(rodOn&&!ROADS){$('#espSt').textContent='Carregando estradas…';await loadRoads();$('#espSt').textContent=ROADS?'':'Sem estradas guardadas: conecte-se e toque em Baixar.'}applyEsp()};
- $('#espDl').onclick=espDownload}
-
-window.espLoad().then(j=>{espBuild(j);buildEspLayer();applyEsp();
+function buildEspPanel(){const pe=$('#pEsp');if(!pe)return;
+ const GR=[...new Set(ESP.map(s=>s.g))].sort((a,b)=>a.localeCompare(b,'pt'));
+ const cnt=g=>ESP.filter(s=>s.g===g&&(espMode==='all'||s.thr)).length;
+ pe.innerHTML=`<b>Mostrar no mapa</b>${[['thr',`Só ameaçadas (${NTHR()})`],['all',`Todas as espécies (${ESP.length})`],['none','Nenhuma']].map(([k,t])=>`<label><input type="radio" name="em" value="${k}" ${espMode===k?'checked':''}>${t}</label>`).join('')}
+ <b style="display:block;margin-top:6px">Grupos</b><div>${GR.map(g=>`<label><input type="checkbox" data-g="${esc(g)}" ${!espGrps.size||espGrps.has(g)?'checked':''}>${gIc(g)} ${esc(g)} <span class="sub">(${cnt(g)})</span></label>`).join('')}</div>
+ <div class="row" style="margin-top:4px"><button class="btn" id="gAll" style="padding:4px 8px">Todos</button><button class="btn" id="gNone" style="padding:4px 8px">Nenhum</button></div>
+ <label style="margin-top:6px"><input type="checkbox" id="cRod" ${rodOn?'checked':''}>Estradas (OpenStreetMap)</label>
+ <div class="sub" id="espHint" style="margin-top:4px"></div>
+ <div class="row" style="margin-top:6px"><button class="btn p" id="espLst" style="padding:6px 10px">Lista de espécies</button><button class="btn" id="espDl" style="padding:6px 10px">Baixar fotos e estradas</button></div><div class="sub" id="espSt"></div>`;
+ pe.querySelectorAll('input[name=em]').forEach(i=>i.onchange=()=>{espMode=i.value;syncEsp();buildEspPanel()});
+ const grpChange=()=>{const on=[...pe.querySelectorAll('[data-g]')].filter(x=>x.checked).map(x=>x.dataset.g);espGrps=new Set(on.length===GR.length?[]:on);if(!on.length)espGrps=new Set(['__nenhum__']);syncEsp()};
+ pe.querySelectorAll('[data-g]').forEach(x=>x.onchange=grpChange);
+ $('#gAll').onclick=()=>{pe.querySelectorAll('[data-g]').forEach(x=>x.checked=true);grpChange()};
+ $('#gNone').onclick=()=>{pe.querySelectorAll('[data-g]').forEach(x=>x.checked=false);grpChange()};
+ $('#cRod').onchange=async ev=>{rodOn=ev.target.checked;if(rodOn&&!ROADS){$('#espSt').textContent='Carregando estradas…';await loadRoads();$('#espSt').textContent=ROADS?'':'Sem estradas guardadas: conecte-se e toque em Baixar.'}applyEsp()};
+ $('#espDl').onclick=espDownload;
+ $('#espLst').onclick=()=>{pe.classList.remove('on');espList()};
+ updEspHint()}
+function syncEsp(){applyEsp();buildEspLayer();if($('#detail').classList.contains('on')&&$('#eq'))espList()}
+function openEspPanel(){const pe=$('#pEsp');if(isMob())sheet('peek');buildEspPanel();pe.classList.add('on');pl.classList.remove('on')}
+(function(){const t=$('#tools'),bt=document.createElement('button');bt.className='tb';bt.id='bEspM';bt.textContent='Espécies';
+ const pe=document.createElement('div');pe.className='panel';pe.id='pEsp';pe.style.cssText='max-width:290px;max-height:calc(100vh - var(--sh,0px) - 150px);overflow:auto';
+ t.insertBefore(pe,$('#bGps'));t.insertBefore(bt,pe);
+ bt.onclick=()=>{if(pe.classList.contains('on'))pe.classList.remove('on');else openEspPanel()};
+ $('#bLayers').addEventListener('click',()=>pe.classList.remove('on'));
+ map.on('click',()=>pe.classList.remove('on'));
+ L.DomEvent.disableClickPropagation(pe);L.DomEvent.disableScrollPropagation(pe)})();
+window.espLoad().then(j=>{espBuild(j);buildEspLayer();applyEsp();buildEspPanel();
  $('#bEsp').textContent='Espécies ('+ESP.length+')';
  setTimeout(()=>{calcLocTr();if(selI!=null)espTrail(F[selI].properties)},50);
  fdb.open().then(()=>loadRoads())}).catch(e=>{console.error(e)});
@@ -1338,7 +1368,7 @@ function buildLabels(){labGroup.clearLayers();F.forEach(f=>{const p=f.properties
 function updLabels(){if(map.getZoom()>=14){buildLabels();labGroup.addTo(map)}else map.removeLayer(labGroup)}
 map.on('zoomend',updLabels);
 
-idb.open().then(()=>{buildLayers();espPanel()});
+idb.open().then(()=>{buildLayers()});
 buildChips();applyVis();render();sheet('peek');setTimeout(()=>{map.invalidateSize();fitB(zaL.getBounds().pad(.02));updLabels()},60);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){/* sem service worker: arquivo único, salve a página no aparelho */}
 }
