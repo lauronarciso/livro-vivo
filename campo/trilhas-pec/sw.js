@@ -1,8 +1,8 @@
 // Service worker: rede primeiro (3,5 s), cache como reserva -> atualiza sozinho quando há internet, funciona offline sem ela.
-const C='trilhas-pec-v4';
-const ARQ=['./','index.html','trails.json','especies.json','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='trilhas-pec-v5';
+const ARQ=['./','index.html','trails.json','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(ARQ)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k.startsWith('trilhas-pec-v')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);
  if(r.method!=='GET'||u.origin!==location.origin||u.pathname.includes('/tiles/'))return; // blocos de mapa: tratados pelo app (IndexedDB)
