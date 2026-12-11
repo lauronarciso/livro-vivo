@@ -723,6 +723,7 @@ textarea{min-height:70px;resize:vertical}
  #tools{top:8px;right:8px}
 }
 .navbox{margin-top:10px;border:1px solid #d8d8d2;border-radius:10px;padding:8px 10px}.navbox.off{border-color:#b3261e;background:#fdecea}.warn{color:#b3261e;font-weight:700}.bar{height:8px;background:#e3e3dc;border-radius:5px;margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:#1a73e8}#gps.warnp{background:#fdecea;border-color:#b3261e;color:#7a1710}
+.chips .fs{flex:1 1 calc(50% - 6px);display:flex;flex-direction:column;font-size:11.5px;color:var(--mut)}.chips .fs select{margin-top:2px;padding:8px;font-size:14px}
 </style>
 </head>
 <body>
@@ -866,10 +867,14 @@ $('#bLayers').onclick=()=>{pl.classList.toggle('on');updTc()};
 const CH=[['todas','Todas'],['PEC','No PEC'],['ZA','Na ZA'],['GPS','GPS'],['OSM','A validar'],['REC','Minhas'],['cachoeira','Cachoeiras'],['pico','Picos'],['mirante','Mirantes'],['feita','Feitas']];
 let flt=new Set(),sortBy='nome',selI=null;
 function buildChips(){
- $('#chips').innerHTML=CH.map(([k,t])=>`<button class="chip" data-k="${k}" aria-pressed="${k==='todas'?flt.size===0:flt.has(k)}">${t}</button>`).join('')+
- `<select id="srt" style="width:auto;margin:0;padding:3px 6px;font-size:12.5px"><option value="nome">A–Z</option><option value="km">Distância</option><option value="sobe">Subida</option></select>`;
+ const sel=(id,lab,opts)=>`<label class="fs">${lab}<select id="${id}">${opts.map(([k,t])=>`<option value="${k}" ${flt.has(k)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+ $('#chips').innerHTML=sel('fZona','Onde',[['','Todas'],['PEC','No PEC'],['ZA','Na zona de amortecimento']])+
+  sel('fTipo','Tipo',[['','Todos'],['cachoeira','Cachoeiras'],['pico','Picos'],['mirante','Mirantes']])+
+  sel('fOrig','Origem',[['','Todas'],['GPS','GPS'],['OSM','A validar (OSM)'],['REC','Minhas'],['feita','Já feitas']])+
+  `<label class="fs">Ordem<select id="srt"><option value="nome">A–Z</option><option value="km">Distância</option><option value="sobe">Subida</option></select></label>`;
  $('#srt').value=sortBy;$('#srt').onchange=e=>{sortBy=e.target.value;render()};
- $('#chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='todas')flt.clear();else flt.has(k)?flt.delete(k):flt.add(k);buildChips();render()});
+ const grp={fZona:['PEC','ZA'],fTipo:['cachoeira','pico','mirante'],fOrig:['GPS','OSM','REC','feita']};
+ Object.keys(grp).forEach(id=>{$('#'+id).onchange=e=>{grp[id].forEach(k=>flt.delete(k));if(e.target.value)flt.add(e.target.value);render()}});
 }
 function passes(p){
  const q=$('#q').value.trim().toLowerCase();
