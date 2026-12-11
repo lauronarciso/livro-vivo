@@ -105,6 +105,16 @@
   .teste select{width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid #d9b48a;font:600 13px system-ui;color:#7a4a12;background:#fff}
   #previaImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
   .camera .dica2{text-align:center;font-size:12.5px;opacity:.85;padding:8px 14px 0}
+  .cad{position:fixed;inset:0;background:var(--fundo);z-index:30;display:none;align-items:center;justify-content:center;padding:22px;overflow:auto}
+  .cad.on{display:flex}.cad .caixa{width:100%;max-width:440px}
+  .cad img{width:84px;height:84px;border-radius:50%;display:block;margin:0 auto 12px}
+  .cad h2{margin:0 0 6px;font-size:23px;text-align:center}.cad p{margin:0 0 16px;font-size:14.5px;line-height:1.45;color:#3a4a6b;text-align:center}
+  .cad label{display:block;font-size:12.5px;font-weight:700;color:var(--suave);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.06em}
+  .cad input{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #cfc6b3;font:16px system-ui;background:#fff;color:var(--azul)}
+  .cad .nota{font-size:12px;color:var(--suave);margin-top:12px}
+  .ola{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:#3a4a6b;margin:-6px 0 14px}.ola button{border:0;background:none;color:var(--azul);font:600 13px system-ui;text-decoration:underline;cursor:pointer;padding:4px}
+  .cert-prev{width:100%;border-radius:10px;border:1px solid var(--linha);margin:14px 0 4px;display:block;background:#fff}
+  .btn.ouro{background:#b9852b}
   footer{margin-top:28px;font-size:11.5px;color:var(--suave);text-align:center;line-height:1.5}
 </style>
 </head>
@@ -116,11 +126,21 @@
   </header>
   <p class="intro">Visite os atrativos do Parque Estadual Cunhambebe e carimbe seu passaporte. O carimbo só aparece quando você está lá de verdade: o celular confere pelo GPS.</p>
 
+  <div id="ola"></div>
   <div id="ucs"></div>
   <div id="painelTeste"></div>
-  <footer>Parque Estadual Cunhambebe · Rio de Janeiro<br>Sua localização é usada só neste aparelho e não é enviada a ninguém.</footer>
+  <footer>Parque Estadual Cunhambebe · Rio de Janeiro<br>Sua localização e seus dados ficam só neste aparelho e não são enviados a ninguém.</footer>
 </div>
 
+<div class="cad" id="cad"><form class="caixa" onsubmit="salvarPerfil(event)">
+  <img src="logo.png" alt="Parque Estadual Cunhambebe">
+  <h2>Bem-vindo ao passaporte do PEC</h2>
+  <p>Informe seus dados para começar. Eles aparecem no seu certificado quando você carimbar todos os atrativos.</p>
+  <label for="pNome">Nome completo</label><input id="pNome" name="name" autocomplete="name" required minlength="3" placeholder="Como deve aparecer no certificado">
+  <label for="pCidade">Cidade / UF <span style="text-transform:none;font-weight:400">(opcional)</span></label><input id="pCidade" autocomplete="address-level2" placeholder="Ex.: Mangaratiba / RJ">
+  <button class="btn" type="submit">Começar</button>
+  <div class="nota">Seus dados ficam só neste aparelho e não são enviados a ninguém.</div>
+</form></div>
 <div class="veu" id="veu"><div class="folha" id="folha"></div></div>
 
 <div class="camera" id="camera">
@@ -238,7 +258,9 @@ function desenhar(){
     return `<div class="uc"><h2>${uc.nome}</h2><div class="mun">${uc.mun} · ${feitos} de ${tot} carimbos</div>
     <div class="progresso"><i style="width:${Math.round(feitos/tot*100)}%"></i></div>
     ${uc.grupos.map(g=>`<div class="grupo">${g}</div><div class="slots">${uc.carimbos.filter(c=>c.grupo===g).map(slot).join('')}</div>`).join('')}
-    <button class="btn" onclick="abrir('${uc.id}')">${feitos===tot?'Ver no mapa':'Carimbar meu passaporte'}</button></div>`}).join('');
+    ${feitos===tot?`<button class="btn ouro" onclick="verCertificado('${uc.id}')">🏅 Ver meu certificado</button>`:''}
+    <button class="btn ${feitos===tot?'sec':''}" onclick="abrir('${uc.id}')">${feitos===tot?'Ver no mapa':'Carimbar meu passaporte'}</button></div>`}).join('');
+  const p=dados.perfil; document.getElementById('ola').innerHTML=p?`<div class="ola"><span>Olá, <b>${esc(p.nome.split(' ')[0])}</b>!</span><button onclick="abrirPerfil()">Editar meus dados</button></div>`:'';
   if(TESTE) painelTeste();
 }
 
@@ -312,6 +334,7 @@ function mostrarCarimbo(uc,c,reg,novo){
    <div class="palco"><div class="marca" style="--r:0deg">${svgCarimbo(uc,c,reg)}</div></div>
    <p class="parabens">${novo?`<b>Carimbado!</b>${todos?'Você completou todos os carimbos da '+uc.curto+'!':'Seu passaporte ganhou mais um carimbo.'}`
      :'Carimbado em '+new Date(reg.data).toLocaleDateString('pt-BR')}</p>
+   ${todos?`<button class="btn ouro" onclick="verCertificado('${uc.id}')">🏅 Ver meu certificado</button>`:''}
    <button class="btn" onclick="tirarFoto('${uc.id}','${c.id}')">📷 Tirar foto com o carimbo</button>
    <button class="btn sec" onclick="${novo?'telaPontos()':'fechar()'}">${novo?'Voltar aos carimbos':'Fechar'}</button>`;
   const m=folha.querySelector('.marca');
@@ -379,6 +402,78 @@ function salvarFoto(){
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;a.click()},'image/jpeg',.92);
 }
 
+/* ===================== CADASTRO ===================== */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function abrirPerfil(){const p=dados.perfil||{};document.getElementById('pNome').value=p.nome||'';document.getElementById('pCidade').value=p.cidade||'';
+  document.getElementById('cad').classList.add('on')}
+function salvarPerfil(e){e.preventDefault();const n=document.getElementById('pNome').value.trim().replace(/\s+/g,' '),c=document.getElementById('pCidade').value.trim();
+  if(n.length<3)return;dados.perfil={nome:n,cidade:c};salvar();document.getElementById('cad').classList.remove('on');desenhar()}
+if(!dados.perfil) abrirPerfil();
+
+/* ===================== CERTIFICADO ===================== */
+let certCanvas=null, certNome='', certUc=null;
+function codigoCert(uc){const t=uc.carimbos.map(c=>dados.carimbos[uc.id+'-'+c.id].data).join('|')+'|'+dados.perfil.nome;
+  let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return 'PEC-'+(h>>>0).toString(36).toUpperCase().padStart(7,'0').slice(-7)}
+function carregarImg(src){return new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src})}
+function quebra(x,txt,max){const ps=txt.split(' '),ls=[];let l='';ps.forEach(p=>{const t=l?l+' '+p:p;if(x.measureText(t).width>max&&l){ls.push(l);l=p}else l=t});if(l)ls.push(l);return ls}
+async function montarCertificado(uc){
+  const W=2000,H=1414,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),p=dados.perfil;
+  const SERIF='Georgia,"Times New Roman",serif',SANS='system-ui,-apple-system,"Segoe UI",sans-serif';
+  x.fillStyle='#fffdf8';x.fillRect(0,0,W,H);
+  x.strokeStyle='#1e4575';x.lineWidth=8;x.strokeRect(44,44,W-88,H-88);x.strokeStyle='#18965f';x.lineWidth=3;x.strokeRect(72,72,W-144,H-144);
+  x.textAlign='center';x.textBaseline='alphabetic';
+  const logo=await carregarImg('logo.png');if(logo)x.drawImage(logo,W/2-92,108,184,184);
+  x.fillStyle='#1e4575';x.font='700 104px '+SERIF;x.fillText('CERTIFICADO',W/2,420);
+  x.fillStyle='#18965f';x.font='700 34px '+SANS;x.fillText('V I S I T A   A O   P A R Q U E   E S T A D U A L   C U N H A M B E B E',W/2,480);
+  x.fillStyle='#3a4a6b';x.font='400 40px '+SANS;x.fillText('Certificamos que',W/2,570);
+  let fs=116;x.font='italic 700 '+fs+'px '+SERIF;while(x.measureText(p.nome).width>1500&&fs>48){fs-=4;x.font='italic 700 '+fs+'px '+SERIF}
+  x.fillStyle='#1e4575';x.fillText(p.nome,W/2,690);
+  x.strokeStyle='#b9852b';x.lineWidth=3;x.beginPath();x.moveTo(W/2-420,716);x.lineTo(W/2+420,716);x.stroke();
+  let y=776;if(p.cidade){x.fillStyle='#6b7a99';x.font='400 34px '+SANS;x.fillText(p.cidade,W/2,y);y+=30}
+  const datas=uc.carimbos.map(c=>dados.carimbos[uc.id+'-'+c.id].data),fim=new Date(Math.max(...datas)).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+  x.fillStyle='#3a4a6b';x.font='400 40px '+SANS;
+  quebra(x,`visitou os ${uc.carimbos.length} atrativos do Parque Estadual Cunhambebe e registrou cada um deles no passaporte digital, com conferência por GPS, concluindo o roteiro em ${fim}.`,1500).forEach((l,i)=>x.fillText(l,W/2,y+60+i*58));
+  // carimbos
+  const T=250,G=64,n=uc.carimbos.length,x0=(W-(n*T+(n-1)*G))/2,ys=990;
+  const imgs=await Promise.all(uc.carimbos.map(c=>svgParaImagem(svgCarimbo(uc,c,dados.carimbos[uc.id+'-'+c.id]))));
+  imgs.forEach((im,i)=>x.drawImage(im,x0+i*(T+G),ys,T,T));
+  const teste=uc.carimbos.some(c=>dados.carimbos[uc.id+'-'+c.id].teste);
+  x.fillStyle='#6b7a99';x.font='400 27px '+SANS;x.fillText('Código do certificado: '+codigoCert(uc)+(teste?' · posições simuladas':''),W/2,1296);
+  x.fillText('Emitido pelo aplicativo Passaporte do PEC · Parque Estadual Cunhambebe · Rio de Janeiro',W/2,1330);
+  return cv;
+}
+async function verCertificado(ucId){
+  const uc=UCS.find(u=>u.id===ucId);ucAberta=uc;veu.classList.add('on');emDesafio=true;
+  folha.innerHTML='<div class="topo"><h2>Seu certificado</h2><button class="x" onclick="fechar()" aria-label="Fechar">×</button></div><p style="margin:18px 0">Preparando…</p>';
+  certCanvas=await montarCertificado(uc);certUc=uc;
+  folha.innerHTML=`<div class="topo"><h2>Seu certificado</h2><button class="x" onclick="fechar()" aria-label="Fechar">×</button></div>
+   <img class="cert-prev" alt="Certificado" src="${certCanvas.toDataURL('image/jpeg',.8)}">
+   <button class="btn ouro" onclick="baixarPDF()">Baixar PDF</button>
+   <button class="btn sec" onclick="fechar()">Fechar</button>`;
+}
+// PDF simples (1 página A4 paisagem com a imagem do certificado), gerado no próprio aparelho
+function criarPDF(jpeg,w,h){
+  const enc=new TextEncoder(),partes=[],off=[];let pos=0;
+  const add=b=>{if(typeof b==='string')b=enc.encode(b);partes.push(b);pos+=b.length};
+  const obj=(n,corpo)=>{off[n]=pos;add(n+' 0 obj\n');add(corpo);add('\nendobj\n')};
+  add('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  off[4]=pos;add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.length+' >>\nstream\n');add(jpeg);add('\nendstream\nendobj\n');
+  const cont='q 842 0 0 595 0 0 cm /Im0 Do Q';obj(5,'<< /Length '+cont.length+' >>\nstream\n'+cont+'\nendstream');
+  const xr=pos;add('xref\n0 6\n0000000000 65535 f \n');for(let i=1;i<=5;i++)add(String(off[i]).padStart(10,'0')+' 00000 n \n');
+  add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+  const out=new Uint8Array(pos);let o=0;partes.forEach(b=>{out.set(b,o);o+=b.length});return out;
+}
+async function baixarPDF(){
+  const b64=certCanvas.toDataURL('image/jpeg',.92).split(',')[1],bin=atob(b64),jpeg=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)jpeg[i]=bin.charCodeAt(i);
+  const pdf=criarPDF(jpeg,certCanvas.width,certCanvas.height);
+  const nome='Certificado-PEC-'+dados.perfil.nome.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.pdf';
+  const f=new File([pdf],nome,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Certificado · Parque Estadual Cunhambebe'});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nome;a.click();
+}
+
 /* ===================== MODO TESTE (?teste=1 ou 5 toques no título) ===================== */
 function painelTeste(){
   const uc=UCS[0], op=[['Fora do PEC (Rio de Janeiro)',-43.1964,-22.9083],['Dentro do PEC, longe dos atrativos',-44.1,-22.9755],['Na zona de amortecimento',-44.04267,-22.95678]];
@@ -390,7 +485,7 @@ function painelTeste(){
 }
 function simular(i){ i=+i; if(i<0){simulado=null;pos=null;ligarGPS()} else {const o=_op[i];simulado=o[0];pos={lon:o[1],lat:o[2],acc:8}}
   painelTeste(); if(ucAberta&&!emDesafio) telaPontos(); }
-function zerar(){dados={carimbos:{}};salvar();desenhar()}
+function zerar(){dados={carimbos:{},perfil:dados.perfil};salvar();desenhar()}
 (function(){let n=0,t=0;document.getElementById('titulo').addEventListener('click',()=>{const a=Date.now();n=a-t<900?n+1:1;t=a;if(n>=5){TESTE=true;n=0;painelTeste()}})})();
 
 desenhar();
