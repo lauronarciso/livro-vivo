@@ -724,6 +724,26 @@ textarea{min-height:70px;resize:vertical}
 }
 .navbox{margin-top:10px;border:1px solid #d8d8d2;border-radius:10px;padding:8px 10px}.navbox.off{border-color:#b3261e;background:#fdecea}.warn{color:#b3261e;font-weight:700}.bar{height:8px;background:#e3e3dc;border-radius:5px;margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:#1a73e8}#gps.warnp{background:#fdecea;border-color:#b3261e;color:#7a1710}
 .chips .fs{flex:1 1 calc(50% - 6px);display:flex;flex-direction:column;font-size:11.5px;color:var(--mut)}.chips .fs select{margin-top:2px;padding:8px;font-size:14px}
+
+/* ---- celular: mapa em tela cheia + gaveta ---- */
+@media(max-width:760px){
+ #app{display:block}
+ #mapwrap{position:fixed;inset:0}
+ #side,#side.small{position:fixed;left:0;right:0;bottom:0;width:auto;max-width:none;height:var(--sh,160px);max-height:92vh;border-top:0;border-radius:16px 16px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.28);z-index:900;transition:height .22s ease}
+ #side.drag{transition:none}
+ #grip{display:block;padding:8px 0 4px;text-align:center;color:var(--mut);font-size:12px;cursor:grab;touch-action:none;user-select:none}
+ #grip:before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 4px}
+ #side.peek #chips{display:none}
+ #side.peek #list{display:none}
+ #bl{bottom:calc(var(--sh,160px) + 10px)}
+ .leaflet-bottom{bottom:var(--sh,160px)}
+ .leaflet-control-attribution{font-size:9px;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #tools{top:calc(8px + env(safe-area-inset-top))}
+}
+.tlab{background:rgba(255,255,255,.88);border:0;box-shadow:none;padding:1px 5px;border-radius:4px;font-size:11px;font-weight:600;color:#1f2a24}
+.tlab:before{display:none}
+.pick a{display:block;padding:8px 2px;border-bottom:1px solid #e2e0d8;color:#1f2a24;text-decoration:none;font-size:14px}
+.pick a:last-child{border-bottom:0}
 </style>
 </head>
 <body>
@@ -737,7 +757,7 @@ textarea{min-height:70px;resize:vertical}
   <div id="bl"><div id="gps" class="panel"></div></div>
  </div>
  <aside id="side">
-  <div id="grip" onclick="toggleSheet()">▬▬ lista de trilhas</div>
+  <div id="grip"><span>deslize para ver a lista</span></div>
   <div id="top">
    <div class="hd"><div><h1>Trilhas do PEC e entorno <small style="font-weight:400;color:var(--mut)">v1</small></h1><div class="sub" id="count"></div></div><button class="chip" id="bImp">+ Importar GPX</button></div>
    <input id="q" type="search" placeholder="Buscar trilha…" autocomplete="off">
@@ -802,8 +822,7 @@ const trailGroup=L.layerGroup().addTo(map),hitGroup=L.layerGroup().addTo(map);
 const lay={},F=[];
 function addTrail(f){const p=f.properties;p._i=F.length;p.latlngs=f.geometry.coordinates.map(l=>l.map(c=>[c[1],c[0]]));F.push(f);
  const vis=L.polyline(p.latlngs,{color:colorOf(p),weight:3.5,opacity:.95,dashArray:p.origem==='OSM'?'7 6':null,lineCap:'round',interactive:false});
- const hit=L.polyline(p.latlngs,{color:'#000',weight:18,opacity:0}).on('click',e=>{L.DomEvent.stop(e);select(p._i,true)});
- hit.bindTooltip(p.nome,{sticky:true});
+ const hit=L.polyline(p.latlngs,{color:'#000',weight:22,opacity:0}).on('click',e=>{L.DomEvent.stop(e);pl.classList.remove('on');pickAt(e.latlng)});
  lay[p._i]={vis,hit};vis.addTo(trailGroup);hit.addTo(hitGroup)}
 DATA.trails.features.forEach(addTrail);
 let selLayers=L.layerGroup().addTo(map);
@@ -874,7 +893,7 @@ function buildChips(){
   `<label class="fs">Ordem<select id="srt"><option value="nome">A–Z</option><option value="km">Distância</option><option value="sobe">Subida</option></select></label>`;
  $('#srt').value=sortBy;$('#srt').onchange=e=>{sortBy=e.target.value;render()};
  const grp={fZona:['PEC','ZA'],fTipo:['cachoeira','pico','mirante'],fOrig:['GPS','OSM','REC','feita']};
- Object.keys(grp).forEach(id=>{$('#'+id).onchange=e=>{grp[id].forEach(k=>flt.delete(k));if(e.target.value)flt.add(e.target.value);render()}});
+ Object.keys(grp).forEach(id=>{$('#'+id).onchange=e=>{grp[id].forEach(k=>flt.delete(k));if(e.target.value)flt.add(e.target.value);render();updLabels()}});
 }
 function passes(p){
  const q=$('#q').value.trim().toLowerCase();
@@ -896,13 +915,13 @@ function render(){
  $('#list').querySelectorAll('.card').forEach(c=>c.onclick=()=>select(+c.dataset.i,true));
  F.forEach(f=>{const p=f.properties;if(p.del)return;const on=arr.includes(p);lay[p._i].vis.setStyle({opacity:on?.95:.12});if(on){hitGroup.addLayer(lay[p._i].hit)}else{hitGroup.removeLayer(lay[p._i].hit)}});
 }
-$('#q').oninput=render;
+$('#q').oninput=()=>{render();if(typeof updLabels==='function')updLabels()};
 
 /* ---------- detalhe ---------- */
 const DIF=['','Fácil','Moderada','Difícil','Muito difícil'];
 const hv=(a,b)=>{const R=6371000,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 function select(i,fit){
- selI=i;const p=F[i].properties;
+ selI=i;const p=F[i].properties;if(isMob()){$('#side').classList.add('det');sheet('half')}
  selLayers.clearLayers();
  Object.values(lay).forEach(l=>l.vis.setStyle({weight:3.5}));
  L.polyline(p.latlngs,{color:'#fff',weight:9,opacity:.9,interactive:false}).addTo(selLayers);
@@ -910,7 +929,7 @@ function select(i,fit){
  const a=p.latlngs[0][0],zl=p.latlngs[p.latlngs.length-1],b=zl[zl.length-1];
  L.marker(a,{icon:ico('<div style="transform:translate(-10px,-10px);width:20px;height:20px;border-radius:50%;background:#1f7a46;border:2px solid #fff;color:#fff;font:700 11px/16px system-ui;text-align:center">I</div>')}).bindTooltip('Início').addTo(selLayers);
  L.marker(b,{icon:ico('<div style="transform:translate(-10px,-10px);width:20px;height:20px;border-radius:50%;background:#b3261e;border:2px solid #fff;color:#fff;font:700 11px/16px system-ui;text-align:center">F</div>')}).bindTooltip('Fim').addTo(selLayers);
- if(fit)map.fitBounds(L.polyline(p.latlngs).getBounds().pad(.15),{maxZoom:16});
+ if(fit)fitB(L.polyline(p.latlngs).getBounds().pad(.1),{maxZoom:16});
  showDetail(p);render();
 }
 let navDir=1,offRoute=false,profX=null,profD=null;
@@ -940,13 +959,13 @@ function showDetail(p){navDir=1;offRoute=false;
  $('#dif').onchange=()=>{sv();render()};$('#feita').onchange=()=>{sv();render()};$('#obs').oninput=sv;
  $('#gpx').onclick=()=>gpx(p);
  if(p.origem==='REC'){$('#ren').onclick=()=>renameRec(p);$('#del').onclick=()=>deleteRec(p)}
- $('#goI').onclick=()=>map.setView(p.latlngs[0][0],16);
+ $('#goI').onclick=()=>{if(isMob())sheet('peek');map.setView(p.latlngs[0][0],16)};
  $('#geo').onclick=()=>{const a=p.latlngs[0][0];location.href=`geo:${a[0]},${a[1]}?q=${a[0]},${a[1]}(${encodeURIComponent(p.nome)})`};
  if(p.perfil)drawProfile(p);
  updDst();
- if(window.matchMedia('(max-width:760px)').matches)$('#side').classList.remove('small');
+ if(isMob())sheet('half');
 }
-function back(){selI=null;selLayers.clearLayers();$('#side').classList.remove('det');$('#detail').classList.remove('on');render();map.fitBounds(zaL.getBounds().pad(.02))}
+function back(){selI=null;selLayers.clearLayers();$('#side').classList.remove('det');$('#detail').classList.remove('on');render();sheet(isMob()?'peek':sheetSt);fitB(zaL.getBounds().pad(.02))}
 let hoverM=null;
 function drawProfile(p){
  const pf=p.perfil,W=300,H=110,pad=8,x0=pf[0][0],x1=pf[pf.length-1][0],zs=pf.map(q=>q[1]),zmin=Math.min(...zs),zmax=Math.max(...zs),rng=Math.max(zmax-zmin,10);
@@ -1061,11 +1080,63 @@ function importFile(file){const rd=new FileReader();rd.onload=()=>{try{
 $('#bImp').onclick=()=>$('#imp').click();
 $('#imp').onchange=e=>{[...e.target.files].forEach(importFile);e.target.value=''};
 
-function toggleSheet(){const s=$('#side');s.classList.toggle('small');setTimeout(()=>map.invalidateSize(),50)}
-window.toggleSheet=toggleSheet;
 map.on('click',()=>{pl.classList.remove('on')});
+
+/* ---------- gaveta (celular) ---------- */
+const isMob=()=>window.matchMedia('(max-width:760px)').matches;
+let sheetSt='peek';
+function sheetPx(st){const vh=window.innerHeight;
+ if(st==='full')return Math.round(vh*.9);
+ if(st==='half')return Math.round(vh*.5);
+ const s=$('#side');if(s.classList.contains('det'))return 150;
+ return ($('#grip').offsetHeight||28)+($('#top').scrollHeight||110)+4}
+function sheet(st){sheetSt=st;const s=$('#side');s.classList.toggle('peek',st==='peek');
+ if(!isMob()){document.documentElement.style.removeProperty('--sh');return}
+ document.documentElement.style.setProperty('--sh',sheetPx(st)+'px');
+ $('#grip').lastChild.textContent=st==='peek'?(s.classList.contains('det')?'deslize para ver detalhes':'deslize para ver a lista'):''}
+const sheetH=()=>isMob()?sheetPx(sheetSt):0;
+function fitB(b,o){map.fitBounds(b,Object.assign({paddingTopLeft:[10,10],paddingBottomRight:[10,sheetH()+10]},o||{}))}
+function toggleSheet(){sheet(sheetSt==='peek'?'half':sheetSt==='half'?'full':'peek')}
+window.toggleSheet=toggleSheet;
+(function(){const g=$('#grip'),s=$('#side');let y0=null,h0=0,moved=false;
+ g.addEventListener('pointerdown',e=>{y0=e.clientY;h0=s.getBoundingClientRect().height;moved=false;s.classList.add('drag');g.setPointerCapture(e.pointerId)});
+ g.addEventListener('pointermove',e=>{if(y0==null)return;const dy=e.clientY-y0;if(Math.abs(dy)>6)moved=true;if(moved)document.documentElement.style.setProperty('--sh',Math.max(90,Math.min(window.innerHeight*.92,h0-dy))+'px')});
+ g.addEventListener('pointerup',e=>{if(y0==null)return;s.classList.remove('drag');const h=s.getBoundingClientRect().height,vh=window.innerHeight;y0=null;
+  if(!moved){toggleSheet();return}
+  const opts=[['peek',sheetPx('peek')],['half',vh*.5],['full',vh*.9]];opts.sort((a,b)=>Math.abs(a[1]-h)-Math.abs(b[1]-h));sheet(opts[0][0])});
+ g.removeAttribute('onclick');
+ if(!g.querySelector('span'))g.innerHTML='<span></span>';
+ window.addEventListener('resize',()=>sheet(sheetSt));
+ $('#q').addEventListener('focus',()=>{if(isMob()&&sheetSt==='peek')sheet('full')});
+})();
+
+/* ---------- toque nas trilhas: escolhe entre as próximas ---------- */
+function trailsAt(ll,tol){const P=map.latLngToContainerPoint(ll),out=[];
+ F.forEach(f=>{const p=f.properties;if(p.del||!passes(p))return;let best=1e9;
+  p.latlngs.forEach(l=>{let a=map.latLngToContainerPoint(l[0]);for(let i=1;i<l.length;i++){const b=map.latLngToContainerPoint(l[i]);
+   const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy,t=L2?Math.max(0,Math.min(1,((P.x-a.x)*dx+(P.y-a.y)*dy)/L2)):0,d=Math.hypot(a.x+t*dx-P.x,a.y+t*dy-P.y);if(d<best)best=d;a=b}});
+  if(best<=tol)out.push({p,d:best})});
+ return out.sort((a,b)=>a.d-b.d)}
+let pickPop=null;
+function pickAt(ll){const c=trailsAt(ll,isMob()?24:14);
+ if(!c.length)return false;
+ if(c.length===1||c[1].d-c[0].d>14){select(c[0].p._i,true);return true}
+ const div=document.createElement('div');div.className='pick';
+ div.innerHTML='<b style="font-size:12px;color:#6b756e">Qual trilha?</b>'+c.slice(0,6).map(x=>`<a href="#" data-i="${x.p._i}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${colorOf(x.p)};margin-right:6px"></span>${esc(x.p.nome)}</a>`).join('');
+ div.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();map.closePopup();select(+a.dataset.i,true)});
+ pickPop=L.popup({maxWidth:260,closeButton:true}).setLatLng(ll).setContent(div).openOn(map);return true}
+map.on('click',e=>{pickAt(e.latlng)});
+
+/* ---------- nomes das trilhas no mapa (zoom >= 14) ---------- */
+const labGroup=L.layerGroup();
+function midOf(p){const g=geo(p),h=g.L/2;let i=0;while(i<g.cum.length-1&&g.cum[i]<h)i++;return g.pts[i]}
+function buildLabels(){labGroup.clearLayers();F.forEach(f=>{const p=f.properties;if(p.del||!passes(p))return;
+ L.tooltip({permanent:true,direction:'center',className:'tlab',interactive:false}).setLatLng(midOf(p)).setContent(esc(p.nome)).addTo(labGroup)})}
+function updLabels(){if(map.getZoom()>=14){buildLabels();labGroup.addTo(map)}else map.removeLayer(labGroup)}
+map.on('zoomend',updLabels);
+
 idb.open().then(()=>{buildLayers()});
-buildChips();applyVis();render();
+buildChips();applyVis();render();sheet('peek');setTimeout(()=>{map.invalidateSize();fitB(zaL.getBounds().pad(.02));updLabels()},60);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){/* sem service worker: arquivo único, salve a página no aparelho */}
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});

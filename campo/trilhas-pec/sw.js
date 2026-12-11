@@ -1,5 +1,5 @@
 // Service worker: rede primeiro (3,5 s), cache como reserva -> atualiza sozinho quando há internet, funciona offline sem ela.
-const C='trilhas-pec-v6';
+const C='trilhas-pec-v7';
 const ARQ=['./','index.html','trails.json','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(ARQ)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k.startsWith('trilhas-pec-v')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
