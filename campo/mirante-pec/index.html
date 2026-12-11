@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Mirante · Parque Estadual Cunhambebe</title>
+<meta name="theme-color" content="#0f1f38">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  :root{--azul:#1e4575;--verde:#5fe0a0;--za:#ffb347;--fundo:#0f1f38}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--fundo);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+  video,canvas{position:fixed;inset:0;width:100%;height:100%}
+  video{object-fit:cover;display:none}
+  canvas{touch-action:none}
+  .topo{position:fixed;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 14px 22px;display:flex;align-items:center;gap:10px;
+    background:linear-gradient(rgba(15,31,56,.85),rgba(15,31,56,0));pointer-events:none}
+  .topo img{width:40px;height:40px;background:#fff;border-radius:10px;padding:3px;object-fit:contain}
+  .topo small{display:block;font-size:10px;letter-spacing:.12em;color:var(--verde);font-weight:800}
+  .topo b{font-size:17px}
+  .topo .rumo{margin-left:auto;text-align:right;font:800 18px system-ui;text-shadow:0 1px 3px #000}
+  .topo .rumo span{display:block;font:600 11px system-ui;color:#c9d6ea}
+  .local{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));font:600 11.5px system-ui;background:rgba(15,31,56,.75);padding:5px 11px;border-radius:14px;white-space:nowrap;pointer-events:none;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+  .local i{font-style:normal;padding:1px 6px;border-radius:8px;margin-left:4px;color:#0f1f38;font-weight:800}
+  .leg{position:fixed;left:10px;top:calc(96px + env(safe-area-inset-top));font:600 10.5px system-ui;background:rgba(15,31,56,.6);padding:5px 8px;border-radius:10px;line-height:1.6;pointer-events:none}
+  .leg span{display:inline-block;width:16px;height:0;border-top:2.5px dashed;vertical-align:middle;margin-right:5px}
+  .barra{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+    background:linear-gradient(rgba(15,31,56,0),rgba(15,31,56,.9) 40%)}
+  .barra button{border:0;border-radius:22px;padding:10px 13px;font:700 13px system-ui;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
+  .barra button.prin{background:#fff;color:var(--azul)}
+  .barra button.on{background:var(--verde);color:#0f1f38}
+  .dica{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));font:600 12.5px system-ui;background:rgba(15,31,56,.85);padding:7px 12px;border-radius:14px;text-align:center;max-width:90vw;pointer-events:none;transition:opacity .5s}
+  .ficha{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(118px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 24px));background:#fff;color:#1e4575;border-radius:18px;padding:14px 16px;display:none;box-shadow:0 8px 26px rgba(0,0,0,.35)}
+  .ficha b{font-size:18px;display:block;padding-right:30px}
+  .ficha p{margin:4px 0 0;font-size:13.5px;color:#3a4a6b;line-height:1.45}
+  .ficha .x{position:absolute;right:10px;top:8px;border:0;background:#eee;border-radius:50%;width:28px;height:28px;font-size:15px;color:#1e4575}
+  .ficha .ir{margin-top:10px;border:0;border-radius:16px;padding:8px 12px;font:700 13px system-ui;background:#1e4575;color:#fff}
+  .tag{display:inline-block;font:800 10.5px system-ui;padding:2px 7px;border-radius:8px;margin-right:4px;color:#0f1f38}
+  .t-pec{background:var(--verde)} .t-za{background:var(--za)} .t-fora{background:#c9d6ea}
+  .painel{position:fixed;inset:auto 0 0 0;max-height:72vh;background:#fff;color:#1e4575;border-radius:20px 20px 0 0;transform:translateY(105%);transition:transform .3s;z-index:5;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+  .painel.aberto{transform:none}
+  .painel h3{margin:0;padding:16px 18px 6px;font-size:17px;display:flex;align-items:center}
+  .painel h3 button{margin-left:auto;border:0;background:#eee;border-radius:50%;width:30px;height:30px;font-size:16px;color:#1e4575}
+  .painel .filtros{display:flex;gap:6px;padding:4px 16px 8px;flex-wrap:wrap}
+  .painel .filtros label{font:600 12.5px system-ui;background:#eef2f8;padding:6px 10px;border-radius:14px;display:flex;gap:5px;align-items:center}
+  .painel ul{list-style:none;margin:0;padding:0 8px 12px;overflow:auto}
+  .painel li{padding:10px 10px;border-bottom:1px solid #eef0f4;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .painel li small{display:block;color:#6a7690;font-size:12px}
+  .painel li .alt{margin-left:auto;font:800 13px system-ui;white-space:nowrap}
+  #carregando{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;font:600 15px system-ui;color:#c9d6ea;background:var(--fundo);z-index:9}
+  #calc{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(15,31,56,.85);padding:10px 16px;border-radius:14px;font:600 14px system-ui;display:none;z-index:4}
+</style>
+</head>
+<body>
+<div id="carregando"><img src="logo.png" alt="" width="84" style="background:#fff;border-radius:16px;padding:6px">Calculando o horizonte…</div>
+<video id="video" playsinline muted autoplay></video>
+<canvas id="tela"></canvas>
+<div class="topo">
+  <img src="logo.png" alt="">
+  <div><small>PARQUE ESTADUAL CUNHAMBEBE</small><b>Mirante do PEC</b></div>
+  <div class="rumo" id="rumo">—<span>direção</span></div>
+</div>
+<div class="local" id="local"></div>
+<div class="leg" id="leg"><div><span style="border-color:var(--verde)"></span>Limite do PEC</div><div><span style="border-color:var(--za)"></span>Zona de amortecimento</div><div id="legTr"><span style="border-color:#ff6b9a;border-top-style:solid"></span>Trilhas</div></div>
+<div class="dica" id="dica">Arraste para olhar em volta · dois dedos para aproximar · toque num nome</div>
+<div id="calc">Calculando a vista…</div>
+<div class="ficha" id="ficha"><button class="x" onclick="fecharFicha()">×</button><b id="fNome"></b><p id="fTxt"></p><button class="ir" id="fIr" style="display:none">👁 Ver a vista daqui</button></div>
+<div class="painel" id="painel">
+  <h3 id="pTit">Ver a vista de…<button onclick="fecharPainel()">×</button></h3>
+  <div class="filtros" id="pFil"></div>
+  <ul id="pLista"></ul>
+</div>
+<div class="barra">
+  <button class="prin" id="bCam">📷 Câmera</button>
+  <button id="bGps">📍 Onde estou</button>
+  <button id="bDe">⛰ Ver de…</button>
+  <button id="bLista">☰ Picos</button>
+  <button id="bTr" class="on">〰 Trilhas</button>
+  <button id="bAjuste" style="display:none">↔ Zerar ajuste</button>
+</div>
+
+<script>
+/* ======================= configuração ======================= */
+const INICIO='Mirante Imperial';
+const DECLINACAO=-23;          // declinação magnética em Mangaratiba (2026, ~23° O)
+const ALCANCE=60000;           // metros (o relevo cobre 60 × 33 km)
+const PERTO=250;               // terreno mais perto que isso é ignorado (grade de 125 m)
+const PASSO_AZ=0.2;            // graus
+const FAIXAS=[2500,7000,16000,ALCANCE];
+const R_TERRA=6371000, K_REFR=0.13;
+const DIST=[];for(let d=PERTO;d<=ALCANCE;d+=Math.max(40,d*0.008))DIST.push(d);
+const ND=DIST.length;
+
+/* ======================= estado ======================= */
+let D, Z, viewer, horiz, faixas, perfil, alvos=[], linhas=[], mares=[];
+let modo='panorama', rumo=180, inclina=-2, fovH=50, verTrilhas=true;
+let ajusteRumo=0, ajusteIncl=0, segueGps=false;
+try{ajusteRumo=+localStorage.getItem('mpec-aj-r')||0; ajusteIncl=+localStorage.getItem('mpec-aj-i')||0; verTrilhas=localStorage.getItem('mpec-tr')!=='0'}catch(e){}
+const cv=document.getElementById('tela'), cx=cv.getContext('2d'), video=document.getElementById('video');
+const rad=Math.PI/180, deg=180/Math.PI, $=id=>document.getElementById(id);
+const fmtKm=d=>d<1000?Math.round(d)+' m':(d/1000).toFixed(d<10000?1:0).replace('.',',')+' km';
+const fmtM=m=>m==null?'':Math.round(m).toLocaleString('pt-BR')+' m';
+const DIRS=['norte','nordeste','leste','sudeste','sul','sudoeste','oeste','noroeste'];
+
+/* ======================= dados ======================= */
+Promise.all([fetch('dados.json').then(r=>r.json()), new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=er;i.src='relevo.png'})]).then(([d,img])=>{
+  D=d; const c=document.createElement('canvas');c.width=d.w;c.height=d.h;const x=c.getContext('2d');x.drawImage(img,0,0);
+  const px=x.getImageData(0,0,d.w,d.h).data; Z=new Float32Array(d.w*d.h);
+  for(let i=0;i<Z.length;i++)Z[i]=px[i*4]*256+px[i*4+1];
+  D.nomes=D.nomes.map(([tipo,nome,lat,lon,ele,zona])=>({tipo,nome,lat,lon,ele,zona:zona||zonaDe(lon,lat)}));
+  for(const o of D.nomes){ if(o.tipo==='pico'){let h=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)h=Math.max(h,alt(o.lon+dx*D.dx,o.lat+dy*D.dy));o.dem=h;if(o.ele==null)o.ele=Math.round(h)} }
+  let ini=D.nomes.find(o=>o.nome===INICIO); let salvo=null; try{salvo=JSON.parse(localStorage.getItem('mpec-ponto'))}catch(e){}
+  $('bTr').classList.toggle('on',verTrilhas); $('legTr').style.display=verTrilhas?'':'none';
+  tamanho(); $('carregando').remove();
+  if(salvo&&dentroDEM(salvo.lon,salvo.lat))posicionar(salvo.lon,salvo.lat,null,salvo.nome,salvo.ele?{tipo:'pico',ele:salvo.ele}:null); else posicionar(ini.lon,ini.lat,null,ini.nome,ini);
+  requestAnimationFrame(desenhar);
+}).catch(()=>{$('carregando').textContent='Não consegui abrir os dados. Abra uma vez com internet para guardar o app no celular.'});
+
+function alt(lon,lat){ // bilinear; fora do recorte = -9999
+  const fx=(lon-D.x0)/D.dx-.5, fy=(D.y0-lat)/D.dy-.5; const x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0;
+  if(x0<0||y0<0||x0>=D.w-1||y0>=D.h-1)return -9999; const i=y0*D.w+x0;
+  return (Z[i]*(1-tx)+Z[i+1]*tx)*(1-ty)+(Z[i+D.w]*(1-tx)+Z[i+D.w+1]*tx)*ty;
+}
+function dentroDEM(lon,lat){return lon>D.x0+.01&&lon<D.x0+D.w*D.dx-.01&&lat<D.y0-.01&&lat>D.y0-D.h*D.dy+.01}
+function dentroPol(a,lon,lat){let d=false;for(let i=0,j=a.length-1;i<a.length;j=i++){const[xi,yi]=a[i],[xj,yj]=a[j];if((yi>lat)!==(yj>lat)&&lon<(xj-xi)*(lat-yi)/(yj-yi)+xi)d=!d}return d}
+function zonaDe(lon,lat){return dentroPol(D.limite,lon,lat)?'PEC':dentroPol(D.za,lon,lat)?'ZA':'fora'}
+const TAG={PEC:'<span class="tag t-pec">PEC</span>',ZA:'<span class="tag t-za">ZA</span>',fora:'<span class="tag t-fora">fora</span>'};
+const ZTXT={PEC:'dentro do Parque',ZA:'na zona de amortecimento',fora:'fora do PEC e da ZA'};
+
+/* ======================= horizonte ======================= */
+function posicionar(lon,lat,acc,nome,o){
+  if(o&&o.tipo==='pico'){let best=[lon,lat,-1];for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const lo=lon+dx*D.dx,la=lat+dy*D.dy,h=alt(lo,la);if(h>best[2])best=[lo,la,h]}lon=best[0];lat=best[1]}
+  $('calc').style.display='block';
+  setTimeout(()=>{calcular(lon,lat,acc,nome,o&&o.tipo==='pico'?o.ele:null);$('calc').style.display='none'},30);
+}
+function calcular(lon,lat,acc,nome,eleConhecida){
+  const chao=Math.max(0,alt(lon,lat),eleConhecida||0), h0=chao+1.7; viewer={lon,lat,h0,acc,nome,kx:111320*Math.cos(lat*rad),ky:110574,zona:zonaDe(lon,lat)};
+  try{localStorage.setItem('mpec-ponto',JSON.stringify({lon,lat,nome:acc==null?nome:null,ele:eleConhecida}))}catch(e){}
+  const N=Math.round(360/PASSO_AZ); horiz=new Float32Array(N); faixas=FAIXAS.map(()=>new Float32Array(N)); perfil=new Float32Array(N*ND);
+  const farD=new Float32Array(N), farLon=new Float32Array(N), farMar=new Uint8Array(N);
+  const curv=DIST.map(d=>d*d/(2*R_TERRA)*(1-K_REFR));
+  for(let k=0;k<N;k++){const az=k*PASSO_AZ*rad,se=Math.sin(az),co=Math.cos(az);let m=-90,b=0,dm=0,zm=-1,lm=0;
+    for(let s=0;s<ND;s++){const d=DIST[s];
+      const lo=lon+se*d/viewer.kx, la=lat+co*d/viewer.ky, z=alt(lo,la);
+      if(z>-1){const a=Math.atan2(z-curv[s]-h0,d)*deg; if(a>m){m=a;dm=d;zm=z;lm=lo}}
+      perfil[k*ND+s]=m;
+      while(b<FAIXAS.length&&d>FAIXAS[b]){faixas[b][k]=m;b++}
+    }
+    for(;b<FAIXAS.length;b++)faixas[b][k]=m; horiz[k]=m; farD[k]=dm; farLon[k]=lm; farMar[k]=zm>-1&&zm<2&&dm>6000?1:0;}
+  // mar visível: trecho mais longo em cada baía
+  mares=[];const runs=[];let i0=-1;for(let k=0;k<=N;k++){const v=k<N&&farMar[k];if(v&&i0<0)i0=k;if(!v&&i0>=0){runs.push([i0,k]);i0=-1}}
+  const porBaia={};for(const[a,b]of runs){if(b-a<15)continue;const km=Math.floor((a+b)/2),nm=farLon[km]<-44.05?'Baía da Ilha Grande':'Baía de Sepetiba';if(!porBaia[nm]||b-a>porBaia[nm][1]-porBaia[nm][0])porBaia[nm]=[a,b]}
+  for(const nm in porBaia){const[a,b]=porBaia[nm],km=Math.floor((a+b)/2);mares.push({mar:1,nome:nm,az:km*PASSO_AZ,ang:horiz[km],dist:farD[km]})}
+  // pontos com nome visíveis
+  alvos=[];
+  for(const o of D.nomes){
+    const p=projTerreno(o.lon,o.lat,o.tipo==='pico'?o.dem+2:(o.tipo==='cidade'||o.tipo==='vila'?15:4)); if(!p||p.dist<200||!p.vis)continue;
+    if(o.tipo==='pico'&&o.nome==='Cume sem nome'&&p.dist>12000)continue;
+    alvos.push(Object.assign({},o,p));
+  }
+  const prio=o=>o.tipo==='pico'&&o.nome!=='Cume sem nome'?0:o.tipo==='mirante'?1:o.tipo==='cidade'?2:o.tipo==='lugar'?3:o.tipo==='vila'?4:5;
+  alvos.sort((a,b)=>prio(a)-prio(b)||(b.ele||0)-(a.ele||0));
+  // linhas sobre o relevo: limite do PEC, ZA e trilhas
+  linhas=[{tipo:'pec',pts:D.limite.map(([lo,la])=>projTerreno(lo,la,3))},{tipo:'za',pts:D.za.map(([lo,la])=>projTerreno(lo,la,3))}];
+  for(const t of D.trilhas)linhas.push({tipo:'trilha',nome:t.n,pts:t.c.map(([lo,la])=>projTerreno(lo,la,2))});
+  const cota=Math.round(chao);
+  $('local').innerHTML=(acc==null?(nome||'Ponto escolhido'):'Sua posição ±'+Math.round(acc)+' m')+' · '+cota+' m'+' <i class="t-'+(viewer.zona==='fora'?'fora':viewer.zona.toLowerCase())+'">'+(viewer.zona==='fora'?'fora':viewer.zona)+'</i>';
+  if(modo!=='camera'){const top=alvos.find(a=>a.tipo==='pico');if(top&&acc==null&&nome){rumo=top.az}}
+}
+// projeta um ponto do terreno: azimute, ângulo e se está visível (usa o perfil já calculado)
+function projTerreno(lon,lat,acima){
+  const e=(lon-viewer.lon)*viewer.kx,n=(lat-viewer.lat)*viewer.ky,dist=Math.hypot(e,n);if(dist>ALCANCE||dist<1)return null;
+  const z=alt(lon,lat);if(z<=-1)return null;
+  const ang=Math.atan2(z+acima-dist*dist/(2*R_TERRA)*(1-K_REFR)-viewer.h0,dist)*deg, az=(Math.atan2(e,n)*deg+360)%360;
+  let vis=true;const lim=dist-Math.max(150,dist*0.01);
+  if(lim>PERTO){let s=0,hi=ND-1;while(s<hi){const m=(s+hi+1)>>1;if(DIST[m]<=lim)s=m;else hi=m-1}
+    const k=Math.round(az/PASSO_AZ)%horiz.length;vis=perfil[k*ND+s]<=ang+0.04}
+  return{az,ang,dist,vis};
+}
+
+/* ======================= projeção ======================= */
+let base;
+function camVirtual(){const h=rumo*rad,p=inclina*rad;
+  const f=[Math.sin(h)*Math.cos(p),Math.cos(h)*Math.cos(p),Math.sin(p)],r=[Math.cos(h),-Math.sin(h),0];
+  const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];
+  base={f,r,u,fpx:(cv.width/2)/Math.tan(fovH/2*rad)};}
+function proj(az,ang){const a=az*rad,e=ang*rad,v=[Math.sin(a)*Math.cos(e),Math.cos(a)*Math.cos(e),Math.sin(e)];
+  const zf=v[0]*base.f[0]+v[1]*base.f[1]+v[2]*base.f[2]; if(zf<=0.05)return null;
+  const xr=v[0]*base.r[0]+v[1]*base.r[1]+v[2]*base.r[2], yu=v[0]*base.u[0]+v[1]*base.u[1]+v[2]*base.u[2];
+  return [cv.width/2+base.fpx*xr/zf, cv.height/2-base.fpx*yu/zf];}
+
+/* ======================= desenho ======================= */
+const PR=Math.min(devicePixelRatio||1,2);
+function tamanho(){cv.width=innerWidth*PR;cv.height=innerHeight*PR}
+addEventListener('resize',tamanho);
+const CORES=['#7fa48d','#5f8c77','#4b7665','#3b6053'];
+const COR={PEC:'#5fe0a0',ZA:'#ffb347',fora:'#c9d6ea',cidade:'#7fc8ff',mirante:'#ffd27a',mar:'#7fc8ff'};
+let caixas=[];
+function desenhar(){
+  requestAnimationFrame(desenhar); if(!horiz)return;
+  if(modo==='camera')camReal(); else camVirtual();
+  const W=cv.width,H=cv.height;cx.clearRect(0,0,W,H);
+  const N=horiz.length, centro=modo==='camera'?rumoAtual:rumo, span=fovH*0.75+10;
+  const k0=Math.floor((centro-span)/PASSO_AZ), k1=Math.ceil((centro+span)/PASSO_AZ);
+  const linha=arr=>{const pts=[];for(let k=k0;k<=k1;k++){const kk=((k%N)+N)%N,p=proj(k*PASSO_AZ,arr[kk]);if(p)pts.push(p)}return pts};
+  if(modo!=='camera'){
+    const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b5b93');g.addColorStop(.55,'#9cc4e4');g.addColorStop(.62,'#dfe9ef');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    for(let b=faixas.length-1;b>=0;b--){const p=linha(faixas[b]);if(p.length<2)continue;cx.beginPath();cx.moveTo(p[0][0],H);p.forEach(q=>cx.lineTo(q[0],q[1]));cx.lineTo(p[p.length-1][0],H);cx.closePath();cx.fillStyle=CORES[faixas.length-1-b];cx.fill()}
+  }
+  for(let b=faixas.length-2;b>=0;b--){const p=linha(faixas[b]);cx.beginPath();p.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));
+    cx.strokeStyle=modo==='camera'?'rgba(255,255,255,.5)':'rgba(255,255,255,.33)';cx.lineWidth=1.3*PR;cx.stroke()}
+  const ph=linha(horiz);cx.beginPath();ph.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));
+  cx.strokeStyle='#fff';cx.lineWidth=2.6*PR;cx.shadowColor='rgba(0,0,0,.6)';cx.shadowBlur=4*PR;cx.stroke();cx.shadowBlur=0;
+  // ZA, PEC e trilhas
+  const esti={za:['#ffb347',2*PR,[6*PR,5*PR]],pec:['#5fe0a0',2.6*PR,[8*PR,5*PR]],trilha:['#ff6b9a',2.2*PR,[]]};
+  for(const L of linhas){if(L.tipo==='trilha'&&!verTrilhas)continue;const[c,w,das]=esti[L.tipo];cx.strokeStyle=c;cx.lineWidth=w;cx.setLineDash(das);cx.beginPath();
+    for(let i=0;i<L.pts.length-1;i++){const a=L.pts[i],b=L.pts[i+1];if(!a||!b||!a.vis||!b.vis||Math.abs(a.az-b.az)>30)continue;
+      if(Math.abs(((a.az-centro+540)%360)-180)>span)continue;const p=proj(a.az,a.ang),q=proj(b.az,b.ang);if(!p||!q)continue;cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1])}
+    cx.stroke()}
+  cx.setLineDash([]);
+  // rótulos
+  caixas=[];const ocup=[];const fonte=12*PR;cx.textBaseline='middle';
+  const tenta=(o,titulo,sub,cor,peq)=>{const p=proj(o.az,o.ang);if(!p||p[0]<-50||p[0]>W+50)return false;
+    const fz=peq?fonte*.85:fonte;cx.font=`800 ${fz}px system-ui`;const wt=cx.measureText(titulo).width;cx.font=`600 ${fz*.85}px system-ui`;const w=Math.max(wt,cx.measureText(sub).width)+14*PR,h=fz*2.5;
+    let y=p[1]-26*PR-h,lv=0;
+    while(ocup.some(r=>!(p[0]+w/2<r[0]||p[0]-w/2>r[2]||y+h<r[1]||y>r[3]))&&lv<6){y-=h+4*PR;lv++}
+    if(lv>=6||y<100*PR)return false; ocup.push([p[0]-w/2,y,p[0]+w/2,y+h]);
+    cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=1.2*PR;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(p[0],y+h);cx.stroke();
+    cx.fillStyle=cor;cx.beginPath();cx.arc(p[0],p[1],3.5*PR,0,7);cx.fill();
+    cx.fillStyle='rgba(15,31,56,.84)';rr(p[0]-w/2,y,w,h,8*PR);cx.fill();
+    cx.fillStyle=cor;cx.fillRect(p[0]-w/2,y+h-3*PR,w,3*PR);
+    cx.textAlign='center';cx.fillStyle='#fff';cx.font=`800 ${fz}px system-ui`;cx.fillText(titulo,p[0],y+h*.36);
+    cx.fillStyle='#c9d6ea';cx.font=`600 ${fz*.85}px system-ui`;cx.fillText(sub,p[0],y+h*.72);
+    caixas.push({o,x0:p[0]-w/2,y0:y,x1:p[0]+w/2,y1:y+h});return true};
+  let n=0;for(const o of alvos){if(n>=20)break;
+    const ic=o.tipo==='pico'?'▲ ':o.tipo==='mirante'?'★ ':o.tipo==='cidade'?'● ':'• ';
+    const sub=(o.tipo==='pico'?fmtM(o.ele)+' · ':'')+fmtKm(o.dist)+(o.tipo==='pico'||o.tipo==='mirante'?' · '+(o.zona==='fora'?'fora':o.zona):'');
+    const cor=o.tipo==='pico'?COR[o.zona]:o.tipo==='mirante'?COR.mirante:COR.cidade;
+    if(tenta(o,ic+o.nome,sub,cor,o.nome==='Cume sem nome'||o.tipo==='vila'))n++;}
+  for(const m of mares)tenta(m,'≈ '+m.nome,'mar · '+fmtKm(m.dist),COR.mar,true);
+  // rosa dos ventos no rodapé
+  cx.textAlign='center';cx.font=`800 ${11*PR}px system-ui`;
+  if(modo!=='camera')for(let a=0;a<360;a+=15){const q=proj(a,inclina);if(!q)continue;const nm=['N','NE','L','SE','S','SO','O','NO'][a/45];
+    if(nm){cx.fillStyle='#fff';cx.fillText(nm,q[0],H-112*PR)}else{cx.fillStyle='rgba(255,255,255,.55)';cx.fillRect(q[0]-.5*PR,H-116*PR,1*PR,7*PR)}}
+  const c=((centro%360)+360)%360;
+  $('rumo').innerHTML=Math.round(c)+'° '+['N','NE','L','SE','S','SO','O','NO'][Math.round(c/45)%8]+'<span>direção</span>';
+}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+
+/* ======================= interação ======================= */
+let arrasto=null, toques=new Map();
+cv.addEventListener('pointerdown',e=>{toques.set(e.pointerId,[e.clientX,e.clientY]);arrasto={x:e.clientX,y:e.clientY,r:rumo,i:inclina,ar:ajusteRumo,ai:ajusteIncl,mov:0,fov:fovH};});
+cv.addEventListener('pointermove',e=>{if(!arrasto)return;toques.set(e.pointerId,[e.clientX,e.clientY]);
+  if(toques.size===2&&modo!=='camera'){const[p1,p2]=[...toques.values()],d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]);if(!arrasto.d0)arrasto.d0=d;fovH=Math.max(12,Math.min(110,arrasto.fov*arrasto.d0/d));arrasto.mov=99;return}
+  const dx=e.clientX-arrasto.x,dy=e.clientY-arrasto.y;arrasto.mov=Math.max(arrasto.mov,Math.hypot(dx,dy));
+  const gpp=fovH/innerWidth;
+  if(modo==='camera'){ajusteRumo=arrasto.ar-dx*gpp;ajusteIncl=arrasto.ai+dy*gpp}
+  else{rumo=arrasto.r-dx*gpp;inclina=Math.max(-30,Math.min(25,arrasto.i+dy*gpp))}
+  $('dica').style.opacity=0;});
+cv.addEventListener('pointerup',e=>{toques.delete(e.pointerId);if(toques.size)return;if(arrasto&&arrasto.mov<8)tocar(e.clientX*PR,e.clientY*PR);
+  if(modo==='camera'){try{localStorage.setItem('mpec-aj-r',ajusteRumo);localStorage.setItem('mpec-aj-i',ajusteIncl)}catch(_){}}arrasto=null;});
+cv.addEventListener('pointercancel',e=>{toques.delete(e.pointerId);arrasto=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();fovH=Math.max(12,Math.min(110,fovH*(e.deltaY>0?1.08:.92)))},{passive:false});
+function tocar(x,y){const c=caixas.find(c=>x>=c.x0&&x<=c.x1&&y>=c.y0&&y<=c.y1);if(!c)return fecharFicha();abrirAlvo(c.o)}
+function abrirAlvo(o){
+  if(o.mar){abrirFicha('≈ '+o.nome,`Mar a ${fmtKm(o.dist)} na direção ${DIRS[Math.round(o.az/45)%8]}. Os rios que nascem nas serras do PEC desaguam nesta baía.`);return}
+  const dir=DIRS[Math.round(o.az/45)%8];
+  let t=(o.zona?TAG[o.zona]:'')+(o.tipo==='pico'?`${fmtM(o.ele)} de altitude · `:'')+(o.dist!=null?`${fmtKm(o.dist)} a ${dir}`:'');
+  if(o.zona&&o.tipo!=='cidade'&&o.tipo!=='vila')t+=` · ${ZTXT[o.zona]}`;
+  if(o.dist!=null&&o.vis===false)t+=' · <b style="display:inline;font-size:13px">escondido atrás do relevo</b> daqui';
+  abrirFicha((o.tipo==='pico'?'▲ ':o.tipo==='mirante'?'★ ':'')+o.nome,t,o);
+}
+function abrirFicha(t,x,o){$('fNome').textContent=t;$('fTxt').innerHTML=x;$('ficha').style.display='block';
+  const b=$('fIr');if(o&&o.lon){b.style.display='';b.onclick=()=>{fecharFicha();irPara(o)}}else b.style.display='none'}
+function fecharFicha(){$('ficha').style.display='none'}
+function irPara(o){segueGps=false;if(modo==='camera')sairCamera();posicionar(o.lon,o.lat,null,o.nome,o);aviso('Vista a partir de '+o.nome+'.')}
+$('bTr').onclick=()=>{verTrilhas=!verTrilhas;$('bTr').classList.toggle('on',verTrilhas);$('legTr').style.display=verTrilhas?'':'none';try{localStorage.setItem('mpec-tr',verTrilhas?'1':'0')}catch(_){}};
+
+/* ======================= listas ======================= */
+let filtro={PEC:true,ZA:true,fora:true};
+function abrirPainel(qual){
+  fecharFicha();$('painel').classList.add('aberto');
+  const fil=$('pFil');fil.innerHTML='';
+  ['PEC','ZA','fora'].forEach(z=>{const l=document.createElement('label');l.innerHTML=`<input type="checkbox" ${filtro[z]?'checked':''}> ${z==='PEC'?'Parque (PEC)':z==='ZA'?'Zona de amortecimento':'Fora'}`;
+    l.querySelector('input').onchange=e=>{filtro[z]=e.target.checked;lista()};fil.appendChild(l)});
+  const lista=()=>{const ul=$('pLista');ul.innerHTML='';
+    let itens=D.nomes.filter(o=>o.nome!=='Cume sem nome'&&filtro[o.zona]);
+    if(qual==='de'){$('pTit').firstChild.textContent='Ver a vista de…';itens=itens.filter(o=>o.tipo!=='cidade'||true).sort((a,b)=>(a.tipo==='mirante'?0:1)-(b.tipo==='mirante'?0:1)||(b.ele||0)-(a.ele||0))}
+    else{$('pTit').firstChild.textContent='Picos e lugares';itens=itens.slice().sort((a,b)=>(b.tipo==='pico')-(a.tipo==='pico')||(b.ele||0)-(a.ele||0))}
+    for(const o of itens){const li=document.createElement('li');const p=viewer&&projTerreno(o.lon,o.lat,o.tipo==='pico'?o.dem+2:4);
+      const ic=o.tipo==='pico'?'▲':o.tipo==='mirante'?'★':o.tipo==='cidade'?'●':'•';
+      li.innerHTML=`<span style="font-size:16px">${ic}</span><div>${o.nome}<small>${TAG[o.zona]}${p?fmtKm(p.dist)+(p.vis?' · visível daqui':' · escondido'):''}</small></div><span class="alt">${o.tipo==='pico'?fmtM(o.ele):''}</span>`;
+      li.onclick=()=>{fecharPainel();if(qual==='de')irPara(o);else{const q=p?Object.assign({},o,p):o;if(p&&modo!=='camera'){rumo=p.az;inclina=Math.max(-20,Math.min(15,p.ang))}abrirAlvo(q)}};
+      ul.appendChild(li)}};
+  lista();
+}
+function fecharPainel(){$('painel').classList.remove('aberto')}
+$('bDe').onclick=()=>abrirPainel('de');
+$('bLista').onclick=()=>abrirPainel('picos');
+
+/* ======================= GPS ======================= */
+let watch=null;
+$('bGps').onclick=()=>{
+  if(!navigator.geolocation)return aviso('Este aparelho não informa a localização.');
+  aviso('Procurando sua posição…');
+  navigator.geolocation.getCurrentPosition(p=>usarPos(p,true),()=>aviso('Não consegui a localização. Confira se o GPS está ligado.'),{enableHighAccuracy:true,timeout:20000,maximumAge:30000});
+};
+function usarPos(p,primeira){const{longitude:lo,latitude:la,accuracy:ac}=p.coords;
+  if(!D||!dentroDEM(lo,la)){if(primeira)aviso('Você está fora da região do PEC e da zona de amortecimento. Escolha um ponto em “Ver de…”.');return}
+  if(!primeira&&viewer&&Math.hypot((lo-viewer.lon)*viewer.kx,(la-viewer.lat)*viewer.ky)<80)return;
+  segueGps=true;posicionar(lo,la,ac);
+  if(primeira)aviso('Vista calculada de onde você está ('+ZTXT[zonaDe(lo,la)]+').');
+  if(!watch)watch=navigator.geolocation.watchPosition(q=>{if(segueGps)usarPos(q,false)},()=>{},{enableHighAccuracy:true,maximumAge:10000});
+}
+function aviso(t){const d=$('dica');d.textContent=t;d.style.opacity=1;clearTimeout(aviso.t);aviso.t=setTimeout(()=>d.style.opacity=0,5000)}
+
+/* ======================= câmera + bússola ======================= */
+let ori=null, rumoAtual=180, heading=null;
+$('bCam').onclick=async()=>{
+  if(modo==='camera'){sairCamera();return}
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')throw new Error('sensores')}
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    video.srcObject=s;video.style.display='block';await video.play();
+  }catch(e){aviso('Não foi possível abrir a câmera e a bússola. Use a vista panorâmica arrastando a tela.');return}
+  const ev='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';
+  addEventListener(ev,e=>{ori=e},true);
+  modo='camera';$('bCam').textContent='🗺 Panorama';$('bAjuste').style.display='';
+  aviso('Aponte para as montanhas. Se a linha branca não encaixar no horizonte, arraste a tela para os lados ou para cima.');
+  if(!segueGps)$('bGps').click();
+};
+$('bAjuste').onclick=()=>{ajusteRumo=0;ajusteIncl=0;try{localStorage.removeItem('mpec-aj-r');localStorage.removeItem('mpec-aj-i')}catch(_){}aviso('Ajuste zerado.')};
+function sairCamera(){modo='panorama';const s=video.srcObject;if(s)s.getTracks().forEach(t=>t.stop());video.style.display='none';
+  $('bCam').textContent='📷 Câmera';$('bAjuste').style.display='none';rumo=rumoAtual;inclina=-2;fovH=50}
+function camReal(){
+  if(!ori||ori.alpha==null){camVirtual();return}
+  const a=ori.alpha*rad,b=ori.beta*rad,g=ori.gamma*rad,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
+  const M=[[ca*cg-sa*sb*sg,-cb*sa,ca*sg+cg*sa*sb],[cg*sa+ca*sb*sg,ca*cb,sa*sg-ca*cg*sb],[-cb*sg,sb,cb*cg]];
+  const mul=v=>[M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2],M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2],M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2]];
+  let ang=(screen.orientation&&screen.orientation.angle)||window.orientation||0; ang*=rad;
+  const rx=[Math.cos(ang),-Math.sin(ang),0], uy=[Math.sin(ang),Math.cos(ang),0];
+  let f=mul([0,0,-1]),r=mul(rx),u=mul(uy);
+  let hCalc=(Math.atan2(f[0],f[1])*deg+360)%360, hAlvo=hCalc;
+  if(ori.webkitCompassHeading!=null)hAlvo=ori.webkitCompassHeading+DECLINACAO;
+  else if(ori.absolute)hAlvo=hCalc+DECLINACAO;
+  hAlvo+=ajusteRumo;
+  if(heading==null)heading=hAlvo; let dh=((hAlvo-heading+540)%360)-180; heading+=dh*0.25;
+  const rot=(heading-hCalc)*rad, cr=Math.cos(rot),sr=Math.sin(rot);
+  const gira=v=>[v[0]*cr+v[1]*sr,-v[0]*sr+v[1]*cr,v[2]];
+  f=gira(f);r=gira(r);u=gira(u);
+  if(ajusteIncl){const t=ajusteIncl*rad,ct=Math.cos(t),st=Math.sin(t);const f2=f.map((x,i)=>x*ct+u[i]*st),u2=u.map((x,i)=>u[i]*ct-f[i]*st);f=f2;u=u2}
+  const vw=video.videoWidth||1080,vh=video.videoHeight||1920,W=cv.width,H=cv.height,s=Math.max(W/vw,H/vh);
+  const longo=66*rad, tanL=Math.tan(longo/2), tanC=tanL*Math.min(vw,vh)/Math.max(vw,vh);
+  const tanX=(vw>=vh?tanL:tanC)*(W/(vw*s));
+  fovH=2*Math.atan(tanX)*deg; base={f,r,u,fpx:(W/2)/tanX}; rumoAtual=((heading%360)+360)%360;
+}
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
