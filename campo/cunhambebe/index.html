@@ -291,7 +291,7 @@ textarea{min-height:64px;resize:vertical}
   <div id="mapaTopo"><b>Toque no mapa onde a foto foi feita</b><button class="btn peq claro" style="width:auto;margin:0" onclick="alternarTrilhas()" id="btTrilhas">Trilhas ✓</button><button class="btn peq claro" style="width:auto;margin:0" onclick="trocarCamada()" id="btCamada">Satélite</button></div>
   <div id="mapa"></div>
   <div id="mapaRodape"><div id="mapaInfo">Nenhum ponto marcado.</div>
-    <div style="display:flex;gap:8px;width:100%"><input id="mapaCoord" placeholder="Ou digite: -22.90988, -43.95374" inputmode="text" autocomplete="off" style="font-size:15px;padding:10px;flex:1"><button class="btn peq claro" style="width:auto;margin:0" onclick="irCoord()">Ir</button></div>
+    <div style="display:flex;gap:8px;width:100%"><input id="mapaCoord" placeholder="Digite as coordenadas (qualquer formato)" inputmode="text" autocomplete="off" style="font-size:15px;padding:10px;flex:1"><button class="btn peq claro" style="width:auto;margin:0" onclick="irCoord()">Ir</button></div>
     <button class="btn claro" onclick="fecharMapa(null)">Cancelar</button><button class="btn verde" id="btUsarPonto" disabled onclick="fecharMapa(pontoMapa)">Usar este ponto</button></div>
 </div></div>
 
@@ -314,7 +314,7 @@ window.addEventListener('unhandledrejection',function(e){__mostraErro('Promessa:
 <script src="especies-base.js"></script>
 <script>
 // O endereço do Apps Script fica em config.js. A senha de acesso NÃO fica no código: cada pessoa digita a do parque.
-const VERSAO='v8.1';
+const VERSAO='v8.2';
 const TESTE=new URLSearchParams(location.search).has('teste');
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -724,7 +724,7 @@ function carregarLeaflet(){return new Promise((ok,erro)=>{if(window.L)return ok(
   const l=document.createElement('link');l.rel='stylesheet';l.href='leaflet/leaflet.css';document.head.appendChild(l);
   const s=document.createElement('script');s.src='leaflet/leaflet.js';s.onload=ok;s.onerror=()=>erro(new Error('não consegui carregar o mapa'));document.head.appendChild(s)})}
 async function abrirMapa(){try{await carregarLeaflet()}catch(e){toast('O mapa precisa de internet');return null}
-  $('mapaVeu').classList.add('on');pontoMapa=null;$('btUsarPonto').disabled=true;$('mapaInfo').textContent='Toque (ou clique) no mapa para marcar o ponto, ou digite as coordenadas.';$('mapaCoord').value='';
+  $('mapaVeu').classList.add('on');pontoMapa=null;$('btUsarPonto').disabled=true;$('mapaInfo').innerHTML='Toque (ou clique) no mapa para marcar o ponto, ou digite as coordenadas.<br><span style="color:#6b6f76;font-size:12px">Aceito: -22.90988, -43.95374 · 22°54\'35.6"S 43°57\'13.5"W · UTM 23K 607297 7466075 · link do Google Maps</span>';$('mapaCoord').value='';
   if(!mapa){mapa=L.map('mapa',{zoomControl:true});
     camadas={rua:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),
       sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
@@ -739,12 +739,57 @@ async function abrirMapa(){try{await carregarLeaflet()}catch(e){toast('O mapa pr
   setTimeout(()=>{mapa.invalidateSize();const c=(atual&&atual.p)||locManual||pos;if(c){mapa.setView([c.lat,c.lon],15);if(marcador)marcador.setLatLng([c.lat,c.lon]);else marcador=L.marker([c.lat,c.lon]).addTo(mapa)}},60);
   return new Promise(ok=>{resolverMapa=ok})}
 function alternarTrilhas(){if(!mapa||!camTrilhas)return;trilhasOn=!trilhasOn;if(trilhasOn)camTrilhas.addTo(mapa);else mapa.removeLayer(camTrilhas);$('btTrilhas').textContent=trilhasOn?'Trilhas ✓':'Trilhas'}
-// coordenadas digitadas: aceita ponto ou vírgula decimal ("-22.90988, -43.95374" ou "-22,90988 -43,95374")
-function irCoord(){const n=($('mapaCoord').value.match(/-?\d+(?:[.,]\d+)?/g)||[]).map(x=>parseFloat(x.replace(',','.')));
-  if(n.length<2||Math.abs(n[0])>90||Math.abs(n[1])>180){toast('Escreva latitude e longitude em graus decimais, ex.: -22.90988, -43.95374',4200);return}
-  const ll=L.latLng(n[0],n[1]);pontoMapa={lat:n[0],lon:n[1],acc:null,alt:null};
+// ---------- leitor de coordenadas: decimal, graus-minutos-segundos, graus-minutos decimais, UTM, links/URIs de mapas ----------
+function utmParaLatLon(zona,E,N,sul){const a=6378137,f=1/298.257223563,k0=.9996,e2=f*(2-f),ep2=e2/(1-e2);
+  const x=E-500000,y=sul?N-1e7:N,M=y/k0,mu=M/(a*(1-e2/4-3*e2*e2/64-5*e2*e2*e2/256)),e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2));
+  const fp=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
+  const s=Math.sin(fp),c=Math.cos(fp),t=Math.tan(fp),N1=a/Math.sqrt(1-e2*s*s),T1=t*t,C1=ep2*c*c,R1=a*(1-e2)/Math.pow(1-e2*s*s,1.5),D=x/(N1*k0);
+  const lat=fp-(N1*t/R1)*(D*D/2-(5+3*T1+10*C1-4*C1*C1-9*ep2)*D**4/24+(61+90*T1+298*C1+45*T1*T1-252*ep2-3*C1*C1)*D**6/720);
+  const lon=(D-(1+2*T1+C1)*D**3/6+(5-2*C1+28*T1-3*C1*C1+8*ep2+24*T1*T1)*D**5/120)/c;
+  return {lat:lat*180/Math.PI,lon:(zona*6-183)+lon*180/Math.PI}}
+function lerCoordenadas(txt){
+  let t=String(txt||'').trim();if(!t)return null;
+  try{t=decodeURIComponent(t)}catch(e){}
+  // links e URIs de mapas (Google Maps, geo:, OpenStreetMap)
+  let m=t.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/)||t.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/)||t.match(/[?&](?:q|ll|query|center)=(-?\d+(?:\.\d+)?)[,+ ]+(-?\d+(?:\.\d+)?)/i)||t.match(/geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/i)||t.match(/mlat=(-?\d+(?:\.\d+)?).*?mlon=(-?\d+(?:\.\d+)?)/i);
+  if(m){const r={lat:+m[1],lon:+m[2],como:'link de mapa'};return ok(r)?r:null}
+  t=t.replace(/[′’‘`´]/g,"'").replace(/[″”“]/g,'"').replace(/''/g,'"').replace(/[º˚°]/g,'°').replace(/−|–|—/g,'-');
+  const num=/[+-]?\d+(?:[.,]\d+)?/g,toks=[...t.matchAll(num)].map(x=>({v:parseFloat(x[0].replace(',','.')),i:x.index,raw:x[0]}));
+  if(toks.length<2)return null;
+  // UTM: dois números grandes (leste ~6 dígitos, norte ~7 dígitos)
+  const grandes=toks.filter(x=>Math.abs(x.v)>=10000);
+  if(grandes.length>=2){let [e,n]=[grandes[0].v,grandes[1].v];if(e>1e6&&n<1e6)[e,n]=[n,e];
+    const zm=t.match(/(?:zona|zone|fuso|utm)?\s*(?<![\d.,])(\d{1,2})(?![\d.,])\s*([A-Za-z])?(?=[\s,;:]*(?:[EeLl]\s*[:=]?\s*)?\d{5,})/i);
+    const zona=zm&&+zm[1]>=1&&+zm[1]<=60?+zm[1]:23,L=zm&&zm[2]?zm[2].toUpperCase():'';
+    const sul=!L||/[C-MS]/.test(L);   // sem letra: hemisfério sul (Brasil); N e P–X: norte
+    if(e<100000||e>900000||n<0||n>1e7)return null;
+    const r=utmParaLatLon(zona,e,n,sul);r.como='UTM '+zona+(sul?' (sul)':' (norte)');return ok(r)?r:null}
+  if(toks.length>6||![2,3,4,6].includes(toks.length)&&toks.length!==5)return null;
+  // letras de hemisfério: N S E W (L = leste, O = oeste)
+  const letras=[...t.matchAll(/(?<![A-Za-z])([NSEWLO])(?![A-Za-z])/gi)].map(x=>({l:x[1].toUpperCase(),i:x.index}));
+  const nPar=toks.length/2;if(nPar!==Math.floor(nPar))return null;
+  const A=toks.slice(0,nPar),B=toks.slice(nPar),corta=B[0].i;
+  const prefixo=letras.length&&letras[0].i<toks[0].i;
+  const dono=l=>{ if(letras.length>=2)return letras.indexOf(l)===0?0:1;
+    return prefixo?(l.i<toks[0].i?0:1):(l.i<corta?0:1)};
+  const sinal=[1,1],hem=[null,null];
+  letras.slice(0,2).forEach(l=>{const d=dono(l);hem[d]=/[NS]/.test(l.l)?'lat':'lon';if(/[SWO]/.test(l.l))sinal[d]=-1});
+  const val=g=>{const [d,mi,se]=g.map(x=>x.v);if(g.length>1&&(mi<0||mi>=60))return NaN;if(g.length>2&&(se<0||se>=60))return NaN;
+    const neg=g[0].raw.trim().startsWith('-');return (neg?-1:1)*(Math.abs(d)+(mi||0)/60+(se||0)/3600)};
+  let a=val(A),b=val(B);if(isNaN(a)||isNaN(b))return null;
+  a*=sinal[0];b*=sinal[1];
+  let lat=a,lon=b;
+  if(hem[0]==='lon'||hem[1]==='lat'){lat=b;lon=a}
+  else if(!hem[0]&&!hem[1]){const br=(x,y)=>x>=-34&&x<=6&&y>=-74&&y<=-34;   // sem letras: se só a ordem inversa cai no Brasil, usa ela
+    if((Math.abs(a)>90&&Math.abs(b)<=90)||(!br(a,b)&&br(b,a))){lat=b;lon=a}}
+  const r={lat,lon,como:nPar===1?'graus decimais':nPar===2?'graus e minutos':'graus, minutos e segundos'};
+  return ok(r)?r:null;
+  function ok(r){return isFinite(r.lat)&&isFinite(r.lon)&&Math.abs(r.lat)<=90&&Math.abs(r.lon)<=180}}
+function irCoord(){const r=lerCoordenadas($('mapaCoord').value);
+  if(!r){toast('Não entendi as coordenadas. Aceito graus decimais, graus-minutos-segundos, UTM ou link do Google Maps.',5000);return}
+  const ll=L.latLng(r.lat,r.lon);pontoMapa={lat:r.lat,lon:r.lon,acc:null,alt:null};
   if(marcador)marcador.setLatLng(ll);else marcador=L.marker(ll).addTo(mapa);mapa.setView(ll,16);
-  $('mapaInfo').innerHTML='📍 '+fmtCoord(pontoMapa)+' · <b>'+NOME_SIT[situacao(pontoMapa)]+'</b>';$('btUsarPonto').disabled=false}
+  $('mapaInfo').innerHTML='📍 '+fmtCoord(pontoMapa)+' · <b>'+NOME_SIT[situacao(pontoMapa)]+'</b><br><span style="color:#6b6f76">lido como '+esc(r.como)+'</span>';$('btUsarPonto').disabled=false}
 $('mapaCoord').addEventListener('keydown',e=>{if(e.key==='Enter')irCoord()});
 function trocarCamada(){if(!mapa)return;camadaSat=!camadaSat;if(camadaSat){mapa.removeLayer(camadas.rua);camadas.sat.addTo(mapa)}else{mapa.removeLayer(camadas.sat);camadas.rua.addTo(mapa)}$('btCamada').textContent=camadaSat?'Mapa':'Satélite'}
 function fecharMapa(pt){$('mapaVeu').classList.remove('on');const r=resolverMapa;resolverMapa=null;if(r)r(pt)}
