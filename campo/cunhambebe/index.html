@@ -36,7 +36,7 @@ textarea{min-height:64px;resize:vertical}
 .chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;background:#e6e9ef;color:var(--azul)}
 .chip.PEC{background:#dff3e9;color:#0f6b43}.chip.ZA{background:#fbecd6;color:#8a5507}.chip.FORA{background:#f6dcd9;color:#8e2a1f}
 .selo{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:10px;color:#fff;margin-left:4px;vertical-align:middle;font-style:normal}
-.selo.amea{background:var(--verm)}.selo.exo{background:var(--roxo)}.selo.pec{background:#dff3e9;color:#0f6b43}
+.selo.gen{background:#e6e9ef;color:var(--azul)}.selo.amea{background:var(--verm)}.selo.exo{background:var(--roxo)}.selo.pec{background:#dff3e9;color:#0f6b43}
 .fila{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .lista .item{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #eee;cursor:pointer}
 .lista .item:first-child{border-top:0}
@@ -79,6 +79,7 @@ textarea{min-height:64px;resize:vertical}
 .atividades{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .atividades button{border:1.5px solid #dfe3ea;background:#fff;border-radius:12px;padding:12px 8px;font-size:14.5px;font-weight:700;color:#1d2330;cursor:pointer;font-family:inherit;text-align:left;line-height:1.25}
 .atividades button span{font-size:22px;display:block;margin-bottom:4px}
+.atividades button.largo{grid-column:1/-1}
 .atividades button.on{border-color:var(--azul);background:#e8eef7;box-shadow:inset 0 0 0 1.5px var(--azul)}
 #pizza .graf{display:flex;align-items:center;gap:16px}
 #pizza svg{flex:none;width:132px;height:132px}
@@ -113,6 +114,18 @@ textarea{min-height:64px;resize:vertical}
   <button id="btConfig" onclick="ir('config')" aria-label="Configurações" style="display:none">⚙︎</button>
 </header>
 <main>
+
+<!-- SENHA DE ACESSO -->
+<section class="tela" id="t-senha">
+  <div class="card">
+    <h2>Acesso ao app</h2>
+    <p class="mudo">Digite a senha de acesso fornecida pelo parque. Você só precisa fazer isso uma vez neste aparelho (com internet).</p>
+    <label for="sSenha">Senha</label>
+    <input id="sSenha" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Senha do parque">
+    <div class="aviso" id="sMsg" style="display:none"></div>
+    <button class="btn" id="btSenha" onclick="entrarSenha()">Entrar</button>
+  </div>
+</section>
 
 <!-- CADASTRO -->
 <section class="tela" id="t-cadastro">
@@ -157,9 +170,10 @@ textarea{min-height:64px;resize:vertical}
   <div class="card">
     <div class="passo">Monitoramento da Biodiversidade · Passo 1 de 2</div>
     <h2>Qual é a espécie provável?</h2>
-    <input id="eNome" placeholder="Nome científico ou popular" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false">
+    <input id="eNome" placeholder="Nome científico, popular ou só o gênero" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false">
     <div id="sugLista"></div>
     <div id="eInfo"></div>
+    <p class="mudo" style="margin:8px 2px 0">Não sabe a espécie? Digite só o gênero (ex.: <i>Tangara</i>) e escolha “<i>Tangara</i> sp.”.</p>
     <button class="btnNaoSei" onclick="abrirTaxon()">Não sei a espécie → escolher o grupo (fauna, flora, funga…)</button>
     <label class="check"><input type="checkbox" id="eExo"> Espécie exótica</label>
     <label for="eObs">Observação <span style="font-weight:400;color:#888">(opcional)</span></label>
@@ -192,6 +206,8 @@ textarea{min-height:64px;resize:vertical}
     <div class="passo">Registro de Atividade · Passo 1 de 2</div>
     <h2>Qual atividade?</h2>
     <div class="atividades" id="aTipos"></div>
+    <div id="aOutroBox" style="display:none"><label for="aOutro">Especifique a atividade</label>
+    <input id="aOutro" placeholder="Ex.: Instalação de placa, apoio a pesquisa…"></div>
     <label for="aDesc">Descrição curta</label>
     <input id="aDesc" placeholder="Ex.: Palestra na Escola Municipal X">
     <label for="aPart">Participantes <span style="font-weight:400;color:#888">(opcional, nº de pessoas)</span></label>
@@ -208,10 +224,13 @@ textarea{min-height:64px;resize:vertical}
     <div class="passo" id="fPasso">Passo 2 de 2</div>
     <h2 id="fTit"></h2>
     <div class="gps" id="gpsBox2"><div class="bola"></div><div><b id="gpsTit2"></b><span id="gpsSub2"></span></div></div>
+    <div id="tipoRegBox" style="display:none"><label style="margin-top:4px">Tipo de registro</label>
+      <div class="atividades" id="rTipos"></div></div>
     <div class="aviso" id="fAviso" style="display:none"></div>
-    <button class="btn verde cel-so" onclick="$('arq').click()" style="font-size:19px;padding:18px">📷 Tirar foto</button>
-    <button class="btn" id="btArquivo" onclick="$('arqGaleria').click()">🖼️ <span class="cel-si">Escolher foto da galeria</span><span class="pc-si">Escolher foto do computador</span></button>
+    <button class="btn verde cel-so" onclick="pedirFoto(false)" style="font-size:19px;padding:18px">📷 Tirar foto</button>
+    <button class="btn" id="btArquivo" onclick="pedirFoto(true)">🖼️ <span class="cel-si">Escolher foto da galeria</span><span class="pc-si">Escolher foto do computador</span></button>
     <button class="btn claro" onclick="marcarNoMapa()">🗺️ Marcar o local no mapa</button>
+    <button class="btn claro" id="btSemFoto" style="display:none;border:1.5px dashed var(--azul)" onclick="atividadeSemFoto()">🏛️ Atividade sem registro fotográfico<br><span style="font-weight:500;font-size:13px">usa o logo do parque no lugar da foto</span></button>
     <p class="mudo" id="fLocInfo" style="margin:8px 2px 0"></p>
     <button class="btn claro peq" onclick="voltarDaFoto()">Voltar</button>
     <input type="file" id="arq" accept="image/*" capture="environment" hidden onchange="fotoTirada(this,false)">
@@ -247,6 +266,7 @@ textarea{min-height:64px;resize:vertical}
     <h2>Configurações</h2>
     <p class="mudo" id="cfgUser"></p>
     <button class="btn claro" onclick="trocarUsuario()">Trocar usuário</button>
+    <button class="btn claro" onclick="trocarSenha()">Digitar outra senha de acesso</button>
   </div>
   <div class="card cel-so" id="instalar" style="display:none">
     <h2 style="font-size:16px;margin:0">📲 Instalar no celular (uso sem internet)</h2>
@@ -260,17 +280,18 @@ textarea{min-height:64px;resize:vertical}
 <!-- janela: mais fotos da atividade -->
 <div class="veu" id="maisVeu"><div class="janela">
   <h2 id="maisTit">Registro guardado ✓</h2>
-  <p class="mudo" style="margin-top:-4px">Quer tirar mais fotos desta mesma atividade? Não precisa descrever de novo.</p>
+  <p class="mudo" style="margin-top:-4px" id="maisTxt">Quer tirar mais fotos desta mesma atividade? Não precisa descrever de novo.</p>
   <button class="btn verde cel-so" onclick="maisFoto(false)">📷 Tirar mais uma foto</button>
   <button class="btn" onclick="maisFoto(true)">🖼️ Escolher mais uma foto <span class="cel-si">da galeria</span><span class="pc-si">do computador</span></button>
-  <button class="btn claro" onclick="encerrarAtividade()">Concluir atividade</button>
+  <button class="btn claro" onclick="encerrarAtividade()">Concluir registro</button>
 </div></div>
 
 <!-- janela: mapa -->
 <div class="veu" id="mapaVeu"><div id="mapaBox">
-  <div id="mapaTopo"><b>Toque no mapa onde a foto foi feita</b><button class="btn peq claro" style="width:auto;margin:0" onclick="trocarCamada()" id="btCamada">Satélite</button></div>
+  <div id="mapaTopo"><b>Toque no mapa onde a foto foi feita</b><button class="btn peq claro" style="width:auto;margin:0" onclick="alternarTrilhas()" id="btTrilhas">Trilhas ✓</button><button class="btn peq claro" style="width:auto;margin:0" onclick="trocarCamada()" id="btCamada">Satélite</button></div>
   <div id="mapa"></div>
   <div id="mapaRodape"><div id="mapaInfo">Nenhum ponto marcado.</div>
+    <div style="display:flex;gap:8px;width:100%"><input id="mapaCoord" placeholder="Ou digite: -22.90988, -43.95374" inputmode="text" autocomplete="off" style="font-size:15px;padding:10px;flex:1"><button class="btn peq claro" style="width:auto;margin:0" onclick="irCoord()">Ir</button></div>
     <button class="btn claro" onclick="fecharMapa(null)">Cancelar</button><button class="btn verde" id="btUsarPonto" disabled onclick="fecharMapa(pontoMapa)">Usar este ponto</button></div>
 </div></div>
 
@@ -287,13 +308,13 @@ function __mostraErro(m){window.__erros.push(m);var d=document.getElementById('e
 window.addEventListener('error',function(e){if(e.target&&e.target!==window&&e.target.tagName)return;__mostraErro((e.message||'erro')+' ['+(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+']')},true);
 window.addEventListener('unhandledrejection',function(e){__mostraErro('Promessa: '+((e.reason&&(e.reason.message||e.reason.name))||e.reason))});
 </script>
+<script src="config.js"></script>
 <script src="limites-pec.js"></script>
+<script src="trilhas-pec.js"></script>
 <script src="especies-base.js"></script>
 <script>
-// ===== Endereço do Apps Script (preencher após implantar) =====
-const ENDPOINT_PADRAO='https://script.google.com/macros/s/AKfycbx1mmAX47pph4Rsr_FMnxGHRBgUgfw9-eaKotA09TH07EnmqMuD7PlTED_EAJygOtlI6Q/exec';
-const VERSAO='v7.2';
-const CHAVE='PEC-REGISTRO-2026'; // igual à do Apps Script
+// O endereço do Apps Script fica em config.js. A senha de acesso NÃO fica no código: cada pessoa digita a do parque.
+const VERSAO='v8.1';
 const TESTE=new URLSearchParams(location.search).has('teste');
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -304,7 +325,11 @@ if(MODO_PC)document.body.classList.add('pc');
 
 // ---------- armazenamento ----------
 let usuario=null; try{usuario=JSON.parse(localStorage.getItem('rc-pec-usuario'))}catch(e){}
-const endpoint=()=>localStorage.getItem('rc-pec-url')||ENDPOINT_PADRAO;
+let senha=localStorage.getItem('rc-pec-senha')||'';
+const endpoint=()=>localStorage.getItem('rc-pec-url')||(typeof CONFIG!=='undefined'&&CONFIG.ENDPOINT)||'';
+// conversa com o Apps Script (POST em texto simples, sem pré-voo)
+async function chamar(obj,ms){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms||15000);
+  try{const r=await fetch(endpoint(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(obj),signal:ctl.signal});return await r.json()}finally{clearTimeout(tm)}}
 let db;
 function abrirDB(){return new Promise((ok,erro)=>{const tm=setTimeout(()=>erro(new Error('o banco não respondeu em 6 s')),6000);const r=indexedDB.open('registro-campo-pec',1);r.onblocked=()=>erro(new Error('banco bloqueado por outra aba'));
   r.onupgradeneeded=()=>r.result.createObjectStore('reg',{keyPath:'id'});
@@ -318,6 +343,8 @@ const gravar=r=>tx('readwrite',s=>s.put(r));
 const LISTA=ESP.map(([e,i,p,m])=>{const fm=FAM[i],mm=(m||'').split('|'),ori=mm[0]||'',fl=mm[1]||'';
   const cat=(fl.match(/CR|EN|VU/)||[''])[0];
   return {e,reino:fm[0],grupo:fm[1],ordem:fm[2],fam:fm[3],gen:e.split(' ')[0],p:p||'',o:ori,pec:fl.includes('p'),exo:fl.includes('x'),cat,k:semAc(e),kp:semAc(p),kf:semAc(fm[3])}});
+const GENEROS=new Map();
+for(const x of LISTA){let g=GENEROS.get(x.gen);if(!g){g={isG:true,gen:x.gen,k:semAc(x.gen),reino:x.reino,grupo:x.grupo,ordem:x.ordem,fam:x.fam,n:0,pec:false};GENEROS.set(x.gen,g)}g.n++;if(x.pec)g.pec=true}
 const POR_NOME=new Map(LISTA.map(x=>[x.k,x]));
 const info=n=>POR_NOME.get(semAc(n));
 const popEsp=n=>{const x=info(n);return x&&x.p&&x.o!=='g'?x.p:''};
@@ -384,10 +411,8 @@ const fmtCoord=p=>p.lat.toFixed(5)+', '+p.lon.toFixed(5);
 const pad=n=>String(n).padStart(2,'0');
 function fmtData(d){return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
 
-// ---------- número de tombo: iniciais do nome + iniciais do cargo + sequência (ex.: LCNGP00001) ----------
-const LIGA=new Set(['da','de','do','das','dos','e','di','du','del','van','von','la','le']);
-const iniciais=t=>String(t||'').replace(/\(.*?\)/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[\s\-\/.]+/).filter(p=>p&&!LIGA.has(p.toLowerCase())).map(p=>p[0].toUpperCase()).join('').replace(/[^A-Z0-9]/g,'');
-const prefixoTombo=()=>iniciais(usuario.nome)+iniciais(usuario.cargo);
+// ---------- número de tombo: 3 primeiras letras do nome + sequência de 5 dígitos (ex.: LAU00001) ----------
+const prefixoTombo=()=>String(usuario.nome||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,3).padEnd(3,'X');
 async function proximoTombo(){const pre=prefixoTombo();let n=0;try{n=+localStorage.getItem('rc-pec-tombo-'+pre)||0}catch(e){}
   for(const r of await todos()){const m=String(r.tombo||'').match(/^(.*?)(\d{4,})$/);if(m&&m[1]===pre)n=Math.max(n,+m[2])}
   return pre+String(n+1).padStart(5,'0')}
@@ -396,10 +421,9 @@ function usarTombo(t){const m=String(t).match(/^(.*?)(\d{4,})$/);if(!m)return;tr
 // sincroniza a sequência com a planilha (vale para qualquer aparelho da mesma pessoa)
 const SYNC_MAX_MS=24*3600*1000;
 const chaveSync=()=>'rc-pec-sync-'+prefixoTombo();
-async function sincronizarTombo(){if(!usuario||!endpoint()||!navigator.onLine||TESTE&&!endpoint())return;
-  try{const pre=prefixoTombo();const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);
-    const r=await fetch(endpoint()+'?codigo='+encodeURIComponent(CHAVE)+'&prefixo='+encodeURIComponent(pre),{signal:ctl.signal});clearTimeout(tm);
-    const j=await r.json();if(!j.ok)return;
+async function sincronizarTombo(){if(!usuario||!endpoint()||!senha||!navigator.onLine)return;
+  try{const pre=prefixoTombo();
+    const j=await chamar({acao:'tombo',codigo:senha,prefixo:pre},12000);if(!j.ok){if(j.erro==='senha')senhaInvalida();return}
     const k='rc-pec-tombo-'+pre;if((+localStorage.getItem(k)||0)<j.ultimo)localStorage.setItem(k,j.ultimo);
     localStorage.setItem(chaveSync(),String(Date.now()));mostrarSync()}catch(e){}}
 function mostrarSync(){const el=$('syncTombo');if(!el||!usuario)return;
@@ -414,11 +438,28 @@ function conferirSync(){if(avisouSync||!endpoint())return true;const t=+localSto
 
 // ---------- navegação ----------
 function ir(t){document.querySelectorAll('.tela').forEach(e=>e.classList.remove('on'));$('t-'+t).classList.add('on');scrollTo(0,0);
-  $('btConfig').style.display=usuario?'':'none';
+  $('btConfig').style.display=(usuario&&t!=='senha')?'':'none';
   if(t==='inicio')desenharInicio();
   if(t==='config'){mostrarInstalar();$('cfgUser').textContent=usuario?('Conectado como '+usuario.nome+' — '+usuario.cargo):''}
   if(t==='foto')mostrarFoto();}
 function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||2800)}
+
+// ---------- senha de acesso ----------
+function msgSenha(t){const m=$('sMsg');m.style.display=t?'':'none';m.textContent=t||''}
+async function entrarSenha(){const v=$('sSenha').value.trim();msgSenha('');
+  if(!v){msgSenha('Digite a senha.');return}
+  if(!endpoint()){msgSenha('O app ainda não foi ligado ao servidor do parque (arquivo config.js). Avise o responsável pelo sistema.');return}
+  if(!navigator.onLine){msgSenha('Sem internet. Conecte-se uma vez para validar a senha; depois o app funciona sem sinal.');return}
+  $('btSenha').disabled=true;
+  try{const j=await chamar({acao:'login',codigo:v});
+    if(j.ok){senha=v;localStorage.setItem('rc-pec-senha',v);$('sSenha').value='';posSenha()}
+    else msgSenha(j.erro==='senha-nao-definida'?'O servidor ainda não tem senha definida. Avise o responsável pelo sistema.':'Senha incorreta. Peça a senha atual ao parque.')}
+  catch(e){msgSenha('Não consegui falar com o servidor. Verifique a internet e tente de novo.')}
+  finally{$('btSenha').disabled=false}}
+function posSenha(){ir(usuario?'inicio':'cadastro');iniciarGPS();if(TESTE)painelTeste();enviarFila();sincronizarTombo()}
+function senhaInvalida(){senha='';localStorage.removeItem('rc-pec-senha');ir('senha');msgSenha('A senha de acesso mudou. Digite a nova senha fornecida pelo parque. Seus registros ainda não enviados continuam guardados.')}
+function trocarSenha(){if(!confirm('Digitar outra senha de acesso? Registros ainda não enviados continuam guardados.'))return;senha='';localStorage.removeItem('rc-pec-senha');ir('senha')}
+$('sSenha').addEventListener('keydown',e=>{if(e.key==='Enter')entrarSenha()});
 
 function salvarCadastro(){const nome=$('cNome').value.trim(),cargo=$('cCargo').value.trim();
   if(nome.length<3){toast('Escreva seu nome');return} if(!cargo){toast('Escreva seu cargo');return}
@@ -427,7 +468,8 @@ function trocarUsuario(){if(!confirm('Trocar o usuário deste aparelho? Registro
   localStorage.removeItem('rc-pec-usuario');usuario=null;$('cNome').value='';$('cCargo').value='';ir('cadastro')}
 
 // ---------- início ----------
-const ATIVIDADES=[['Educação ambiental','🎓'],['Fiscalização','🛡️'],['Reunião técnica','🗂️'],['Relação com a comunidade','🤝'],['Reunião interna','👥'],['Vistoria','🔎']];
+const ATIVIDADES=[['Educação ambiental','🎓'],['Fiscalização','🛡️'],['Reunião técnica','🗂️'],['Relação com a comunidade','🤝'],['Reunião interna','👥'],['Vistoria','🔎'],['Resgate de fauna','🦎'],['Monitoramento','📈'],['Outros','➕']];
+const rotAtiv=r=>r.atividade+(r.atividadeOutro?': '+r.atividadeOutro:'');
 const ICONE_ATIV=Object.fromEntries(ATIVIDADES);
 let enviando=false;
 async function desenharInicio(){
@@ -445,8 +487,8 @@ async function desenharInicio(){
   const l=$('lista');l.style.display=rs.length?'':'none';
   l.innerHTML='<h2 style="font-size:15px">Minha lista</h2>'+rs.slice(0,40).map(r=>{
     const sit=`<span class="chip ${r.situacao}">${CURTO_SIT[r.situacao]||''}</span>`;
-    const tit=(r.tipo==='ativ')?`${ICONE_ATIV[r.atividade]||'📋'} ${esc(r.atividade)}`:`<i>${esc(r.especie)}</i>${r.ameaca?'<span class="selo amea">'+esc(r.ameaca)+'</span>':''}${r.exotica?'<span class="selo exo">exótica</span>':''}`;
-    const sub=(r.tipo==='ativ')?esc(r.descricao||'')+(r.fotoN>1?' · foto '+r.fotoN:''):esc(r.popular||'');
+    const tit=(r.tipo==='ativ')?`${ICONE_ATIV[r.atividade]||'📋'} ${esc(rotAtiv(r))}`:`<i>${esc(r.especie)}</i>${r.ameaca?'<span class="selo amea">'+esc(r.ameaca)+'</span>':''}${r.exotica?'<span class="selo exo">exótica</span>':''}`;
+    const sub=(r.tipo==='ativ')?esc(r.descricao||'')+(r.fotoN>1?' · foto '+r.fotoN:''):esc([r.popular,r.tipoRegistro,r.fotoN>1?'foto '+r.fotoN:''].filter(Boolean).join(' · '));
     return `<div class="item" onclick="verRegistro('${r.id}')"><img src="${r.mini}" alt=""><div class="t"><b>${tit}</b>${sub?`<span style="display:block">${sub}</span>`:''}<span>${r.tombo?esc(r.tombo)+' · ':''}${fmtData(new Date(r.quando||r.criado))} · ${sit}</span></div><div class="st" title="${r.enviado?'Enviado':'Aguardando envio'}">${r.enviado?'✅':'⏳'}</div></div>`}).join('');
 }
 const CORES_GRUPO={'Aves':'#2f7fc1','Mamíferos':'#8a5a2b','Répteis':'#7a8b1f','Anfíbios':'#1aa3a3','Peixes':'#3b5bdb','Insetos':'#d9822b','Aracnídeos':'#7b4fa8','Outros invertebrados':'#c2477a',
@@ -480,12 +522,20 @@ function sugerir(){const q=semAc($('eNome').value),box=$('sugLista');bio=null;mo
     if(x.o==='g'&&r<4&&!x.k.startsWith(q))r+=1; if(!x.pec)r+=2.5;
     res.push([r,x]);if(res.length>4000)break}
   res.sort((a,b)=>a[0]-b[0]||a[1].e.localeCompare(b[1].e));
-  const top=res.slice(0,20).map(a=>a[1]);
+  // gêneros: quem não sabe a espécie pode parar no gênero ("Tangara sp.")
+  const g0=pal[0].replace(/\.$/,''),gs=[];
+  for(const g of GENEROS.values()){if(pal.length===1?g.k.startsWith(g0):g.k===g0)gs.push(g)}
+  gs.sort((a,b)=>(b.k===g0)-(a.k===g0)||b.pec-a.pec||b.n-a.n||a.gen.localeCompare(b.gen));
+  const gEx=gs.filter(g=>g.k===g0),gOut=gs.filter(g=>g.k!==g0).slice(0,5);
+  const top=[...gEx,...res.slice(0,20-Math.min(gOut.length,5)).map(a=>a[1]),...gOut];
   box._res=top;
-  box.innerHTML=top.length?top.map((x,i)=>`<button type="button" data-i="${i}"><i>${esc(x.e)}</i>${x.cat?'<span class="selo amea">'+x.cat+'</span>':''}${x.exo?'<span class="selo exo">exótica</span>':''}${x.pec?'<span class="selo pec">PEC</span>':''}<small>${x.p?esc(x.p)+(x.o==='g'?' (nome do grupo)':'')+' · ':''}${esc(x.grupo)} · ${esc(x.fam)}</small></button>`).join('')
-    :'<div class="vazio">Não encontrei na lista. Pode continuar com o nome digitado ou usar “Não sei a espécie”.</div>';
+  box.innerHTML=top.length?top.map((x,i)=>x.isG?`<button type="button" data-i="${i}"><i>${esc(x.gen)} sp.</i><span class="selo gen">gênero</span>${x.pec?'<span class="selo pec">PEC</span>':''}<small>Não sei a espécie · ${esc(x.grupo)} · ${esc(x.fam)} · ${x.n} espécie${x.n>1?'s':''} na lista</small></button>`:`<button type="button" data-i="${i}"><i>${esc(x.e)}</i>${x.cat?'<span class="selo amea">'+x.cat+'</span>':''}${x.exo?'<span class="selo exo">exótica</span>':''}${x.pec?'<span class="selo pec">PEC</span>':''}<small>${x.p?esc(x.p)+(x.o==='g'?' (nome do grupo)':'')+' · ':''}${esc(x.grupo)} · ${esc(x.fam)}</small></button>`).join('')
+    :'<div class="vazio">Não encontrei na lista. Pode continuar com o nome digitado, digitar só o gênero ou usar “Não sei a espécie”.</div>';
   box.style.display='block'}
-function escolherSug(i){const x=$('sugLista')._res[i];if(!x)return;$('eNome').value=x.e;$('sugLista').style.display='none';bio=null;$('eExo').checked=!!x.exo;mostrarInfo();$('eNome').blur()}
+function bioGenero(g){return {especie:g.gen+' sp.',nivel:'gênero',reino:g.reino,grupo:g.grupo,ordem:g.ordem,familia:g.fam,genero:g.gen}}
+function escolherSug(i){const x=$('sugLista')._res[i];if(!x)return;$('sugLista').style.display='none';
+  if(x.isG){$('eNome').value=x.gen+' sp.';bio=bioGenero(x);$('eExo').checked=false;mostrarInfo();$('eNome').blur();return}
+  $('eNome').value=x.e;bio=null;$('eExo').checked=!!x.exo;mostrarInfo();$('eNome').blur()}
 function mostrarInfo(){const x=info($('eNome').value);
   if(bio&&bio.nivel!=='espécie'){$('eInfo').innerHTML='<div class="infobox">Identificado até <b>'+esc(bio.nivel)+'</b>: '+esc(bio.especie)+(bio.reino?' · '+esc([bio.reino,bio.grupo,bio.ordem,bio.familia].filter(Boolean).join(' › ')):'')+'</div>';return}
   if(!x){$('eInfo').innerHTML='';return}
@@ -495,8 +545,10 @@ $('eNome').addEventListener('input',sugerir);
 $('sugLista').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)escolherSug(+b.dataset.i)});
 function bioContinuar(){const n=$('eNome').value.trim();
   if(!n){toast('Escreva o nome provável ou use “Não sei a espécie”');return}
-  if(!bio||bio.especie!==n){const x=info(n);bio=x?{especie:x.e,nivel:'espécie',reino:x.reino,grupo:x.grupo,ordem:x.ordem,familia:x.fam,genero:x.gen}:{especie:n,nivel:'espécie (fora da lista)',reino:'',grupo:'',ordem:'',familia:'',genero:n.split(' ')[0]}}
+  if(!bio||bio.especie!==n){const x=info(n);const mg=n.match(/^([A-Za-zÀ-ÿ-]+)\s+spp?\.?$/i),gg=mg&&GENEROS.get(mg[1][0].toUpperCase()+mg[1].slice(1).toLowerCase());
+    bio=gg?bioGenero(gg):x?{especie:x.e,nivel:'espécie',reino:x.reino,grupo:x.grupo,ordem:x.ordem,familia:x.fam,genero:x.gen}:{especie:n,nivel:'espécie (fora da lista)',reino:'',grupo:'',ordem:'',familia:'',genero:n.split(' ')[0]}}
   bio.obs=$('eObs').value.trim();bio.exotica=$('eExo').checked;
+  bio.regId='R'+Date.now().toString(36);bio.n=0;bio.tipoRegistro='';
   $('fPasso').textContent='Monitoramento da Biodiversidade · Passo 2 de 2';$('fTit').innerHTML='<i>'+esc(bio.especie)+'</i>';tipoAtual='bio';ir('foto')}
 
 // ---------- caixa taxonômica ----------
@@ -536,19 +588,39 @@ function txUsar(){const ult=txCaminho[txCaminho.length-1];if(!ult)return;const g
 
 // ---------- ATIVIDADES ----------
 let ativ=null,tipoAtual='bio';
-function novaAtividade(){if(!conferirSync())return;ativ={atividade:'',n:0};atual=null;bio=null;$('aDesc').value='';$('aPart').value='';$('aObs').value='';
-  $('aTipos').innerHTML=ATIVIDADES.map(([a,i])=>`<button type="button" data-a="${esc(a)}"><span>${i}</span>${esc(a)}</button>`).join('');ir('atividade')}
-$('aTipos').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;ativ.atividade=b.dataset.a;$('aTipos').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+function novaAtividade(){if(!conferirSync())return;ativ={atividade:'',n:0};atual=null;bio=null;$('aDesc').value='';$('aOutro').value='';$('aOutroBox').style.display='none';$('aPart').value='';$('aObs').value='';
+  $('aTipos').innerHTML=ATIVIDADES.map(([a,i])=>`<button type="button" data-a="${esc(a)}"${a==='Outros'?' class="largo"':''}><span>${i}</span>${esc(a)}</button>`).join('');ir('atividade')}
+$('aTipos').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;ativ.atividade=b.dataset.a;$('aOutroBox').style.display=ativ.atividade==='Outros'?'':'none';if(ativ.atividade==='Outros')setTimeout(()=>$('aOutro').focus(),100);$('aTipos').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 function ativContinuar(){if(!ativ||!ativ.atividade){toast('Escolha a atividade');return}
+  const outro=$('aOutro').value.trim();if(ativ.atividade==='Outros'&&!outro){toast('Especifique qual é a atividade');return}
   const d=$('aDesc').value.trim();if(!d){toast('Escreva uma descrição curta');return}
-  Object.assign(ativ,{descricao:d,participantes:$('aPart').value.trim(),obs:$('aObs').value.trim(),ativId:'A'+Date.now().toString(36),n:0});
-  $('fPasso').textContent='Registro de Atividade · Passo 2 de 2';$('fTit').textContent=(ICONE_ATIV[ativ.atividade]||'📋')+' '+ativ.atividade;tipoAtual='ativ';ir('foto')}
-function maisFoto(galeria){$('maisVeu').classList.remove('on');tipoAtual='ativ';(galeria?$('arqGaleria'):$('arq')).click();ir('foto')}
-function encerrarAtividade(){$('maisVeu').classList.remove('on');ativ=null;ir('inicio');enviarFila(true)}
+  Object.assign(ativ,{outro:ativ.atividade==='Outros'?outro:'',descricao:d,participantes:$('aPart').value.trim(),obs:$('aObs').value.trim(),ativId:'A'+Date.now().toString(36),n:0});
+  $('fPasso').textContent='Registro de Atividade · Passo 2 de 2';$('fTit').textContent=(ICONE_ATIV[ativ.atividade]||'📋')+' '+rotAtiv({atividade:ativ.atividade,atividadeOutro:ativ.outro});tipoAtual='ativ';ir('foto')}
+function maisFoto(galeria){$('maisVeu').classList.remove('on');(galeria?$('arqGaleria'):$('arq')).click();ir('foto')}
+function encerrarAtividade(){$('maisVeu').classList.remove('on');ativ=null;bio=null;ir('inicio');enviarFila(true)}
 
 // ---------- foto ----------
-function mostrarFoto(){mostrarGPS();
+const TIPOS_REG=[['Armadilha fotográfica','📷'],['Avistamento','👀'],['Vocalização','🎶'],['Encontro ocasional','🌿']];
+$('rTipos').innerHTML=TIPOS_REG.map(([t,i])=>`<button type="button" data-r="${esc(t)}"><span>${i}</span>${esc(t)}</button>`).join('');
+$('rTipos').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!bio)return;bio.tipoRegistro=b.dataset.r;marcarTipoReg()});
+function marcarTipoReg(){$('rTipos').querySelectorAll('button').forEach(x=>x.classList.toggle('on',!!bio&&x.dataset.r===bio.tipoRegistro))}
+function pedirFoto(galeria){if(tipoAtual==='bio'&&bio&&!bio.tipoRegistro){toast('Escolha o tipo de registro (armadilha, avistamento, vocalização ou encontro ocasional)',3800);$('tipoRegBox').scrollIntoView({block:'center'});return}
+  $(galeria?'arqGaleria':'arq').click()}
+function mostrarFoto(){$('tipoRegBox').style.display=(tipoAtual==='bio'&&bio)?'':'none';marcarTipoReg();mostrarGPS();$('btSemFoto').style.display=(tipoAtual==='ativ'&&ativ&&ativ.n===0)?'':'none';
   $('fLocInfo').textContent=locManual?('📍 Local marcado no mapa: '+fmtCoord(locManual)+' · '+NOME_SIT[situacao(locManual)]+' (vale para esta foto)'):''}
+// atividade sem foto: o logo do parque ocupa o lugar da imagem (a legenda é a mesma)
+async function atividadeSemFoto(){
+  if(!LOGO.complete||!LOGO.naturalWidth){toast('Aguarde o logo carregar e toque de novo');return}
+  const c=document.createElement('canvas');c.width=1600;c.height=1200;const g=c.getContext('2d');
+  const gr=g.createLinearGradient(0,0,0,1200);gr.addColorStop(0,'#2a5c97');gr.addColorStop(1,'#1e4575');g.fillStyle=gr;g.fillRect(0,0,1600,1200);
+  g.fillStyle='#fff';g.beginPath();g.arc(800,450,300,0,Math.PI*2);g.fill();g.drawImage(LOGO,800-262,450-262,524,524);
+  g.textAlign='center';g.fillStyle='#fff';g.font='700 50px system-ui,sans-serif';g.fillText('Parque Estadual Cunhambebe',800,850);
+  const img=new Image();await new Promise(ok=>{img.onload=ok;img.src=c.toDataURL('image/png')});
+  let p=null,fonte='';
+  if(locManual){p={...locManual};fonte='mapa'}else if(pos&&!MODO_PC){p={...pos};fonte='gps'}
+  atual={img,p,fonte,quando:new Date(),dataFonte:'agora',semFoto:true};
+  if(!p){toast('Sem GPS: marque o local no mapa (ou cancele para registrar sem coordenada)',3800);const pt=await abrirMapa();if(pt){atual.p=pt;atual.fonte='mapa'}}
+  await montarAtual();ir('previa')}
 function voltarDaFoto(){locManual=null;ir(tipoAtual==='ativ'?'atividade':'especie')}
 let atual=null;
 // EXIF: data e GPS gravados pela câmera (fotos do computador ou da galeria)
@@ -588,11 +660,11 @@ async function montarAtual(){const a=atual,quando=a.quando,p=a.p,sit=situacao(p)
     autor:usuario.nome,cargo:usuario.cargo,tombo:a.tombo,situacao:sit,lat:p?+p.lat.toFixed(6):null,lon:p?+p.lon.toFixed(6):null,acc:p?p.acc:null,alt:p?p.alt:null,fonteLoc:p?a.fonte:'',teste:TESTE,enviado:false};
   a.id=base.id;
   let reg;
-  if(tipoAtual==='ativ'){reg={...base,tipo:'ativ',atividade:ativ.atividade,descricao:ativ.descricao,participantes:ativ.participantes,obs:ativ.obs,ativId:ativ.ativId,fotoN:ativ.n+1}}
+  if(tipoAtual==='ativ'){reg={...base,tipo:'ativ',atividade:ativ.atividade,atividadeOutro:ativ.outro||'',descricao:ativ.descricao,participantes:ativ.participantes,obs:((a.semFoto?'[Sem registro fotográfico] ':'')+(ativ.obs||'')).trim(),semFoto:!!a.semFoto,ativId:ativ.ativId,fotoN:ativ.n+1}}
   else{const x=bio.nivel==='espécie'?info(bio.especie):null;
     reg={...base,tipo:'bio',especie:bio.especie,nivel:bio.nivel,reino:bio.reino,grupo:bio.grupo,ordem:bio.ordem,familia:bio.familia,genero:bio.genero,
-      popular:x?popEsp(x.e):'',ameaca:x?x.cat:'',exotica:!!bio.exotica,naLista:!!(x&&x.pec),obs:bio.obs}}
-  reg.foto=compor(a.img,reg);reg.original=redimensionar(a.img,2560,.9);reg.mini=redimensionar(a.img,160,.7);
+      popular:x?popEsp(x.e):'',ameaca:x?x.cat:'',exotica:!!bio.exotica,naLista:!!(x&&x.pec),obs:bio.obs,tipoRegistro:bio.tipoRegistro,regId:bio.regId,fotoN:bio.n+1}}
+  reg.foto=compor(a.img,reg);reg.original=a.semFoto?'':redimensionar(a.img,2560,.9);reg.mini=redimensionar(a.img,160,.7);
   a.reg=reg;$('previa').src=reg.foto;
   $('pvInfo').innerHTML='🏷️ <b>'+esc(reg.tombo)+'</b> · 📅 '+reg.dataLocal+' ('+({foto:'data da foto',arquivo:'data do arquivo',agora:'agora'}[a.dataFonte]||'')+') · 📍 '+(p?fmtCoord(p)+' ('+FONTE[a.fonte]+')':'sem local')}
 function redimensionar(img,max,q){const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
@@ -611,11 +683,11 @@ function compor(img,r){
   const f=Math.max(W,H)*.019, m=f*1.1, logo=f*4.2;
   const p=r.lat!=null?{lat:r.lat,lon:r.lon}:null;
   const selos=[];let tit;
-  if(r.tipo==='ativ'){selos.push([(r.atividade||'').toUpperCase(),'#1e4575']);tit=r.descricao+(r.fotoN>1?'  ·  foto '+r.fotoN:'')}
+  if(r.tipo==='ativ'){selos.push([rotAtiv(r).toUpperCase(),'#1e4575']);if(r.semFoto)selos.push(['SEM REGISTRO FOTOGRÁFICO','#6b6f76']);tit=r.descricao+(r.fotoN>1?'  ·  foto '+r.fotoN:'')}
   else{if(r.ameaca)selos.push(['ESPÉCIE AMEAÇADA · '+r.ameaca+' · '+(NOMECAT[r.ameaca]||''),'#c0392b']);if(r.exotica)selos.push(['ESPÉCIE EXÓTICA','#7d3c98']);tit=r.especie+(r.popular?'  ('+r.popular+')':'')}
   const linhas=[
     {t:tit,font:`${r.tipo==='ativ'?'':'italic '}700 ${f*1.35}px system-ui,sans-serif`,h:1.35},
-    {t:NOME_SIT[r.situacao]+(r.teste?'  [TESTE]':''),font:`600 ${f}px system-ui,sans-serif`,h:1},
+    {t:NOME_SIT[r.situacao]+(r.tipoRegistro?'  ·  '+r.tipoRegistro:'')+(r.teste?'  [TESTE]':''),font:`600 ${f}px system-ui,sans-serif`,h:1},
     {t:(p?fmtCoord(p)+(r.acc?'  (±'+r.acc+' m)':(r.fonteLoc==='mapa'?'  (mapa)':''))+(r.alt!=null?'  ·  alt. '+r.alt+' m':''):'sem coordenada')+'  ·  '+r.dataLocal,font:`500 ${f*.9}px system-ui,sans-serif`,h:.9},
     {t:(r.tombo?'Nº '+r.tombo+'  ·  ':'')+r.autor+' — '+r.cargo,font:`500 ${f*.85}px system-ui,sans-serif`,h:.85}];
   const selo=selos.length?f*1.25:0;
@@ -637,21 +709,22 @@ async function confirmar(){if(!atual||!atual.reg)return;$('btEnviar').disabled=t
   const reg=atual.reg;await gravar(reg);usarTombo(reg.tombo);
   atual=null;locManual=null;$('btEnviar').disabled=false;
   if(navigator.vibrate)navigator.vibrate(60);
-  if(reg.tipo==='ativ'){ativ.n=reg.fotoN;$('maisTit').textContent='Foto '+reg.fotoN+' guardada ✓';$('maisVeu').classList.add('on');if(navigator.onLine)enviarFila();return}
-  ir('inicio');
-  if(!navigator.onLine){toast('Guardado no aparelho. Será enviado quando houver sinal.',3800);return}
-  toast('Enviando…');enviarFila(true)}
+  if(reg.tipo==='ativ'&&reg.semFoto){ativ=null;ir('inicio');toast(navigator.onLine?'Atividade registrada. Enviando…':'Guardado no aparelho. Será enviado quando houver sinal.',3500);if(navigator.onLine)enviarFila(true);return}
+  if(reg.tipo==='ativ')ativ.n=reg.fotoN;else if(bio)bio.n=reg.fotoN;
+  $('maisTit').textContent='Foto '+reg.fotoN+' guardada ✓';
+  $('maisTxt').textContent=reg.tipo==='ativ'?'Quer tirar mais fotos desta mesma atividade? Não precisa descrever de novo.':'Quer tirar mais fotos desta mesma espécie? Não precisa preencher de novo.';
+  $('maisVeu').classList.add('on');if(navigator.onLine)enviarFila();return}
 function descartar(){if(confirm('Descartar esta foto?')){atual=null;ir(tipoAtual==='ativ'&&ativ&&ativ.n>0?'inicio':'inicio')}}
 async function compartilhar(){if(!atual||!atual.reg)return;salvarFotoUrl(atual.reg.foto,rotuloArquivo(atual.reg),atual.reg.dataLocal)}
-const rotuloArquivo=r=>(r.tombo?r.tombo+'_':'')+(r.tipo==='ativ'?r.atividade:r.especie);
+const rotuloArquivo=r=>(r.tombo?r.tombo+'_':'')+(r.tipo==='ativ'?rotAtiv(r):r.especie);
 
 // ---------- mapa (Leaflet) ----------
-let mapa=null,marcador=null,pontoMapa=null,camadas=null,camadaSat=false,resolverMapa=null;
+let camTrilhas=null,trilhasOn=false,mapa=null,marcador=null,pontoMapa=null,camadas=null,camadaSat=false,resolverMapa=null;
 function carregarLeaflet(){return new Promise((ok,erro)=>{if(window.L)return ok();
   const l=document.createElement('link');l.rel='stylesheet';l.href='leaflet/leaflet.css';document.head.appendChild(l);
   const s=document.createElement('script');s.src='leaflet/leaflet.js';s.onload=ok;s.onerror=()=>erro(new Error('não consegui carregar o mapa'));document.head.appendChild(s)})}
 async function abrirMapa(){try{await carregarLeaflet()}catch(e){toast('O mapa precisa de internet');return null}
-  $('mapaVeu').classList.add('on');pontoMapa=null;$('btUsarPonto').disabled=true;$('mapaInfo').textContent='Toque (ou clique) no mapa para marcar o ponto.';
+  $('mapaVeu').classList.add('on');pontoMapa=null;$('btUsarPonto').disabled=true;$('mapaInfo').textContent='Toque (ou clique) no mapa para marcar o ponto, ou digite as coordenadas.';$('mapaCoord').value='';
   if(!mapa){mapa=L.map('mapa',{zoomControl:true});
     camadas={rua:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),
       sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
@@ -659,11 +732,20 @@ async function abrirMapa(){try{await carregarLeaflet()}catch(e){toast('O mapa pr
     const za=L.polygon(LIMITE_ZA.map(([x,y])=>[y,x]),{color:'#c8811a',weight:2,fillOpacity:.06}).addTo(mapa);
     L.polygon(LIMITE_PEC.map(([x,y])=>[y,x]),{color:'#18965f',weight:2,fillOpacity:.10}).addTo(mapa);
     mapa.fitBounds(za.getBounds());
+    camTrilhas=L.layerGroup();TRILHAS.forEach(t=>t.l.forEach(seg=>L.polyline(seg,{color:'#d35400',weight:3,opacity:.9}).bindTooltip(t.n,{sticky:true}).addTo(camTrilhas)));camTrilhas.addTo(mapa);trilhasOn=true;
     mapa.on('click',e=>{pontoMapa={lat:e.latlng.lat,lon:e.latlng.lng,acc:null,alt:null};
       if(marcador)marcador.setLatLng(e.latlng);else marcador=L.marker(e.latlng).addTo(mapa);
       $('mapaInfo').innerHTML='📍 '+fmtCoord(pontoMapa)+' · <b>'+NOME_SIT[situacao(pontoMapa)]+'</b>';$('btUsarPonto').disabled=false})}
   setTimeout(()=>{mapa.invalidateSize();const c=(atual&&atual.p)||locManual||pos;if(c){mapa.setView([c.lat,c.lon],15);if(marcador)marcador.setLatLng([c.lat,c.lon]);else marcador=L.marker([c.lat,c.lon]).addTo(mapa)}},60);
   return new Promise(ok=>{resolverMapa=ok})}
+function alternarTrilhas(){if(!mapa||!camTrilhas)return;trilhasOn=!trilhasOn;if(trilhasOn)camTrilhas.addTo(mapa);else mapa.removeLayer(camTrilhas);$('btTrilhas').textContent=trilhasOn?'Trilhas ✓':'Trilhas'}
+// coordenadas digitadas: aceita ponto ou vírgula decimal ("-22.90988, -43.95374" ou "-22,90988 -43,95374")
+function irCoord(){const n=($('mapaCoord').value.match(/-?\d+(?:[.,]\d+)?/g)||[]).map(x=>parseFloat(x.replace(',','.')));
+  if(n.length<2||Math.abs(n[0])>90||Math.abs(n[1])>180){toast('Escreva latitude e longitude em graus decimais, ex.: -22.90988, -43.95374',4200);return}
+  const ll=L.latLng(n[0],n[1]);pontoMapa={lat:n[0],lon:n[1],acc:null,alt:null};
+  if(marcador)marcador.setLatLng(ll);else marcador=L.marker(ll).addTo(mapa);mapa.setView(ll,16);
+  $('mapaInfo').innerHTML='📍 '+fmtCoord(pontoMapa)+' · <b>'+NOME_SIT[situacao(pontoMapa)]+'</b>';$('btUsarPonto').disabled=false}
+$('mapaCoord').addEventListener('keydown',e=>{if(e.key==='Enter')irCoord()});
 function trocarCamada(){if(!mapa)return;camadaSat=!camadaSat;if(camadaSat){mapa.removeLayer(camadas.rua);camadas.sat.addTo(mapa)}else{mapa.removeLayer(camadas.sat);camadas.rua.addTo(mapa)}$('btCamada').textContent=camadaSat?'Mapa':'Satélite'}
 function fecharMapa(pt){$('mapaVeu').classList.remove('on');const r=resolverMapa;resolverMapa=null;if(r)r(pt)}
 async function marcarNoMapa(naPrevia){const pt=await abrirMapa();if(!pt)return;
@@ -673,7 +755,7 @@ async function marcarNoMapa(naPrevia){const pt=await abrirMapa();if(!pt)return;
 let vendo=null;
 async function verRegistro(id){const r=(await todos()).find(x=>x.id===id);if(!r)return;vendo=r;
   $('verImg').src=r.foto||r.mini;
-  const tit=r.tipo==='ativ'?esc(r.atividade)+' — '+esc(r.descricao||''):'<i>'+esc(r.especie)+'</i>'+(r.popular?' ('+esc(r.popular)+')':'');
+  const tit=r.tipo==='ativ'?esc(rotAtiv(r))+' — '+esc(r.descricao||''):'<i>'+esc(r.especie)+'</i>'+(r.popular?' ('+esc(r.popular)+')':'');
   $('verTxt').innerHTML=(r.tombo?'<b>'+esc(r.tombo)+'</b> · ':'')+tit+' · '+fmtData(new Date(r.quando||r.criado))+' · '+(r.enviado?'enviado ✅':'aguardando envio ⏳')
     +(r.foto?'':'<br>Esta foto foi enviada antes desta versão do app; no aparelho ficou só a miniatura. A foto completa está no Drive.');
   $('btVerSalvar').style.display=r.foto?'':'none';ir('ver')}
@@ -692,17 +774,18 @@ async function enviarFila2(avisar){const url=endpoint();
   if(!pend.length)return;
   if(!url&&TESTE){for(const r of pend){r.enviado=true;r.enviadoEm=new Date().toISOString();r.original='';await gravar(r)}
     toast('DEMONSTRAÇÃO: envio simulado ✓ (nada foi para o Drive)',3800);return}
+  if(!senha&&url){if(avisar)toast('Digite a senha de acesso para enviar.',3500);return}
   if(!url){if(avisar)toast('Servidor ainda não configurado. Os registros ficam guardados no aparelho.',4000);return}
   if(!navigator.onLine){if(avisar)toast('Sem internet. Os registros ficam guardados.',3500);return}
   if($('t-inicio').classList.contains('on'))desenharInicio();
   let ok=0,falha='';
   for(const r of pend){
-    try{const corpo={...r,codigo:CHAVE,versao:VERSAO,tipo:r.tipo||'bio',situacao:CURTO_SIT[r.situacao],local:NOME_SIT[r.situacao],
+    try{const corpo={...r,acao:'registro',codigo:senha,versao:VERSAO,tipo:r.tipo||'bio',situacao:CURTO_SIT[r.situacao],local:NOME_SIT[r.situacao],
         fonteLoc:FONTE[r.fonteLoc]||'',foto:(r.foto||'').split(',')[1]||'',original:(r.original||'').split(',')[1]||''};
       delete corpo.mini;delete corpo.enviado;
       const resp=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(corpo)});
       const j=await resp.json();
-      if(!j.ok){falha=j.erro==='codigo'?'Servidor recusou o envio (chave). Avise a coordenação.':('Erro do servidor: '+(j.erro||'?'));break}
+      if(!j.ok){if(j.erro==='senha'){senhaInvalida();return}falha='Erro do servidor: '+(j.erro||'?');break}
       r.enviado=true;r.enviadoEm=new Date().toISOString();r.link=j.link||'';r.original='';await gravar(r);ok++;
     }catch(e){falha='Falha na conexão. Tento de novo quando o sinal melhorar.';break}
   }
@@ -729,7 +812,7 @@ function painelTeste(){const d=$('teste');d.style.display='block';
 function simular(o){if(!o){simulado=false;pos=null;ligarGPS();mostrarGPS();return}simulado=true;pos={lon:o[1],lat:o[2],acc:8,alt:620};mostrarGPS()}
 
 // ---------- início do app ----------
-abrirDB().then(()=>{ir(usuario?'inicio':'cadastro');iniciarGPS();if(TESTE)painelTeste();enviarFila();sincronizarTombo()}).catch(e=>__mostraErro('Banco do aparelho (IndexedDB): '+(e&&(e.message||e.name)||e)));
+abrirDB().then(()=>{if(!senha&&(endpoint()||!TESTE))ir('senha');else posSenha()}).catch(e=>__mostraErro('Banco do aparelho (IndexedDB): '+(e&&(e.message||e.name)||e)));
 if('serviceWorker' in navigator&&!TESTE)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
