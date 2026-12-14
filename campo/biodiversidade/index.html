@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Biodiversidade nas UCs</title>
+<meta name="theme-color" content="#1b213b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--azul:#1b213b;--verde:#18965f;--ambar:#c8811a;--roxo:#7d3c98;--verm:#c0392b;--cinza:#6b6f76;--fundo:#f4f2ec;--card:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:#1d2330;min-height:100vh}
+header{background:var(--azul);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:12px}
+header img{width:44px;height:44px;border-radius:50%;background:#fff}
+header h1{font-size:17px;margin:0;line-height:1.2}
+header small{opacity:.8;font-size:12.5px}
+header button{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;padding:6px;cursor:pointer}
+main{padding:14px 14px 40px;max-width:600px;margin:0 auto}
+.tela{display:none}.tela.on{display:block}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{font-size:18px;margin:0 0 10px;color:var(--azul)}
+label{display:block;font-size:13px;font-weight:600;color:#444;margin:12px 0 5px}
+input,select,textarea{width:100%;font-size:17px;padding:12px;border:1.5px solid #cfd3da;border-radius:10px;background:#fff;font-family:inherit}
+input:focus,textarea:focus{outline:none;border-color:var(--azul)}
+textarea{min-height:64px;resize:vertical}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700;background:var(--azul);color:#fff;margin-top:12px;font-family:inherit;cursor:pointer}
+.btn.verde{background:var(--verde)}.btn.claro{background:#e6e9ef;color:var(--azul)}.btn.peq{padding:10px;font-size:15px}.btn.roxo{background:var(--roxo)}
+.btn:disabled{opacity:.45}
+.linha{display:flex;gap:10px}.linha .btn{flex:1}
+.gps{display:flex;align-items:center;gap:12px}
+.gps .bola{width:16px;height:16px;border-radius:50%;background:#bbb;flex:none;box-shadow:0 0 0 4px rgba(0,0,0,.06)}
+.gps.UC .bola{background:var(--verde)}.gps.ZA .bola{background:var(--ambar)}.gps.FORA .bola{background:var(--verm)}
+.gps b{font-size:16px;display:block}.gps span{font-size:13px;color:var(--cinza)}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;background:#e6e9ef;color:var(--azul)}
+.chip.UC{background:#dff3e9;color:#0f6b43}.chip.ZA{background:#fbecd6;color:#8a5507}.chip.FORA{background:#f6dcd9;color:#8e2a1f}
+.selo{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:10px;color:#fff;margin-left:4px;vertical-align:middle;font-style:normal}
+.selo.gen{background:#e6e9ef;color:var(--azul)}.selo.amea{background:var(--verm)}.selo.exo{background:var(--roxo)}.selo.pec{background:#dff3e9;color:#0f6b43}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lista .item{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #eee;cursor:pointer}
+.lista .item:first-child{border-top:0}
+.lista img{width:58px;height:58px;object-fit:cover;border-radius:8px;flex:none;background:#ddd}
+.lista .t{flex:1;min-width:0}.lista .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lista .t span{font-size:12.5px;color:var(--cinza)}
+.st{font-size:18px}
+.passo{font-size:12px;font-weight:700;color:var(--cinza);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.tipos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tipo{border:0;border-radius:14px;padding:18px 12px;color:#fff;font-family:inherit;font-size:16px;font-weight:800;text-align:left;cursor:pointer;line-height:1.25;min-height:96px}
+.tipo span{display:block;font-size:26px;margin-bottom:6px}.tipo small{display:block;font-weight:500;font-size:12.5px;opacity:.9;margin-top:3px}
+.tipo.bio{background:var(--verde)}.tipo.ativ{background:var(--azul)}
+#previa{width:100%;border-radius:10px;display:block;background:#222}
+.aviso{font-size:13px;color:#8a5507;background:#fbecd6;border-radius:8px;padding:8px 10px;margin-top:10px}
+.mudo{font-size:13px;color:var(--cinza);line-height:1.45}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140px);background:#1d2330;color:#fff;padding:12px 18px;border-radius:24px;font-size:15px;transition:.3s;z-index:90;max-width:90vw;text-align:center}
+#toast.on{transform:translateX(-50%) translateY(0)}
+/* sugestões: lista dentro do cartão (não flutua), itens grandes */
+#sugLista{margin-top:6px;border:1.5px solid #cfd3da;border-radius:10px;overflow:hidden;display:none;max-height:360px;overflow-y:auto}
+#sugLista button{display:block;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #eee;padding:12px;font-family:inherit;cursor:pointer}
+#sugLista button:first-child{border-top:0}
+#sugLista button:active,#sugLista button:hover{background:#eef3f8}
+#sugLista i{font-size:16px;color:#1d2330}#sugLista small{display:block;font-size:12.5px;color:var(--cinza);margin-top:2px}
+#sugLista .vazio{padding:12px;color:var(--cinza);font-size:13px}
+#eInfo{margin-top:8px}
+.infobox{background:#f4f7fb;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.check{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;font-weight:600;color:#333;cursor:pointer}
+.check input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--roxo)}
+.btnNaoSei{display:block;width:100%;margin-top:10px;border:1.5px dashed var(--azul);background:#fff;color:var(--azul);border-radius:12px;padding:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+/* caixa taxonômica */
+.migalha{font-size:13px;color:var(--cinza);margin-bottom:8px;line-height:1.6}
+.migalha b{color:var(--azul)}
+.opcoes{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;margin-top:8px}
+.opcoes button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:#fff;border:1.5px solid #dfe3ea;border-radius:10px;padding:12px;font-family:inherit;font-size:15.5px;cursor:pointer}
+.opcoes button small{color:var(--cinza);font-size:12.5px;white-space:nowrap}
+.opcoes button em{font-style:normal;color:var(--cinza);font-size:12.5px;display:block}
+.reinos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.reinos button{border:0;border-radius:12px;padding:16px 6px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit}
+.reinos span{display:block;font-size:28px}
+.atividades{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.atividades button{border:1.5px solid #dfe3ea;background:#fff;border-radius:12px;padding:12px 8px;font-size:14.5px;font-weight:700;color:#1d2330;cursor:pointer;font-family:inherit;text-align:left;line-height:1.25}
+.atividades button span{font-size:22px;display:block;margin-bottom:4px}
+.atividades button.largo{grid-column:1/-1}
+.atividades button.on{border-color:var(--azul);background:#e8eef7;box-shadow:inset 0 0 0 1.5px var(--azul)}
+#pizza .graf{display:flex;align-items:center;gap:16px}
+#pizza svg{flex:none;width:132px;height:132px}
+#pizza ul{list-style:none;margin:0;padding:0;font-size:13.5px;flex:1;min-width:0}
+#pizza li{display:flex;align-items:center;gap:7px;padding:3px 0}
+#pizza li i{width:11px;height:11px;border-radius:3px;flex:none}
+#pizza li b{margin-left:auto;font-weight:700}
+.sync{font-size:12.5px;margin-top:10px;padding:7px 10px;border-radius:8px}.sync.ok{background:#dff3e9;color:#0f6b43}.sync.atraso{background:#fbecd6;color:#8a5507}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+/* janelas */
+.veu{position:fixed;inset:0;background:rgba(8,30,20,.55);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.veu.on{display:flex}
+.janela{background:#fff;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:600px}
+#mapaVeu{align-items:stretch}
+#mapaBox{background:#fff;width:100%;max-width:1100px;margin:auto;height:100%;display:flex;flex-direction:column}
+#mapaTopo{padding:12px 14px;background:var(--azul);color:#fff;display:flex;align-items:center;gap:10px}
+#mapaTopo b{font-size:15px;flex:1}
+#mapa{flex:1;min-height:200px}
+#mapaRodape{padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#mapaRodape .btn{margin:0;width:auto;flex:1;min-width:140px}
+#mapaInfo{width:100%;font-size:13.5px;color:#333}
+#teste{position:fixed;right:8px;top:calc(70px + env(safe-area-inset-top));opacity:.9;background:#fff;border:2px dashed var(--verm);border-radius:10px;padding:6px;font-size:12px;z-index:40;display:none}
+#teste button{display:block;width:100%;margin:3px 0;font-size:12px}
+.pc-so,.pc-si{display:none}body.pc .pc-si{display:inline}body.pc .cel-si{display:none}body.pc .pc-so{display:block}body.pc .cel-so{display:none!important}
+@media (min-width:900px){main{max-width:760px}}
+.ucbox{margin-top:10px;font-size:13.5px}.ucbox select{font-size:15px;padding:9px}
+.ufs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.ufs button{border:1.5px solid #dfe3ea;background:#fff;border-radius:10px;padding:9px 2px;font-family:inherit;font-weight:700;cursor:pointer}
+.ufs button small{display:block;font-weight:500;font-size:11px;color:var(--cinza)}
+.ufs button.on{border-color:var(--verde);background:#dff3e9}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo-naturalistas.png" alt="Naturalistas" style="width:74px;height:auto;border-radius:8px;padding:5px 6px">
+  <div><h1>Biodiversidade nas UCs</h1><small>Monitoramento em unidades de conservação</small></div>
+  <button id="btConfig" onclick="ir('config')" aria-label="Configurações" style="display:none">⚙︎</button>
+</header>
+<main>
+
+<!-- SENHA DE ACESSO -->
+<section class="tela" id="t-senha">
+  <div class="card">
+    <h2>Acesso ao app</h2>
+    <p class="mudo">Digite a senha de acesso fornecida pela coordenação. Você só precisa fazer isso uma vez neste aparelho (com internet).</p>
+    <label for="sSenha">Senha</label>
+    <input id="sSenha" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Senha da equipe">
+    <div class="aviso" id="sMsg" style="display:none"></div>
+    <button class="btn" id="btSenha" onclick="entrarSenha()">Entrar</button>
+  </div>
+</section>
+
+<!-- CADASTRO -->
+<section class="tela" id="t-cadastro">
+  <div class="card">
+    <h2>Cadastro</h2>
+    <p class="mudo">Feito uma vez neste aparelho. Seu nome e cargo vão em cada foto e na planilha.</p>
+    <label for="cNome">Nome</label>
+    <input id="cNome" autocomplete="name" placeholder="Nome e sobrenome">
+    <label for="cCargo">Cargo / função</label>
+    <input id="cCargo" list="cargos" placeholder="Ex.: Guarda-parque">
+    <datalist id="cargos"><option>Guarda-parque</option><option>Pesquisador(a)</option><option>Gestor(a) de UC</option><option>Analista ambiental</option><option>Monitor(a) ambiental</option><option>Estagiário(a)</option><option>Voluntário(a)</option></datalist>
+    <button class="btn" onclick="salvarCadastro()">Entrar</button>
+  </div>
+</section>
+
+<!-- INÍCIO -->
+<section class="tela" id="t-inicio">
+  <div class="card"><div class="passo" id="ola"></div>
+    <div class="gps" id="gpsBox"><div class="bola"></div><div><b id="gpsTit">Procurando sinal de GPS…</b><span id="gpsSub">Deixe o céu à vista, se puder</span></div></div>
+    <div class="ucbox" id="ucBox"></div>
+    <div class="sync" id="syncTombo" style="display:none"></div>
+    <button class="btn verde peq cel-so" id="btAtivarGPS" style="display:none" onclick="ativarGPS()">📍 Ativar localização</button>
+    <div id="gpsAjuda" style="display:none">
+      <div class="mudo" id="gpsAjudaTxt" style="margin-top:12px;background:#f4f2ec;border-radius:10px;padding:10px 12px"></div>
+      <button class="btn peq" onclick="tentarGPS()">Tentar de novo</button>
+    </div>
+  </div>
+  <button class="btn verde" onclick="novoBio()" style="font-size:19px;padding:20px;margin:0 0 12px">🌿 Novo registro<br><span style="font-weight:500;font-size:13px">Fauna, flora e funga</span></button>
+  <div class="card">
+    <div class="fila"><div><b id="filaTit">Nenhum registro ainda</b><div class="mudo" id="filaSub"></div></div>
+      <button class="btn peq claro" id="btEnviarTodos" style="width:auto;margin:0" onclick="enviarFila(true)">Enviar</button></div>
+  </div>
+  <div class="card" id="pizza" style="display:none"></div>
+  <div class="card lista" id="lista" style="display:none"></div>
+</section>
+
+<!-- BIODIVERSIDADE: ESPÉCIE -->
+<section class="tela" id="t-especie">
+  <div class="card">
+    <div class="passo">Monitoramento da Biodiversidade · Passo 1 de 2</div>
+    <h2>Qual é a espécie provável?</h2>
+    <input id="eNome" placeholder="Nome científico, popular ou só o gênero" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false">
+    <div id="sugLista"></div>
+    <div id="eInfo"></div>
+    <p class="mudo" style="margin:8px 2px 0">Não sabe a espécie? Digite só o gênero (ex.: <i>Tangara</i>) e escolha “<i>Tangara</i> sp.”.</p>
+    <button class="btnNaoSei" onclick="abrirTaxon()">Não sei a espécie → escolher o grupo (fauna, flora, funga…)</button>
+    <label class="check"><input type="checkbox" id="eExo"> Espécie exótica</label>
+    <label for="eObs">Observação <span style="font-weight:400;color:#888">(opcional)</span></label>
+    <textarea id="eObs" placeholder="Ex.: 2 indivíduos, vocalizando, na borda da trilha"></textarea>
+    <div class="linha"><button class="btn claro" onclick="ir('inicio')">Voltar</button><button class="btn" onclick="bioContinuar()">Continuar</button></div>
+  </div>
+</section>
+
+<!-- BIODIVERSIDADE: CAIXA TAXONÔMICA -->
+<section class="tela" id="t-taxon">
+  <div class="card">
+    <div class="passo">Identificar até onde souber</div>
+    <h2 id="txTit">É fauna, flora ou funga?</h2>
+    <div class="migalha" id="txMigalha"></div>
+    <div id="txReinos" class="reinos">
+      <button style="background:#8a5a2b" onclick="txEscolher('Fauna')"><span>🐾</span>Fauna</button>
+      <button style="background:var(--verde)" onclick="txEscolher('Flora')"><span>🌿</span>Flora</button>
+      <button style="background:#b5651d" onclick="txEscolher('Funga')"><span>🍄</span>Funga</button>
+    </div>
+    <input id="txBusca" placeholder="Filtrar a lista…" style="display:none;margin-top:6px" autocomplete="off">
+    <div class="opcoes" id="txOpcoes"></div>
+    <button class="btn verde" id="txUsar" style="display:none" onclick="txUsar()"></button>
+    <div class="linha"><button class="btn claro" onclick="txVoltar()">◀ Voltar</button><button class="btn claro" onclick="ir('especie')">Cancelar</button></div>
+  </div>
+</section>
+
+<!-- FOTO (comum) -->
+<section class="tela" id="t-foto">
+  <div class="card">
+    <div class="passo" id="fPasso">Passo 2 de 2</div>
+    <h2 id="fTit"></h2>
+    <div class="gps" id="gpsBox2"><div class="bola"></div><div><b id="gpsTit2"></b><span id="gpsSub2"></span></div></div>
+    <div id="tipoRegBox" style="display:none"><label style="margin-top:4px">Tipo de registro</label>
+      <div class="atividades" id="rTipos"></div></div>
+    <div class="ucbox" id="ucBox2"></div>
+    <div class="aviso" id="fAviso" style="display:none"></div>
+    <button class="btn verde cel-so" onclick="pedirFoto(false)" style="font-size:19px;padding:18px">📷 Tirar foto</button>
+    <button class="btn" id="btArquivo" onclick="pedirFoto(true)">🖼️ <span class="cel-si">Escolher foto da galeria</span><span class="pc-si">Escolher foto do computador</span></button>
+    <button class="btn claro" onclick="marcarNoMapa()">🗺️ Marcar o local no mapa</button>
+    <p class="mudo" id="fLocInfo" style="margin:8px 2px 0"></p>
+    <button class="btn claro peq" onclick="voltarDaFoto()">Voltar</button>
+    <input type="file" id="arq" accept="image/*" capture="environment" hidden onchange="fotoTirada(this,false)">
+    <input type="file" id="arqGaleria" accept="image/*" hidden onchange="fotoTirada(this,true)">
+  </div>
+</section>
+
+<!-- PRÉVIA -->
+<section class="tela" id="t-previa">
+  <div class="card" style="padding:10px">
+    <img id="previa" alt="Foto com legenda">
+    <p class="mudo" id="pvInfo" style="margin:8px 4px 0"></p>
+    <div class="linha"><button class="btn claro peq" onclick="refazerFoto()">Outra foto</button><button class="btn claro peq" onclick="alterarData()">Alterar data</button><button class="btn claro peq" onclick="marcarNoMapa(true)">Local no mapa</button></div>
+    <button class="btn claro peq" onclick="compartilhar()">Salvar no aparelho</button>
+    <button class="btn verde" id="btEnviar" onclick="confirmar()" style="font-size:19px;padding:17px">Enviar ↑</button>
+    <button class="btn claro peq" onclick="descartar()">Descartar</button>
+  </div>
+</section>
+
+<!-- VER REGISTRO -->
+<section class="tela" id="t-ver">
+  <div class="card" style="padding:10px">
+    <img id="verImg" alt="Foto do registro" style="width:100%;border-radius:10px;display:block;background:#222">
+    <p class="mudo" id="verTxt" style="margin:10px 4px 0"></p>
+    <button class="btn verde" id="btVerSalvar" onclick="salvarRegistro()">Salvar no aparelho</button>
+    <button class="btn claro peq" onclick="ir('inicio')">Voltar</button>
+  </div>
+</section>
+
+<!-- CONFIG -->
+<section class="tela" id="t-config">
+  <div class="card">
+    <h2>Configurações</h2>
+    <p class="mudo" id="cfgUser"></p>
+    <button class="btn claro" onclick="trocarUsuario()">Trocar usuário</button>
+    <button class="btn claro" onclick="trocarSenha()">Digitar outra senha de acesso</button>
+  </div>
+  <div class="card">
+    <h2 style="font-size:16px;margin:0">🗺️ Limites das UCs para usar sem sinal</h2>
+    <p class="mudo" id="ufInfo" style="margin:6px 0 0"></p>
+    <div class="ufs" id="ufLista"></div>
+    <button class="btn claro peq" onclick="baixarTodas()">Baixar o Brasil inteiro</button>
+  </div>
+  <div class="card cel-so" id="instalar" style="display:none">
+    <h2 style="font-size:16px;margin:0">📲 Instalar no celular (uso sem internet)</h2>
+    <p class="mudo" id="instTxt" style="margin:6px 0 0"></p>
+    <button class="btn verde peq" id="btInstalar" style="display:none" onclick="instalar()">Instalar no celular</button>
+  </div>
+  <button class="btn peq" onclick="ir('inicio')">Voltar</button>
+</section>
+</main>
+
+<!-- janela: mais fotos da atividade -->
+<div class="veu" id="maisVeu"><div class="janela">
+  <h2 id="maisTit">Registro guardado ✓</h2>
+  <p class="mudo" style="margin-top:-4px" id="maisTxt"></p>
+  <button class="btn verde cel-so" onclick="maisFoto(false)">📷 Tirar mais uma foto</button>
+  <button class="btn" onclick="maisFoto(true)">🖼️ Escolher mais uma foto <span class="cel-si">da galeria</span><span class="pc-si">do computador</span></button>
+  <button class="btn claro" onclick="encerrar()">Concluir registro</button>
+</div></div>
+
+<!-- janela: mapa -->
+<div class="veu" id="mapaVeu"><div id="mapaBox">
+  <div id="mapaTopo"><b>Toque no mapa onde a foto foi feita</b><button class="btn peq claro" style="width:auto;margin:0" onclick="trocarCamada()" id="btCamada">Satélite</button></div>
+  <div id="mapa"></div>
+  <div id="mapaRodape"><div id="mapaInfo">Nenhum ponto marcado.</div>
+    <div style="display:flex;gap:8px;width:100%"><input id="mapaCoord" placeholder="Digite as coordenadas (qualquer formato)" inputmode="text" autocomplete="off" style="font-size:15px;padding:10px;flex:1"><button class="btn peq claro" style="width:auto;margin:0" onclick="irCoord()">Ir</button></div>
+    <button class="btn claro" onclick="fecharMapa(null)">Cancelar</button><button class="btn verde" id="btUsarPonto" disabled onclick="fecharMapa(pontoMapa)">Usar este ponto</button></div>
+</div></div>
+
+<div id="toast"></div>
+<div id="teste"></div>
+
+<script>
+// rede de segurança: mostra o erro na tela em vez de página em branco
+window.__erros=[];
+function __mostraErro(m){window.__erros.push(m);var d=document.getElementById('erroBox');if(!d){d=document.createElement('div');d.id='erroBox';
+  d.style.cssText='margin:14px;padding:12px;border-radius:10px;background:#f6dcd9;color:#8e2a1f;font:13px system-ui;word-break:break-word';
+  (document.querySelector('main')||document.body).prepend(d)}
+  d.innerHTML='<b>O app encontrou um erro.</b> Mande um print desta mensagem:<br><br>'+window.__erros.map(function(x){return String(x).replace(/</g,'&lt;')}).join('<br>')+'<br><br><small>'+navigator.userAgent.replace(/</g,'&lt;')+'</small><br><br><button onclick="location.reload()" style="padding:8px 14px;border:0;border-radius:8px;background:#1b213b;color:#fff">Recarregar</button>'}
+window.addEventListener('error',function(e){if(e.target&&e.target!==window&&e.target.tagName)return;__mostraErro((e.message||'erro')+' ['+(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+']')},true);
+window.addEventListener('unhandledrejection',function(e){__mostraErro('Promessa: '+((e.reason&&(e.reason.message||e.reason.name))||e.reason))});
+</script>
+<script src="config.js"></script>
+<script src="ucs.js"></script>
+<script src="especies-base.js"></script>
+<script>
+// O endereço do Apps Script fica em config.js. A senha de acesso NÃO fica no código: cada pessoa digita a do parque.
+const VERSAO='uc-1.0';
+const TESTE=new URLSearchParams(location.search).has('teste');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const semAc=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+// computador: mouse e sem toque (ou ?pc=1)
+const MODO_PC=new URLSearchParams(location.search).has('pc')||(matchMedia('(pointer: fine)').matches&&!('ontouchstart' in window)&&!navigator.maxTouchPoints);
+if(MODO_PC)document.body.classList.add('pc');
+
+// ---------- armazenamento ----------
+let usuario=null; try{usuario=JSON.parse(localStorage.getItem('mb-uc-usuario'))}catch(e){}
+let senha=localStorage.getItem('mb-uc-senha')||'';
+const endpoint=()=>localStorage.getItem('mb-uc-url')||(typeof CONFIG!=='undefined'&&CONFIG.ENDPOINT)||'';
+// conversa com o Apps Script (POST em texto simples, sem pré-voo)
+async function chamar(obj,ms){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms||15000);
+  try{const r=await fetch(endpoint(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(obj),signal:ctl.signal});return await r.json()}finally{clearTimeout(tm)}}
+let db;
+function abrirDB(){return new Promise((ok,erro)=>{const tm=setTimeout(()=>erro(new Error('o banco não respondeu em 6 s')),6000);const r=indexedDB.open('monitoramento-uc',1);r.onblocked=()=>erro(new Error('banco bloqueado por outra aba'));
+  r.onupgradeneeded=()=>r.result.createObjectStore('reg',{keyPath:'id'});
+  r.onsuccess=()=>{clearTimeout(tm);db=r.result;ok()};r.onerror=()=>erro(r.error)})}
+function tx(modo,fn){return new Promise((ok,erro)=>{const t=db.transaction('reg',modo),s=t.objectStore('reg');const r=fn(s);
+  t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>erro(t.error)})}
+const todos=()=>tx('readonly',s=>s.getAll());
+const gravar=r=>tx('readwrite',s=>s.put(r));
+
+// ---------- base de espécies ----------
+const LISTA=ESP.map(([e,i,p,m])=>{const fm=FAM[i],mm=(m||'').split('|'),ori=mm[0]||'',fl=mm[1]||'';
+  const cat=(fl.match(/CR|EN|VU/)||[''])[0];
+  return {e,reino:fm[0],grupo:fm[1],ordem:fm[2],fam:fm[3],gen:e.split(' ')[0],p:p||'',o:ori,pec:false,exo:fl.includes('x'),cat,k:semAc(e),kp:semAc(p),kf:semAc(fm[3])}});
+const GENEROS=new Map();
+for(const x of LISTA){let g=GENEROS.get(x.gen);if(!g){g={isG:true,gen:x.gen,k:semAc(x.gen),reino:x.reino,grupo:x.grupo,ordem:x.ordem,fam:x.fam,n:0,pec:false};GENEROS.set(x.gen,g)}g.n++;if(x.pec)g.pec=true}
+const POR_NOME=new Map(LISTA.map(x=>[x.k,x]));
+const info=n=>POR_NOME.get(semAc(n));
+const popEsp=n=>{const x=info(n);return x&&x.p&&x.o!=='g'?x.p:''};
+const NOMECAT={CR:'Criticamente em Perigo',EN:'Em Perigo',VU:'Vulnerável'};
+
+// ---------- geografia: ver ucs.js ----------
+const FONTE={gps:'GPS do celular',foto:'dados da foto',mapa:'marcado no mapa'};
+
+let pos=null,watch=null,simulado=false,gpsPedido=false,gpsDiag='',gpsErro='',gpsNegado=false;
+function diag(e){gpsDiag='Diagnóstico: erro '+e.code+' ('+(e.message||'sem mensagem')+') · '+(instalado()?'app da tela inicial':'navegador')+' · '+(window.isSecureContext?'https':'sem https')+' · '+VERSAO;}
+function lerPos(g){return {lat:g.coords.latitude,lon:g.coords.longitude,acc:Math.round(g.coords.accuracy),alt:g.coords.altitude!=null?Math.round(g.coords.altitude):null,t:Date.now()}}
+// pedido feito no toque do usuário (o iPhone exige isso nos apps da tela inicial)
+function ativarGPS(){if(!('geolocation' in navigator))return;gpsPedido=true;gpsErro='';gpsNegado=false;
+  $('gpsTit').textContent='Procurando sinal de GPS…';$('btAtivarGPS').style.display='none';
+  navigator.geolocation.getCurrentPosition(g=>{try{localStorage.setItem('mb-uc-gps','1')}catch(e){}pos=lerPos(g);mostrarGPS();ligarGPS()},
+    e=>{diag(e);gpsNegado=e.code===1;gpsErro=gpsNegado?'Localização bloqueada':'Sem sinal de GPS';mostrarGPS();if(!gpsNegado)ligarGPS()},
+    {enableHighAccuracy:true,timeout:30000,maximumAge:0})}
+async function iniciarGPS(){
+  if(MODO_PC){mostrarGPS();return}
+  let ok=false;try{ok=localStorage.getItem('mb-uc-gps')==='1'}catch(e){}
+  if(!ok&&navigator.permissions&&navigator.permissions.query){try{ok=(await navigator.permissions.query({name:'geolocation'})).state==='granted'}catch(e){}}
+  if(ok){gpsPedido=true;ligarGPS()}else mostrarGPS()}
+function ligarGPS(){
+  if(simulado)return;gpsPedido=true;
+  if(!('geolocation' in navigator)){mostrarGPS();return}
+  if(watch!==null)navigator.geolocation.clearWatch(watch);
+  watch=navigator.geolocation.watchPosition(g=>{if(simulado)return;try{localStorage.setItem('mb-uc-gps','1')}catch(e){}pos=lerPos(g);mostrarGPS()},
+    e=>{diag(e);if(e.code!==1&&pos)return;gpsNegado=e.code===1;gpsErro=gpsNegado?'Localização bloqueada':'Sem sinal de GPS';mostrarGPS()},
+    {enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+}
+function tentarGPS(){pos=null;ativarGPS()}
+const ehIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function ajudaGPS(){
+  const sa=instalado()&&ehIOS;
+  return ehIOS?('<b>Para liberar no iPhone:</b><br>1. <b>Ajustes › Privacidade e Segurança › Serviços de Localização</b> ligado; em <b>Sites do Safari</b>: <b>Durante o Uso</b> e <b>Localização Precisa</b>.'
+    +'<br>2. Nessa mesma tela, desça até <b>Serviços do Sistema</b> e ligue <b>Navegação na Web no App</b> (iOS 18.2 ou mais novo).'
+    +'<br>3. Abra este endereço no <b>Safari</b>, toque em <b>aA › Configurações do Site › Localização › Permitir</b> e recarregue.'
+    +(sa?'<br>4. Se no Safari funcionar e aqui não: <b>antes, envie os registros pendentes</b>. Depois segure o ícone › <b>Remover App</b>; no Safari › <b>Compartilhar › Adicionar à Tela de Início</b>, <b>desligue “Abrir como App Web”</b> e toque em <b>Adicionar</b>.<br><b style="color:#8e2a1f">Apagar o ícone apaga registros ainda não enviados.</b>':'<br>4. Toque em <b>Tentar de novo</b>; se perguntar, <b>Permitir</b>.'))
+    :'<b>Para liberar no Android:</b><br>1. Ligue a <b>Localização</b> do celular (puxe a barra de cima) e a <b>Localização precisa</b>.<br>2. No Chrome: cadeado ao lado do endereço › <b>Permissões › Localização › Permitir</b>.<br>3. Se o app já está instalado: segure o ícone › <b>Informações do app › Permissões › Localização › Permitir</b>.<br>4. Toque em <b>Tentar de novo</b>.'}
+let locManual=null; // ponto marcado no mapa (vale para o próximo registro)
+function mostrarGPS(){
+  const s=situacao(pos);
+  for(const k of ['','2']){const box=$('gpsBox'+k);if(!box)continue;box.className='gps '+s;
+    if(!pos){$('gpsTit'+k).textContent=gpsErro||'Procurando sinal de GPS…';$('gpsSub'+k).textContent=gpsErro?'Verifique a localização do celular':'Deixe o céu à vista, se puder'}
+    else{$('gpsTit'+k).textContent=nomeSit(pos);$('gpsSub'+k).textContent=fmtCoord(pos)+' · precisão ±'+pos.acc+' m'}}
+  const alvo=locManual||pos;mostrarUCs(alvo);if(alvo)garantirDados(alvo);
+  if(MODO_PC&&!pos&&!simulado){$('gpsTit').textContent='Modo computador';$('gpsSub').textContent='O local vem dos dados da foto ou do mapa';
+    $('gpsTit2').textContent='Local: dados da foto ou mapa';$('gpsSub2').textContent='Se a foto não tiver GPS, o mapa abre para você marcar o ponto';$('btAtivarGPS').style.display='none';$('gpsAjuda').style.display='none';
+    $('fAviso').style.display='none';return}
+  const esperando=!gpsPedido&&!pos&&!simulado;$('btAtivarGPS').style.display=esperando?'':'none';
+  if(esperando){$('gpsTit').textContent='Localização desligada';$('gpsSub').textContent='Toque no botão e depois em Permitir';$('gpsTit2').textContent='Localização desligada';$('gpsSub2').textContent='Volte ao início e toque em Ativar localização, ou marque no mapa'}
+  $('gpsAjuda').style.display=gpsNegado&&!pos?'':'none';if(gpsNegado)$('gpsAjudaTxt').innerHTML=ajudaGPS()+'<br><br><span style="font-size:11px;color:#888">'+esc(gpsDiag)+'</span>';
+  if(gpsNegado&&!pos){$('gpsSub').textContent='O celular não deixou o app ver o GPS';$('gpsSub2').textContent='Volte ao início para ver como liberar, ou marque no mapa'}
+  const av=$('fAviso');
+  if(!pos){av.style.display='';av.textContent='Ainda sem localização do GPS. Se a foto não tiver coordenada, marque o local no mapa.'}
+  else if(pos.acc>100){av.style.display='';av.textContent='GPS impreciso (±'+pos.acc+' m). Se der, espere alguns segundos para melhorar.'}
+  else av.style.display='none';
+}
+const fmtCoord=p=>p.lat.toFixed(5)+', '+p.lon.toFixed(5);
+const pad=n=>String(n).padStart(2,'0');
+function fmtData(d){return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
+
+// ---------- número de tombo: 3 primeiras letras do nome + sequência de 5 dígitos (ex.: LAU00001) ----------
+const prefixoTombo=()=>String(usuario.nome||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,3).padEnd(3,'X');
+async function proximoTombo(){const pre=prefixoTombo();let n=0;try{n=+localStorage.getItem('mb-uc-tombo-'+pre)||0}catch(e){}
+  for(const r of await todos()){const m=String(r.tombo||'').match(/^(.*?)(\d{4,})$/);if(m&&m[1]===pre)n=Math.max(n,+m[2])}
+  return pre+String(n+1).padStart(5,'0')}
+function usarTombo(t){const m=String(t).match(/^(.*?)(\d{4,})$/);if(!m)return;try{const k='mb-uc-tombo-'+m[1];if((+localStorage.getItem(k)||0)<+m[2])localStorage.setItem(k,m[2])}catch(e){}}
+
+// sincroniza a sequência com a planilha (vale para qualquer aparelho da mesma pessoa)
+const SYNC_MAX_MS=24*3600*1000;
+const chaveSync=()=>'mb-uc-sync-'+prefixoTombo();
+async function sincronizarTombo(){if(!usuario||!endpoint()||!senha||!navigator.onLine)return;
+  try{const pre=prefixoTombo();
+    const j=await chamar({acao:'tombo',codigo:senha,prefixo:pre},12000);if(!j.ok){if(j.erro==='senha')senhaInvalida();return}
+    const k='mb-uc-tombo-'+pre;if((+localStorage.getItem(k)||0)<j.ultimo)localStorage.setItem(k,j.ultimo);
+    localStorage.setItem(chaveSync(),String(Date.now()));mostrarSync()}catch(e){}}
+function mostrarSync(){const el=$('syncTombo');if(!el||!usuario)return;
+  if(!endpoint()){el.style.display='none';return}
+  el.style.display='';const t=+localStorage.getItem(chaveSync())||0;
+  if(t&&Date.now()-t<SYNC_MAX_MS){el.className='sync ok';el.textContent='🏷️ Numeração sincronizada ✓ ('+fmtData(new Date(t)).slice(0,5)+' '+fmtData(new Date(t)).slice(11)+')'}
+  else{el.className='sync atraso';el.textContent=t?'⚠️ Numeração sem sincronizar há mais de 1 dia. Abra o app com internet antes de ir a campo.':'⚠️ Numeração ainda não sincronizada. Abra o app com internet antes de ir a campo.'}}
+let avisouSync=false;
+function conferirSync(){if(avisouSync||!endpoint())return true;const t=+localStorage.getItem(chaveSync())||0;
+  if(t&&Date.now()-t<SYNC_MAX_MS)return true;avisouSync=true;
+  return confirm('Este aparelho não sincroniza a numeração (nº de tombo) há mais de 1 dia.\n\nSe você registrou em outro aparelho, o número pode repetir. O ideal é abrir o app com internet para sincronizar.\n\nContinuar mesmo assim?')}
+
+// ---------- navegação ----------
+function ir(t){document.querySelectorAll('.tela').forEach(e=>e.classList.remove('on'));$('t-'+t).classList.add('on');scrollTo(0,0);
+  $('btConfig').style.display=(usuario&&t!=='senha')?'':'none';
+  if(t==='inicio')desenharInicio();
+  if(t==='config'){mostrarUFs();mostrarInstalar();$('cfgUser').textContent=usuario?('Conectado como '+usuario.nome+' — '+usuario.cargo):''}
+  if(t==='foto')mostrarFoto();}
+function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||2800)}
+
+// ---------- senha de acesso ----------
+function msgSenha(t){const m=$('sMsg');m.style.display=t?'':'none';m.textContent=t||''}
+async function entrarSenha(){const v=$('sSenha').value.trim();msgSenha('');
+  if(!v){msgSenha('Digite a senha.');return}
+  if(!endpoint()){msgSenha('O app ainda não foi ligado ao servidor (arquivo config.js). Avise o responsável pelo sistema.');return}
+  if(!navigator.onLine){msgSenha('Sem internet. Conecte-se uma vez para validar a senha; depois o app funciona sem sinal.');return}
+  $('btSenha').disabled=true;
+  try{const j=await chamar({acao:'login',codigo:v});
+    if(j.ok){senha=v;localStorage.setItem('mb-uc-senha',v);$('sSenha').value='';posSenha()}
+    else msgSenha(j.erro==='senha-nao-definida'?'O servidor ainda não tem senha definida. Avise o responsável pelo sistema.':'Senha incorreta. Peça a senha atual à coordenação.')}
+  catch(e){msgSenha('Não consegui falar com o servidor. Verifique a internet e tente de novo.')}
+  finally{$('btSenha').disabled=false}}
+function posSenha(){ir(usuario?'inicio':'cadastro');iniciarGPS();if(TESTE)painelTeste();enviarFila();sincronizarTombo()}
+function senhaInvalida(){senha='';localStorage.removeItem('mb-uc-senha');ir('senha');msgSenha('A senha de acesso mudou. Digite a nova senha fornecida pela coordenação. Seus registros ainda não enviados continuam guardados.')}
+function trocarSenha(){if(!confirm('Digitar outra senha de acesso? Registros ainda não enviados continuam guardados.'))return;senha='';localStorage.removeItem('mb-uc-senha');ir('senha')}
+$('sSenha').addEventListener('keydown',e=>{if(e.key==='Enter')entrarSenha()});
+
+function salvarCadastro(){const nome=$('cNome').value.trim(),cargo=$('cCargo').value.trim();
+  if(nome.length<3){toast('Escreva seu nome');return} if(!cargo){toast('Escreva seu cargo');return}
+  usuario={nome,cargo};localStorage.setItem('mb-uc-usuario',JSON.stringify(usuario));if(!pos&&!simulado&&!MODO_PC)ativarGPS();ir('inicio');enviarFila();sincronizarTombo()}
+function trocarUsuario(){if(!confirm('Trocar o usuário deste aparelho? Registros ainda não enviados continuam guardados.'))return;
+  localStorage.removeItem('mb-uc-usuario');usuario=null;$('cNome').value='';$('cCargo').value='';ir('cadastro')}
+
+// ---------- início ----------
+let enviando=false;
+async function desenharInicio(){
+  $('ola').textContent='Olá, '+usuario.nome.split(' ')[0]+' · '+usuario.cargo;mostrarGPS();mostrarSync();
+  const rs=(await todos()).sort((a,b)=>b.criado.localeCompare(a.criado));
+  const pend=rs.filter(r=>!r.enviado).length;
+  $('filaTit').textContent=rs.length?(pend?pend+(pend>1?' registros aguardando envio':' registro aguardando envio'):'Tudo enviado ✓'):'Nenhum registro ainda';
+  $('filaSub').textContent=rs.length?(rs.length+' neste aparelho'+(enviando?' · enviando…':'')):'Toque em Novo registro para começar';
+  $('btEnviarTodos').style.display=pend?'':'none';
+  desenharPizza(rs);
+  const l=$('lista');l.style.display=rs.length?'':'none';
+  l.innerHTML='<h2 style="font-size:15px">Minha lista</h2>'+rs.slice(0,40).map(r=>{
+    const sit=`<span class="chip ${r.situacao}">${esc(curtoSit(r))}</span>`;
+    const tit=`<i>${esc(r.especie)}</i>${r.ameaca?'<span class="selo amea">'+esc(r.ameaca)+'</span>':''}${r.exotica?'<span class="selo exo">exótica</span>':''}`;
+    const sub=esc([r.popular,r.tipoRegistro,r.fotoN>1?'foto '+r.fotoN:''].filter(Boolean).join(' · '));
+    return `<div class="item" onclick="verRegistro('${r.id}')"><img src="${r.mini}" alt=""><div class="t"><b>${tit}</b>${sub?`<span style="display:block">${sub}</span>`:''}<span>${r.tombo?esc(r.tombo)+' · ':''}${fmtData(new Date(r.quando||r.criado))} · ${sit}</span></div><div class="st" title="${r.enviado?'Enviado':'Aguardando envio'}">${r.enviado?'✅':'⏳'}</div></div>`}).join('');
+}
+const CORES_GRUPO={'Aves':'#2f7fc1','Mamíferos':'#8a5a2b','Répteis':'#7a8b1f','Anfíbios':'#1aa3a3','Peixes':'#3b5bdb','Insetos':'#d9822b','Aracnídeos':'#7b4fa8','Outros invertebrados':'#c2477a',
+  'Angiospermas':'#18965f','Samambaias e licófitas':'#4caf50','Briófitas':'#9ccc65','Gimnospermas':'#2e7d32','Algas':'#6b8e8e','Outras plantas':'#66bb6a','Flora':'#18965f',
+  'Fungos':'#b5651d','Funga':'#b5651d','Fauna':'#8a5a2b','A identificar':'#a7adb5','Fora da lista':'#55606e'};
+function grupoDe(r){if(/^a identificar$/i.test(r.especie||''))return'A identificar';if(r.grupo)return r.grupo;if(r.reino)return r.reino;const x=info(r.especie);return x?x.grupo:'Fora da lista'}
+function desenharPizza(rs){const box=$('pizza');if(!rs.length){box.style.display='none';return}box.style.display='';
+  const c={};rs.forEach(r=>{const g=grupoDe(r);c[g]=(c[g]||0)+1});
+  const it=Object.entries(c).sort((a,b)=>b[1]-a[1]),tot=rs.length;let a0=-Math.PI/2,fat='';
+  const R=60,C=66;
+  if(it.length===1)fat=`<circle cx="${C}" cy="${C}" r="${R}" fill="${CORES_GRUPO[it[0][0]]||'#999'}"/>`;
+  else for(const [g,n] of it){const a1=a0+2*Math.PI*n/tot,x0=C+R*Math.cos(a0),y0=C+R*Math.sin(a0),x1=C+R*Math.cos(a1),y1=C+R*Math.sin(a1);
+    fat+=`<path d="M${C},${C}L${x0.toFixed(2)},${y0.toFixed(2)}A${R},${R} 0 ${a1-a0>Math.PI?1:0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}Z" fill="${CORES_GRUPO[g]||'#999'}" stroke="#fff" stroke-width="1.5"/>`;a0=a1}
+  fat+=`<circle cx="${C}" cy="${C}" r="30" fill="#fff"/><text x="${C}" y="${C-2}" text-anchor="middle" font-size="20" font-weight="800" fill="#1b213b">${tot}</text><text x="${C}" y="${C+14}" text-anchor="middle" font-size="10" fill="#6b6f76">${tot>1?'registros':'registro'}</text>`;
+  box.innerHTML='<h2 style="font-size:15px">Biodiversidade por grupo</h2><div class="graf"><svg viewBox="0 0 132 132" role="img" aria-label="Registros por grupo">'+fat+'</svg><ul>'
+    +it.map(([g,n])=>`<li><i style="background:${CORES_GRUPO[g]||'#999'}"></i><span>${esc(g)}</span><b>${n}</b></li>`).join('')+'</ul></div>'}
+
+// ---------- BIODIVERSIDADE ----------
+let bio=null; // {especie,nivel,reino,grupo,ordem,familia,genero}
+function novoBio(){if(!conferirSync())return;bio=null;atual=null;$('eNome').value='';$('eObs').value='';$('eInfo').innerHTML='';$('sugLista').style.display='none';$('eExo').checked=false;
+  ir('especie');if(!MODO_PC)setTimeout(()=>$('eNome').focus(),250)}
+function sugerir(){const q=semAc($('eNome').value),box=$('sugLista');bio=null;mostrarInfo();
+  if(q.length<2){box.style.display='none';return}
+  const pal=q.split(/\s+/);const res=[];
+  for(const x of LISTA){
+    const ps=x.k.split(' ');
+    const cien=pal.length===1?(ps[0].startsWith(pal[0])||(ps[1]||'').startsWith(pal[0])||x.kf.startsWith(pal[0])):(ps[0].startsWith(pal[0])&&(ps[1]||'').startsWith(pal[1]));
+    const pop=x.kp&&(x.kp.startsWith(q)||x.kp.includes(' '+q)||x.kp.includes('-'+q)||x.kp.includes('/ '+q));
+    if(!cien&&!pop)continue;
+    let r=(x.kp===q||x.k===q)?0:(x.kp.startsWith(q)||x.k.startsWith(q))?2:4;
+    if(x.o==='g'&&r<4&&!x.k.startsWith(q))r+=1; if(!x.pec)r+=2.5;
+    res.push([r,x]);if(res.length>4000)break}
+  res.sort((a,b)=>a[0]-b[0]||a[1].e.localeCompare(b[1].e));
+  // gêneros: quem não sabe a espécie pode parar no gênero ("Tangara sp.")
+  const g0=pal[0].replace(/\.$/,''),gs=[];
+  for(const g of GENEROS.values()){if(pal.length===1?g.k.startsWith(g0):g.k===g0)gs.push(g)}
+  gs.sort((a,b)=>(b.k===g0)-(a.k===g0)||b.pec-a.pec||b.n-a.n||a.gen.localeCompare(b.gen));
+  const gEx=gs.filter(g=>g.k===g0),gOut=gs.filter(g=>g.k!==g0).slice(0,5);
+  const top=[...gEx,...res.slice(0,20-Math.min(gOut.length,5)).map(a=>a[1]),...gOut];
+  box._res=top;
+  box.innerHTML=top.length?top.map((x,i)=>x.isG?`<button type="button" data-i="${i}"><i>${esc(x.gen)} sp.</i><span class="selo gen">gênero</span>${x.pec?'<span class="selo pec">PEC</span>':''}<small>Não sei a espécie · ${esc(x.grupo)} · ${esc(x.fam)} · ${x.n} espécie${x.n>1?'s':''} na lista</small></button>`:`<button type="button" data-i="${i}"><i>${esc(x.e)}</i>${x.cat?'<span class="selo amea">'+x.cat+'</span>':''}${x.exo?'<span class="selo exo">exótica</span>':''}${x.pec?'<span class="selo pec">PEC</span>':''}<small>${x.p?esc(x.p)+(x.o==='g'?' (nome do grupo)':'')+' · ':''}${esc(x.grupo)} · ${esc(x.fam)}</small></button>`).join('')
+    :'<div class="vazio">Não encontrei na lista. Pode continuar com o nome digitado, digitar só o gênero ou usar “Não sei a espécie”.</div>';
+  box.style.display='block'}
+function bioGenero(g){return {especie:g.gen+' sp.',nivel:'gênero',reino:g.reino,grupo:g.grupo,ordem:g.ordem,familia:g.fam,genero:g.gen}}
+function escolherSug(i){const x=$('sugLista')._res[i];if(!x)return;$('sugLista').style.display='none';
+  if(x.isG){$('eNome').value=x.gen+' sp.';bio=bioGenero(x);$('eExo').checked=false;mostrarInfo();$('eNome').blur();return}
+  $('eNome').value=x.e;bio=null;$('eExo').checked=!!x.exo;mostrarInfo();$('eNome').blur()}
+function mostrarInfo(){const x=info($('eNome').value);
+  if(bio&&bio.nivel!=='espécie'){$('eInfo').innerHTML='<div class="infobox">Identificado até <b>'+esc(bio.nivel)+'</b>: '+esc(bio.especie)+(bio.reino?' · '+esc([bio.reino,bio.grupo,bio.ordem,bio.familia].filter(Boolean).join(' › ')):'')+'</div>';return}
+  if(!x){$('eInfo').innerHTML='';return}
+  $('eInfo').innerHTML='<div class="infobox">'+(x.pec?'':'')+(x.p?'<b>'+esc(x.p)+'</b>'+(x.o==='g'?' (nome do grupo)':'')+' · ':'')+esc(x.grupo)+' · '+esc(x.fam)
+    +(x.cat?'<br><b style="color:#8e2a1f">Espécie ameaçada ('+esc(x.cat)+' · '+NOMECAT[x.cat]+')</b>':'')+(x.exo?'<br><b style="color:#5b2c6f">Espécie exótica</b>':'')+'</div>'}
+$('eNome').addEventListener('input',sugerir);
+$('sugLista').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)escolherSug(+b.dataset.i)});
+function bioContinuar(){const n=$('eNome').value.trim();
+  if(!n){toast('Escreva o nome provável ou use “Não sei a espécie”');return}
+  if(!bio||bio.especie!==n){const x=info(n);const mg=n.match(/^([A-Za-zÀ-ÿ-]+)\s+spp?\.?$/i),gg=mg&&GENEROS.get(mg[1][0].toUpperCase()+mg[1].slice(1).toLowerCase());
+    bio=gg?bioGenero(gg):x?{especie:x.e,nivel:'espécie',reino:x.reino,grupo:x.grupo,ordem:x.ordem,familia:x.fam,genero:x.gen}:{especie:n,nivel:'espécie (fora da lista)',reino:'',grupo:'',ordem:'',familia:'',genero:n.split(' ')[0]}}
+  bio.obs=$('eObs').value.trim();bio.exotica=$('eExo').checked;
+  bio.regId='R'+Date.now().toString(36);bio.n=0;bio.tipoRegistro='';
+  $('fPasso').textContent='Monitoramento da Biodiversidade · Passo 2 de 2';$('fTit').innerHTML='<i>'+esc(bio.especie)+'</i>';ir('foto')}
+
+// ---------- caixa taxonômica ----------
+const NIVEIS=['reino','grupo','ordem','fam','gen'];
+const NOME_NIVEL={reino:'reino',grupo:'grupo',ordem:'ordem',fam:'família',gen:'gênero'};
+const TIT_NIVEL={grupo:'Qual grupo?',ordem:'Qual ordem?',fam:'Qual família?',gen:'Qual gênero?'};
+let txCaminho=[];
+function abrirTaxon(){txCaminho=[];$('txBusca').value='';txDesenhar();ir('taxon')}
+function txFiltrados(){return LISTA.filter(x=>txCaminho.every(c=>x[c.n]===c.v))}
+function txProximo(){let i=txCaminho.length;const fs=txFiltrados();
+  while(i<NIVEIS.length){const n=NIVEIS[i];const vals=new Set(fs.map(x=>x[n]).filter(Boolean));if(vals.size)return {n,fs};i++}return null}
+function txDesenhar(){
+  const raiz=!txCaminho.length;$('txReinos').style.display=raiz?'':'none';
+  $('txMigalha').innerHTML=raiz?'Escolha o que você viu. Depois vá refinando até onde souber — pode parar em qualquer nível.':'Você escolheu: '+txCaminho.map(c=>'<b>'+esc(c.v)+'</b>').join(' › ');
+  const ult=txCaminho[txCaminho.length-1];
+  $('txUsar').style.display=raiz?'none':'';if(ult)$('txUsar').textContent='Usar “'+txRotulo(ult)+'” e continuar';
+  if(raiz){$('txTit').textContent='É fauna, flora ou funga?';$('txOpcoes').innerHTML='';$('txBusca').style.display='none';return}
+  const pr=txProximo();
+  if(!pr){$('txTit').textContent='Chegou ao gênero';$('txOpcoes').innerHTML='<p class="mudo">Toque no botão verde para usar o gênero, ou volte e escreva o nome da espécie.</p>';$('txBusca').style.display='none';return}
+  $('txTit').textContent=TIT_NIVEL[pr.n]||'Escolha';
+  const cont={},pop={};pr.fs.forEach(x=>{const v=x[pr.n];if(!v)return;cont[v]=(cont[v]||0)+1;if(pr.n==='gen'&&x.o==='g'&&x.p)pop[v]=x.p});
+  let it=Object.entries(cont);const qb=semAc($('txBusca').value);
+  if(qb)it=it.filter(([v])=>semAc(v).includes(qb)||semAc(pop[v]||'').includes(qb));
+  const ORD=['Aves','Mamíferos','Répteis','Anfíbios','Insetos','Aracnídeos','Outros invertebrados','Peixes','Angiospermas','Samambaias e licófitas','Briófitas','Gimnospermas','Algas'];
+  it.sort((a,b)=>pr.n==='grupo'?((ORD.indexOf(a[0])+99)%99)-((ORD.indexOf(b[0])+99)%99)||b[1]-a[1]:a[0].localeCompare(b[0]));
+  $('txBusca').style.display=Object.keys(cont).length>12?'':'none';
+  $('txOpcoes').innerHTML=it.map(([v,n])=>`<button type="button" data-v="${esc(v)}" data-n="${pr.n}"><span>${esc(v)}${pop[v]?'<em>'+esc(pop[v])+'</em>':''}</span><small>${n} sp${n>1?'p':''}.</small></button>`).join('')||'<p class="mudo">Nada encontrado com esse filtro.</p>'}
+$('txOpcoes').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;txCaminho.push({n:b.dataset.n,v:b.dataset.v});$('txBusca').value='';txDesenhar();$('txOpcoes').scrollTop=0;scrollTo(0,0)});
+$('txBusca').addEventListener('input',txDesenhar);
+function txEscolher(r){txCaminho=[{n:'reino',v:r}];txDesenhar()}
+function txVoltar(){if(!txCaminho.length){ir('especie');return}txCaminho.pop();$('txBusca').value='';txDesenhar()}
+function txRotulo(c){if(c.n==='gen')return c.v+' sp.';if(c.n==='reino')return c.v+' (não identificada)';return c.v+' ('+NOME_NIVEL[c.n]+')'}
+function txUsar(){const ult=txCaminho[txCaminho.length-1];if(!ult)return;const g=k=>(txCaminho.find(c=>c.n===k)||{}).v||'';
+  const fs=txFiltrados();const um=fs[0]||{};
+  bio={especie:txRotulo(ult),nivel:NOME_NIVEL[ult.n],reino:g('reino'),grupo:g('grupo')||(['ordem','fam','gen'].includes(ult.n)?um.grupo:''),ordem:g('ordem')||(['fam','gen'].includes(ult.n)?um.ordem:''),familia:g('fam')||(ult.n==='gen'?um.fam:''),genero:g('gen')};
+  $('eNome').value=bio.especie;$('sugLista').style.display='none';$('eExo').checked=false;ir('especie');mostrarInfo()}
+
+// ---------- continuação ----------
+function maisFoto(galeria){$('maisVeu').classList.remove('on');(galeria?$('arqGaleria'):$('arq')).click();ir('foto')}
+function encerrar(){$('maisVeu').classList.remove('on');bio=null;ir('inicio');enviarFila(true)}
+
+// ---------- foto ----------
+const TIPOS_REG=[['Armadilha fotográfica','📷'],['Avistamento','👀'],['Vocalização','🎶'],['Encontro ocasional','🌿']];
+$('rTipos').innerHTML=TIPOS_REG.map(([t,i])=>`<button type="button" data-r="${esc(t)}"><span>${i}</span>${esc(t)}</button>`).join('');
+$('rTipos').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!bio)return;bio.tipoRegistro=b.dataset.r;marcarTipoReg()});
+function marcarTipoReg(){$('rTipos').querySelectorAll('button').forEach(x=>x.classList.toggle('on',!!bio&&x.dataset.r===bio.tipoRegistro))}
+function pedirFoto(galeria){if(bio&&!bio.tipoRegistro){toast('Escolha o tipo de registro (armadilha, avistamento, vocalização ou encontro ocasional)',3800);$('tipoRegBox').scrollIntoView({block:'center'});return}
+  $(galeria?'arqGaleria':'arq').click()}
+function mostrarFoto(){$('tipoRegBox').style.display=bio?'':'none';marcarTipoReg();mostrarGPS();
+  $('fLocInfo').textContent=locManual?('📍 Local marcado no mapa: '+fmtCoord(locManual)+' · '+nomeSit(locManual)+' (vale para esta foto)'):''}
+function voltarDaFoto(){locManual=null;ir('especie')}
+let atual=null;
+// EXIF: data e GPS gravados pela câmera (fotos do computador ou da galeria)
+function lerExif(buf){try{const v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return{};let o=2;
+  while(o<v.byteLength-4){const m=v.getUint16(o);if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){return exifTiff(v,o+10)}
+    if((m&0xFF00)!==0xFF00)break;o+=2+v.getUint16(o+2)}}catch(e){}return{}}
+function exifTiff(v,t){const le=v.getUint16(t)===0x4949;const u16=a=>v.getUint16(a,le),u32=a=>v.getUint32(a,le);
+  const ifd=(a)=>{const n=u16(a),r={};for(let i=0;i<n;i++){const e=a+2+i*12;r[u16(e)]={tipo:u16(e+2),n:u32(e+4),off:e+8}}return r};
+  const val=(x)=>{if(!x)return null;const sz={1:1,2:1,3:2,4:4,5:8,7:1,10:8}[x.tipo]||1;const p=x.n*sz>4?t+u32(x.off):x.off;
+    if(x.tipo===2){let s='';for(let i=0;i<x.n-1;i++)s+=String.fromCharCode(v.getUint8(p+i));return s}
+    if(x.tipo===5||x.tipo===10){const a=[];for(let i=0;i<x.n;i++)a.push(u32(p+i*8)/(u32(p+i*8+4)||1));return a}
+    if(x.tipo===3)return u16(p);if(x.tipo===4)return u32(p);return v.getUint8(p)};
+  const r={},i0=ifd(t+u32(t+4));
+  if(i0[0x8769]){const ie=ifd(t+val(i0[0x8769]));const d=val(ie[0x9003])||val(ie[0x9004]);if(d){const m=d.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):?(\d\d)?/);if(m)r.data=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0))}}
+  if(!r.data&&i0[0x0132]){const d=val(i0[0x0132]);const m=d&&d.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/);if(m)r.data=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5])}
+  if(i0[0x8825]){const g=ifd(t+val(i0[0x8825]));const la=val(g[2]),lo=val(g[4]);
+    if(la&&lo){const dec=a=>a[0]+a[1]/60+a[2]/3600;let lat=dec(la),lon=dec(lo);if((val(g[1])||'N')==='S')lat=-lat;if((val(g[3])||'E')==='W')lon=-lon;
+      if(Math.abs(lat)>0.0001||Math.abs(lon)>0.0001)r.gps={lat,lon,acc:null,alt:g[6]?Math.round(val(g[6])[0]):null}}}
+  return r}
+async function fotoTirada(inp,daGaleria){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  let ex={};try{ex=lerExif(await f.slice(0,262144).arrayBuffer())}catch(e){}
+  let p=null,fonte='';
+  if(locManual){p={...locManual};fonte='mapa'}
+  else if(daGaleria&&ex.gps){p=ex.gps;fonte='foto'}
+  else if(!daGaleria&&pos&&!MODO_PC){p={...pos};fonte='gps'}
+  else if(ex.gps){p=ex.gps;fonte='foto'}
+  else if(pos&&!MODO_PC){p={...pos};fonte='gps'}
+  const quando=(daGaleria&&ex.data)?ex.data:(daGaleria&&MODO_PC&&f.lastModified?new Date(f.lastModified):new Date());
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=async()=>{URL.revokeObjectURL(url);
+    atual={img,p,fonte,quando,dataFonte:(daGaleria&&ex.data)?'foto':(daGaleria&&MODO_PC?'arquivo':'agora')};
+    if(!p){toast('A foto não tem coordenada: marque o local no mapa',3500);const pt=await abrirMapa();if(pt){atual.p=pt;atual.fonte='mapa'}}
+    await montarAtual();ir('previa')};
+  img.onerror=()=>toast('Não consegui abrir a foto');img.src=url}
+async function montarAtual(){const a=atual,quando=a.quando,p=a.p;if(!a.tombo)a.tombo=await proximoTombo();
+  if(p)await garantirDados(p);
+  const base={id:(a.id||(Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7))),criado:new Date().toISOString(),quando:quando.toISOString(),dataLocal:fmtData(quando),
+    autor:usuario.nome,cargo:usuario.cargo,tombo:a.tombo,...dadosUC(p),lat:p?+p.lat.toFixed(6):null,lon:p?+p.lon.toFixed(6):null,acc:p?p.acc:null,alt:p?p.alt:null,fonteLoc:p?a.fonte:'',teste:TESTE,enviado:false};
+  a.id=base.id;
+  const x=bio.nivel==='espécie'?info(bio.especie):null;
+  const reg={...base,tipo:'bio',especie:bio.especie,nivel:bio.nivel,reino:bio.reino,grupo:bio.grupo,ordem:bio.ordem,familia:bio.familia,genero:bio.genero,
+      popular:x?popEsp(x.e):'',ameaca:x?x.cat:'',exotica:!!bio.exotica,obs:bio.obs,tipoRegistro:bio.tipoRegistro,regId:bio.regId,fotoN:bio.n+1};
+  reg.foto=compor(a.img,reg);reg.original=redimensionar(a.img,2560,.9);reg.mini=redimensionar(a.img,160,.7);
+  a.reg=reg;$('previa').src=reg.foto;
+  $('pvInfo').innerHTML='🏷️ <b>'+esc(reg.tombo)+'</b> · 📅 '+reg.dataLocal+' ('+({foto:'data da foto',arquivo:'data do arquivo',agora:'agora'}[a.dataFonte]||'')+') · 📍 '+(p?fmtCoord(p)+' ('+FONTE[a.fonte]+')':'sem local')+'<br>'+esc(reg.localNome)}
+function redimensionar(img,max,q){const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
+function refazerFoto(){const keep=locManual;atual=null;locManual=keep;ir('foto')}
+function alterarData(){if(!atual)return;const d=atual.quando,v=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+  const r=prompt('Data e hora do registro (AAAA-MM-DD HH:MM):',v);if(!r)return;const m=r.match(/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/);
+  if(!m){toast('Formato não reconhecido');return}atual.quando=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);atual.dataFonte='informada';montarAtual()}
+
+const LOGO=new Image();LOGO.src='logo-naturalistas.png';
+function compor(img,r){
+  const s=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight));
+  const W=Math.round(img.naturalWidth*s),H=Math.round(img.naturalHeight*s);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0,W,H);
+  const f=Math.max(W,H)*.019, m=f*1.1, logo=f*6.2;
+  const prop=LOGO.naturalWidth?LOGO.naturalHeight/LOGO.naturalWidth:.62,logoH=logo*prop;
+  const p=r.lat!=null?{lat:r.lat,lon:r.lon}:null;
+  const selos=[];let tit;
+  if(r.ameaca)selos.push(['ESPÉCIE AMEAÇADA · '+r.ameaca+' · '+(NOMECAT[r.ameaca]||''),'#c0392b']);if(r.exotica)selos.push(['ESPÉCIE EXÓTICA','#7d3c98']);tit=r.especie+(r.popular?'  ('+r.popular+')':'');
+  const linhas=[
+    {t:tit,font:`italic 700 ${f*1.35}px system-ui,sans-serif`,h:1.35},
+    {t:r.localNome+(r.tipoRegistro?'  ·  '+r.tipoRegistro:'')+(r.teste?'  [TESTE]':''),font:`600 ${f}px system-ui,sans-serif`,h:1},
+    {t:(p?fmtCoord(p)+(r.acc?'  (±'+r.acc+' m)':(r.fonteLoc==='mapa'?'  (mapa)':''))+(r.alt!=null?'  ·  alt. '+r.alt+' m':''):'sem coordenada')+'  ·  '+r.dataLocal,font:`500 ${f*.9}px system-ui,sans-serif`,h:.9},
+    {t:(r.tombo?'Nº '+r.tombo+'  ·  ':'')+r.autor+' — '+r.cargo,font:`500 ${f*.85}px system-ui,sans-serif`,h:.85}];
+  const selo=selos.length?f*1.25:0;
+  const alt=linhas.reduce((a,l)=>a+l.h*f*1.32,0)+selo, faixa=Math.max(alt,logoH)+m*2;
+  const gr=g.createLinearGradient(0,H-faixa-f*2,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.3,'rgba(0,0,0,.45)');gr.addColorStop(1,'rgba(0,0,0,.72)');
+  g.fillStyle=gr;g.fillRect(0,H-faixa-f*2,W,faixa+f*2);
+  g.fillStyle='#fff';g.textBaseline='top';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=f*.25;
+  let y=H-m-alt;const maxW=W-m*3-logo;
+  if(selos.length){let x=m;g.font=`800 ${f*.78}px system-ui,sans-serif`;
+    for(const [txt,cor] of selos){const tw=g.measureText(txt).width,ph=f*1.0,pw=tw+f*1.1,rr=ph/2;g.save();g.shadowBlur=0;g.fillStyle=cor;
+      g.beginPath();g.moveTo(x+rr,y);g.lineTo(x+pw-rr,y);g.arc(x+pw-rr,y+rr,rr,-Math.PI/2,Math.PI/2);g.lineTo(x+rr,y+ph);g.arc(x+rr,y+rr,rr,Math.PI/2,Math.PI*1.5);g.fill();
+      g.fillStyle='#fff';g.textBaseline='middle';g.fillText(txt,x+f*.55,y+ph/2+f*.03);g.restore();x+=pw+f*.4}
+    g.textBaseline='top';y+=selo}
+  for(const [i,l] of linhas.entries()){g.font=l.font;let t=l.t;while(g.measureText(t).width>maxW&&t.length>4)t=t.slice(0,-2)+'…';g.globalAlpha=i===0?1:.92;g.fillText(t,m,y);y+=l.h*f*1.32}
+  g.shadowBlur=0;g.globalAlpha=.92;if(LOGO.complete&&LOGO.naturalWidth){const b=f*.4;g.fillStyle='#fff';g.fillRect(W-m-logo,H-m-logoH-b*2,logo,logoH+b*2);g.drawImage(LOGO,W-m-logo+b,H-m-logoH-b,logo-b*2,logoH-b*2*prop)}g.globalAlpha=1;
+  return c.toDataURL('image/jpeg',.88)}
+
+async function confirmar(){if(!atual||!atual.reg)return;$('btEnviar').disabled=true;
+  const reg=atual.reg;await gravar(reg);usarTombo(reg.tombo);
+  atual=null;locManual=null;$('btEnviar').disabled=false;
+  if(navigator.vibrate)navigator.vibrate(60);
+  if(bio)bio.n=reg.fotoN;
+  $('maisTit').textContent='Foto '+reg.fotoN+' guardada ✓';
+  $('maisTxt').textContent='Quer tirar mais fotos desta mesma espécie? Não precisa preencher de novo.';
+  $('maisVeu').classList.add('on');if(navigator.onLine)enviarFila();return}
+function descartar(){if(confirm('Descartar esta foto?')){atual=null;ir('inicio')}}
+async function compartilhar(){if(!atual||!atual.reg)return;salvarFotoUrl(atual.reg.foto,rotuloArquivo(atual.reg),atual.reg.dataLocal)}
+const rotuloArquivo=r=>(r.tombo?r.tombo+'_':'')+r.especie;
+
+// ---------- mapa (Leaflet) ----------
+let mapa=null,camUCs=null,marcador=null,pontoMapa=null,camadas=null,camadaSat=false,resolverMapa=null;
+function carregarLeaflet(){return new Promise((ok,erro)=>{if(window.L)return ok();
+  const l=document.createElement('link');l.rel='stylesheet';l.href='leaflet/leaflet.css';document.head.appendChild(l);
+  const s=document.createElement('script');s.src='leaflet/leaflet.js';s.onload=ok;s.onerror=()=>erro(new Error('não consegui carregar o mapa'));document.head.appendChild(s)})}
+async function abrirMapa(){try{await carregarLeaflet()}catch(e){toast('O mapa precisa de internet');return null}
+  $('mapaVeu').classList.add('on');pontoMapa=null;$('btUsarPonto').disabled=true;$('mapaInfo').innerHTML='Toque (ou clique) no mapa para marcar o ponto, ou digite as coordenadas.<br><span style="color:#6b6f76;font-size:12px">Aceito: -22.90988, -43.95374 · 22°54\'35.6"S 43°57\'13.5"W · UTM 23K 607297 7466075 · link do Google Maps</span>';$('mapaCoord').value='';
+  if(!mapa){mapa=L.map('mapa',{zoomControl:true,preferCanvas:true});
+    camadas={rua:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),
+      sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'})};
+    camadas.rua.addTo(mapa);
+    camUCs=L.layerGroup().addTo(mapa);mapa.setView([-14.5,-52],4);
+    mapa.on('click',async e=>{pontoMapa={lat:e.latlng.lat,lon:e.latlng.lng,acc:null,alt:null};
+      if(marcador)marcador.setLatLng(e.latlng);else marcador=L.marker(e.latlng).addTo(mapa);
+      $('btUsarPonto').disabled=false;await infoPonto('')})}
+  setTimeout(()=>{mapa.invalidateSize();const c=(atual&&atual.p)||locManual||pos;if(c){mapa.setView([c.lat,c.lon],15);if(marcador)marcador.setLatLng([c.lat,c.lon]);else marcador=L.marker([c.lat,c.lon]).addTo(mapa);garantirDados(c).then(desenharUCs)}else desenharUCs()},60);
+  return new Promise(ok=>{resolverMapa=ok})}
+// ---------- leitor de coordenadas: decimal, graus-minutos-segundos, graus-minutos decimais, UTM, links/URIs de mapas ----------
+function utmParaLatLon(zona,E,N,sul){const a=6378137,f=1/298.257223563,k0=.9996,e2=f*(2-f),ep2=e2/(1-e2);
+  const x=E-500000,y=sul?N-1e7:N,M=y/k0,mu=M/(a*(1-e2/4-3*e2*e2/64-5*e2*e2*e2/256)),e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2));
+  const fp=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
+  const s=Math.sin(fp),c=Math.cos(fp),t=Math.tan(fp),N1=a/Math.sqrt(1-e2*s*s),T1=t*t,C1=ep2*c*c,R1=a*(1-e2)/Math.pow(1-e2*s*s,1.5),D=x/(N1*k0);
+  const lat=fp-(N1*t/R1)*(D*D/2-(5+3*T1+10*C1-4*C1*C1-9*ep2)*D**4/24+(61+90*T1+298*C1+45*T1*T1-252*ep2-3*C1*C1)*D**6/720);
+  const lon=(D-(1+2*T1+C1)*D**3/6+(5-2*C1+28*T1-3*C1*C1+8*ep2+24*T1*T1)*D**5/120)/c;
+  return {lat:lat*180/Math.PI,lon:(zona*6-183)+lon*180/Math.PI}}
+function lerCoordenadas(txt){
+  let t=String(txt||'').trim();if(!t)return null;
+  try{t=decodeURIComponent(t)}catch(e){}
+  // links e URIs de mapas (Google Maps, geo:, OpenStreetMap)
+  let m=t.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/)||t.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/)||t.match(/[?&](?:q|ll|query|center)=(-?\d+(?:\.\d+)?)[,+ ]+(-?\d+(?:\.\d+)?)/i)||t.match(/geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/i)||t.match(/mlat=(-?\d+(?:\.\d+)?).*?mlon=(-?\d+(?:\.\d+)?)/i);
+  if(m){const r={lat:+m[1],lon:+m[2],como:'link de mapa'};return ok(r)?r:null}
+  t=t.replace(/[′’‘`´]/g,"'").replace(/[″”“]/g,'"').replace(/''/g,'"').replace(/[º˚°]/g,'°').replace(/−|–|—/g,'-');
+  const num=/[+-]?\d+(?:[.,]\d+)?/g,toks=[...t.matchAll(num)].map(x=>({v:parseFloat(x[0].replace(',','.')),i:x.index,raw:x[0]}));
+  if(toks.length<2)return null;
+  // UTM: dois números grandes (leste ~6 dígitos, norte ~7 dígitos)
+  const grandes=toks.filter(x=>Math.abs(x.v)>=10000);
+  if(grandes.length>=2){let [e,n]=[grandes[0].v,grandes[1].v];if(e>1e6&&n<1e6)[e,n]=[n,e];
+    const zm=t.match(/(?:zona|zone|fuso|utm)?\s*(?<![\d.,])(\d{1,2})(?![\d.,])\s*([A-Za-z])?(?=[\s,;:]*(?:[EeLl]\s*[:=]?\s*)?\d{5,})/i);
+    const zona=zm&&+zm[1]>=1&&+zm[1]<=60?+zm[1]:23,L=zm&&zm[2]?zm[2].toUpperCase():'';
+    const sul=!L||/[C-MS]/.test(L);   // sem letra: hemisfério sul (Brasil); N e P–X: norte
+    if(e<100000||e>900000||n<0||n>1e7)return null;
+    const r=utmParaLatLon(zona,e,n,sul);r.como='UTM '+zona+(sul?' (sul)':' (norte)');return ok(r)?r:null}
+  if(toks.length>6||![2,3,4,6].includes(toks.length)&&toks.length!==5)return null;
+  // letras de hemisfério: N S E W (L = leste, O = oeste)
+  const letras=[...t.matchAll(/(?<![A-Za-z])([NSEWLO])(?![A-Za-z])/gi)].map(x=>({l:x[1].toUpperCase(),i:x.index}));
+  const nPar=toks.length/2;if(nPar!==Math.floor(nPar))return null;
+  const A=toks.slice(0,nPar),B=toks.slice(nPar),corta=B[0].i;
+  const prefixo=letras.length&&letras[0].i<toks[0].i;
+  const dono=l=>{ if(letras.length>=2)return letras.indexOf(l)===0?0:1;
+    return prefixo?(l.i<toks[0].i?0:1):(l.i<corta?0:1)};
+  const sinal=[1,1],hem=[null,null];
+  letras.slice(0,2).forEach(l=>{const d=dono(l);hem[d]=/[NS]/.test(l.l)?'lat':'lon';if(/[SWO]/.test(l.l))sinal[d]=-1});
+  const val=g=>{const [d,mi,se]=g.map(x=>x.v);if(g.length>1&&(mi<0||mi>=60))return NaN;if(g.length>2&&(se<0||se>=60))return NaN;
+    const neg=g[0].raw.trim().startsWith('-');return (neg?-1:1)*(Math.abs(d)+(mi||0)/60+(se||0)/3600)};
+  let a=val(A),b=val(B);if(isNaN(a)||isNaN(b))return null;
+  a*=sinal[0];b*=sinal[1];
+  let lat=a,lon=b;
+  if(hem[0]==='lon'||hem[1]==='lat'){lat=b;lon=a}
+  else if(!hem[0]&&!hem[1]){const br=(x,y)=>x>=-34&&x<=6&&y>=-74&&y<=-34;   // sem letras: se só a ordem inversa cai no Brasil, usa ela
+    if((Math.abs(a)>90&&Math.abs(b)<=90)||(!br(a,b)&&br(b,a))){lat=b;lon=a}}
+  const r={lat,lon,como:nPar===1?'graus decimais':nPar===2?'graus e minutos':'graus, minutos e segundos'};
+  return ok(r)?r:null;
+  function ok(r){return isFinite(r.lat)&&isFinite(r.lon)&&Math.abs(r.lat)<=90&&Math.abs(r.lon)<=180}}
+function irCoord(){const r=lerCoordenadas($('mapaCoord').value);
+  if(!r){toast('Não entendi as coordenadas. Aceito graus decimais, graus-minutos-segundos, UTM ou link do Google Maps.',5000);return}
+  const ll=L.latLng(r.lat,r.lon);pontoMapa={lat:r.lat,lon:r.lon,acc:null,alt:null};
+  if(marcador)marcador.setLatLng(ll);else marcador=L.marker(ll).addTo(mapa);mapa.setView(ll,16);
+  $('btUsarPonto').disabled=false;infoPonto('lido como '+r.como)}
+$('mapaCoord').addEventListener('keydown',e=>{if(e.key==='Enter')irCoord()});
+function trocarCamada(){if(!mapa)return;camadaSat=!camadaSat;if(camadaSat){mapa.removeLayer(camadas.rua);camadas.sat.addTo(mapa)}else{mapa.removeLayer(camadas.sat);camadas.rua.addTo(mapa)}$('btCamada').textContent=camadaSat?'Mapa':'Satélite'}
+function fecharMapa(pt){$('mapaVeu').classList.remove('on');const r=resolverMapa;resolverMapa=null;if(r)r(pt)}
+async function marcarNoMapa(naPrevia){const pt=await abrirMapa();if(!pt)return;
+  if(naPrevia&&atual){atual.p=pt;atual.fonte='mapa';montarAtual()}else{locManual=pt;mostrarFoto();toast('Local marcado. Agora tire ou escolha a foto.')}}
+
+// ---------- ver / salvar registro ----------
+let vendo=null;
+async function verRegistro(id){const r=(await todos()).find(x=>x.id===id);if(!r)return;vendo=r;
+  $('verImg').src=r.foto||r.mini;
+  const tit='<i>'+esc(r.especie)+'</i>'+(r.popular?' ('+esc(r.popular)+')':'');
+  $('verTxt').innerHTML=(r.tombo?'<b>'+esc(r.tombo)+'</b> · ':'')+tit+' · '+fmtData(new Date(r.quando||r.criado))+' · '+(r.enviado?'enviado ✅':'aguardando envio ⏳')
+    +(r.foto?'':'<br>Esta foto foi enviada antes desta versão do app; no aparelho ficou só a miniatura. A foto completa está no Drive.');
+  $('btVerSalvar').style.display=r.foto?'':'none';ir('ver')}
+async function salvarFotoUrl(dataUrl,nomeBase,dataLocal){const b=await (await fetch(dataUrl)).blob();
+  const nome=('registro_'+nomeBase+'_'+dataLocal).replace(/[^\wÀ-ú]+/g,'_')+'.jpg',arq=new File([b],nome,{type:'image/jpeg'});
+  if(!MODO_PC&&navigator.canShare&&navigator.canShare({files:[arq]})){try{await navigator.share({files:[arq]})}catch(e){}return}
+  const a=document.createElement('a');a.href=dataUrl;a.download=nome;document.body.appendChild(a);a.click();a.remove()}
+function salvarRegistro(){if(vendo&&vendo.foto)salvarFotoUrl(vendo.foto,rotuloArquivo(vendo),vendo.dataLocal||fmtData(new Date(vendo.criado)))}
+
+// ---------- envio ----------
+async function enviarFila(avisar){
+  if(enviando||!usuario)return;enviando=true;
+  try{await enviarFila2(avisar)}finally{enviando=false;if($('t-inicio').classList.contains('on'))desenharInicio()}}
+async function enviarFila2(avisar){const url=endpoint();
+  const pend=(await todos()).filter(r=>!r.enviado).sort((a,b)=>a.criado.localeCompare(b.criado));
+  if(!pend.length)return;
+  if(!url&&TESTE){for(const r of pend){r.enviado=true;r.enviadoEm=new Date().toISOString();r.original='';await gravar(r)}
+    toast('DEMONSTRAÇÃO: envio simulado ✓ (nada foi para o Drive)',3800);return}
+  if(!senha&&url){if(avisar)toast('Digite a senha de acesso para enviar.',3500);return}
+  if(!url){if(avisar)toast('Servidor ainda não configurado. Os registros ficam guardados no aparelho.',4000);return}
+  if(!navigator.onLine){if(avisar)toast('Sem internet. Os registros ficam guardados.',3500);return}
+  if($('t-inicio').classList.contains('on'))desenharInicio();
+  let ok=0,falha='';
+  for(const r of pend){
+    try{
+      if(r.lat!=null&&(r.situacao==='SEMDADOS'||!r.ucMunicipio)){await garantirDados(r);Object.assign(r,dadosUC(r))}
+      const corpo={...r,acao:'registro',codigo:senha,versao:VERSAO,tipo:'bio',situacao:curtoSit(r),local:r.localNome,
+        fonteLoc:FONTE[r.fonteLoc]||'',foto:(r.foto||'').split(',')[1]||'',original:(r.original||'').split(',')[1]||''};
+      delete corpo.mini;delete corpo.enviado;
+      const resp=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(corpo)});
+      const j=await resp.json();
+      if(!j.ok){if(j.erro==='senha'){senhaInvalida();return}falha='Erro do servidor: '+(j.erro||'?');break}
+      r.enviado=true;r.enviadoEm=new Date().toISOString();r.link=j.link||'';r.original='';await gravar(r);ok++;
+    }catch(e){falha='Falha na conexão. Tento de novo quando o sinal melhorar.';break}
+  }
+  if(falha&&avisar)toast(falha,4500);else if(ok)toast(ok>1?ok+' registros enviados ✓':'Registro enviado ✓');
+}
+addEventListener('online',()=>{enviarFila();sincronizarTombo()});
+setInterval(()=>{enviarFila();sincronizarTombo()},300000);
+
+// ---------- instalar como app ----------
+let pedidoInstalar=null;
+const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function mostrarInstalar(){const c=$('instalar');c.style.display='';if(instalado()){$('instTxt').textContent='✓ Já instalado neste celular. Funciona sem internet.';$('btInstalar').style.display='none';return}
+  if(pedidoInstalar){$('instTxt').textContent='Instale uma vez, com internet. Depois o app abre mesmo sem sinal na mata.';$('btInstalar').style.display=''}
+  else if(ehIOS){$('instTxt').innerHTML='Antes: <b>Ajustes › Privacidade e Segurança › Serviços de Localização › Serviços do Sistema</b> › ligue <b>Navegação na Web no App</b>.<br>Depois, no <b>Safari</b>: <b>Compartilhar</b> (quadrado com seta ↑) › <b>Adicionar à Tela de Início</b> › <b>Adicionar</b>. Se o GPS ficar bloqueado no ícone, reinstale com <b>“Abrir como App Web” desligado</b>. Faça isso com internet; depois funciona mesmo sem sinal.';$('btInstalar').style.display='none'}
+  else{$('instTxt').innerHTML='No <b>Chrome</b>, toque no menu <b>⋮</b> e depois em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>). Faça isso com internet; depois o app abre mesmo sem sinal.';$('btInstalar').style.display='none'}}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedidoInstalar=e});
+addEventListener('appinstalled',()=>{pedidoInstalar=null;toast('App instalado ✓')});
+async function instalar(){if(!pedidoInstalar)return;pedidoInstalar.prompt();await pedidoInstalar.userChoice;pedidoInstalar=null;mostrarInstalar()}
+
+// ---------- modo teste ----------
+function painelTeste(){const d=$('teste');d.style.display='block';
+  const op=[['Caparaó (ES/MG)',-41.80,-20.45],['Santa Teresa (ES)',-40.60,-19.93],['Fora de UC',-40.30,-20.30]];
+  d.innerHTML='<b>TESTE</b>'+op.map(o=>`<button onclick='simular(${JSON.stringify(o)})'>${o[0]}</button>`).join('')+'<button onclick="simular(null)">GPS real</button>';}
+function simular(o){if(!o){simulado=false;pos=null;ligarGPS();mostrarGPS();return}simulado=true;pos={lon:o[1],lat:o[2],acc:8,alt:620};mostrarGPS()}
+
+// ---------- início do app ----------
+abrirDB().then(()=>{carregarIndice();if(!senha&&endpoint())ir('senha');else posSenha()}).catch(e=>__mostraErro('Banco do aparelho (IndexedDB): '+(e&&(e.message||e.name)||e)));
+if('serviceWorker' in navigator&&!TESTE)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
