@@ -268,8 +268,11 @@ function desenhar(){
   let n=0;for(const o of alvos){if(n>=20)break;if(tenta(o,'▲ '+o.nome,fmtM(o.ele)+' · '+fmtKm(o.dist),COR,false))n++;}
   // rosa dos ventos no rodapé
   cx.textAlign='center';cx.font=`800 ${22*PR}px system-ui`;cx.lineJoin='round';cx.lineWidth=4*PR;cx.strokeStyle='rgba(15,31,56,.9)';
-  for(let a=0;a<360;a+=15){let q;if(modo==='camera'){const d=((a-centro+540)%360)-180;if(Math.abs(d)>80)continue;q=[W/2+base.fpx*Math.tan(d*rad)]}else q=proj(a,inclina);if(!q)continue;const nm=['N','NE','L','SE','S','SO','O','NO'][a/45];
-    if(nm){cx.fillStyle='#fff';cx.strokeText(nm,q[0],H-178*PR);cx.fillText(nm,q[0],H-178*PR)}else{cx.fillStyle='rgba(255,255,255,.55)';cx.fillRect(q[0]-1*PR,H-184*PR,2*PR,10*PR)}}
+  for(let a=0;a<360;a+=5){let q;if(modo==='camera'){const d=((a-centro+540)%360)-180;if(Math.abs(d)>80)continue;q=[W/2+base.fpx*Math.tan(d*rad)]}else q=proj(a,inclina);if(!q)continue;
+    const nm=a%45===0?['N','NE','L','SE','S','SO','O','NO'][a/45]:null,gr=!nm&&a%15===0;
+    if(nm){cx.font=`800 ${24*PR}px system-ui`;cx.fillStyle='#fff';cx.strokeText(nm,q[0],H-178*PR);cx.fillText(nm,q[0],H-178*PR)}
+    else if(gr){cx.font=`700 ${14*PR}px system-ui`;cx.fillStyle='#fff';cx.strokeText(a+'°',q[0],H-176*PR);cx.fillText(a+'°',q[0],H-176*PR)}
+    else{cx.fillStyle='rgba(255,255,255,.6)';cx.fillRect(q[0]-1*PR,H-190*PR,2*PR,8*PR)}}
   const c=((centro%360)+360)%360;
   $('rumo').innerHTML=Math.round(c)+'° '+['N','NE','L','SE','S','SO','O','NO'][Math.round(c/45)%8]+'<span>direção</span>';
 }
