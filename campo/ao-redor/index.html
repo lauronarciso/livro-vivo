@@ -136,9 +136,11 @@ async function relevo(lat,lon){
 const SRV=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 function lerSalvo(lat,lon){try{const s=JSON.parse(localStorage.getItem('mont-picos150'));if(s&&Math.hypot((s.lat-lat)*110574,(s.lon-lon)*100000)<5000)return s.L}catch(e){}return null}
 async function picos(lat,lon){
-  const q=`[out:json][timeout:60];node(around:${ALCANCE},${lat.toFixed(3)},${lon.toFixed(3)})[natural=peak][name];out qt;`;
-  for(let volta=0;volta<2;volta++)for(const u of SRV){
-    try{const c=new AbortController(),t=setTimeout(()=>c.abort(),50000);
+  const caixa=r=>{const dl=r/110574,dn=r/(111320*Math.cos(lat*rad));return `(${(lat-dl).toFixed(3)},${(lon-dn).toFixed(3)},${(lat+dl).toFixed(3)},${(lon+dn).toFixed(3)})`};
+  // primeiro só os picos com altitude cadastrada (rápido); se falhar, os com nome num raio menor
+  const consultas=[`[out:json][timeout:90];node[natural=peak][name][ele]${caixa(ALCANCE)};out qt;`,`[out:json][timeout:60];node[natural=peak][name]${caixa(70000)};out qt;`];
+  for(const q of consultas)for(const u of SRV){
+    try{const c=new AbortController(),t=setTimeout(()=>c.abort(),80000);
       const r=await fetch(u,{method:'POST',body:new URLSearchParams({data:q}),signal:c.signal});clearTimeout(t);if(!r.ok)continue;
       const j=await r.json();if(!j.elements||!j.elements.length)continue;
       const L=j.elements.map(e=>[e.tags.name,e.lat,e.lon,parseFloat(String(e.tags.ele||'').replace(',','.'))||null]);

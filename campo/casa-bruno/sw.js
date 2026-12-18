@@ -1,4 +1,4 @@
-const CACHE='casa-bruno-v1';
+const CACHE='casa-bruno-v2';
 const ASSETS=['./','./index.html','./logo.png','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});
