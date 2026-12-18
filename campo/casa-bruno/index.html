@@ -182,7 +182,7 @@ async function iniciar(){
     const R=await pRios;if(R){RIOS_RAW=R;prepararRios(R);calcular(viewer.lon,viewer.lat,null,CASA.nome,null)}
     if(!salvo){let L=await pPicos;if(!L){L=await picos(p.lat,p.lon)}if(!L){L=FIXOS;STAT.p+=' · usando só 4 picos fixos';mostra()}if(L){D.nomes=nomesDe(L);calcular(viewer.lon,viewer.lat,null,CASA.nome,null)}else aviso('Não consegui os nomes dos picos. Feche e abra o app para tentar de novo.',0)}
     const nr=new Set(rios.filter(r=>r.n).map(r=>r.n)).size;
-    aviso(alvos.length+' picos ''visíveis daqui.',8000);
+    aviso(alvos.length+' picos visíveis daqui.',8000);
   }catch(e){etapa('Não consegui baixar o relevo. Abra uma vez com internet.')}
 }
 let RIOS_RAW=null;
