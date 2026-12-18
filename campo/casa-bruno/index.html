@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Casa do Bruno · montanhas e rio</title>
+<title>Casa do Bruno · montanhas</title>
 <meta name="theme-color" content="#0f1f38">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -59,7 +59,7 @@
 <canvas id="tela"></canvas>
 <div class="topo">
   <img src="logo.png" alt="">
-  <div><small>A PARTIR DA CASA DO BRUNO</small><b>Montanhas e rio</b></div>
+  <div><small>A PARTIR DA CASA DO BRUNO</small><b>Montanhas</b></div>
   <div class="rumo" id="rumo">—<span>direção</span></div>
 </div>
 <div class="local" id="local"></div><div id="stat" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(92px + env(safe-area-inset-top));font:600 11px system-ui;background:rgba(15,31,56,.75);padding:4px 10px;border-radius:12px;white-space:nowrap;pointer-events:none;max-width:94vw;overflow:hidden;text-overflow:ellipsis"></div>
@@ -73,7 +73,7 @@
 </div>
 <div class="barra">
   <button class="prin" id="bCam">📷 Câmera</button>
-  <button id="bGps">📍 Onde estou</button><button id="bCasa">🏠 Casa</button><button id="bRio" class="on">≈ Rio</button>
+  <button id="bGps">📍 Onde estou</button><button id="bCasa">🏠 Casa</button>
   
   <button id="bLista">☰ Picos</button>
   <button id="bMelhor">★ Melhor vista 300 m</button>
@@ -93,7 +93,7 @@ const ND=DIST.length;
 
 /* ======================= estado ======================= */
 const CASA={lat:-25.42986778,lon:-48.87695427,nome:'Casa do Bruno'};
-let rios=[], verRios=true;
+let rios=[], verRios=false;
 let D, Z, viewer, horiz, faixas, perfil, alvos=[], linhas=[], mares=[];
 let modo='panorama', rumo=90, inclina=1, fovH=60, minha=null;
 let ajusteRumo=0, ajusteIncl=0, segueGps=false;
@@ -174,15 +174,15 @@ async function iniciar(){
   try{
     const p={lat:CASA.lat,lon:CASA.lon,acc:null};minha=p;
     const salvo=lerSalvo(p.lat,p.lon);
-    const pPicos=salvo?Promise.resolve(null):picos(p.lat,p.lon), pRios=carregarRios(p.lat,p.lon);
+    const pPicos=salvo?Promise.resolve(null):picos(p.lat,p.lon), pRios=Promise.resolve(null);
     await relevo(p.lat,p.lon);
     D.nomes=salvo?nomesDe(salvo):[];if(salvo){STAT.p=salvo.length+' (guardados)';mostra()}
     tamanho();$('carregando').remove();calcular(p.lon,p.lat,null,CASA.nome,null);requestAnimationFrame(desenhar);
     aviso('Relevo pronto. Buscando rio e picos…',0);
-    const R=await pRios;STAT.r=R?(R.length+' trechos'):'falhou';mostra();if(R){RIOS_RAW=R;prepararRios(R);calcular(viewer.lon,viewer.lat,null,CASA.nome,null)}
+    const R=await pRios;if(R){RIOS_RAW=R;prepararRios(R);calcular(viewer.lon,viewer.lat,null,CASA.nome,null)}
     if(!salvo){let L=await pPicos;if(!L){L=await picos(p.lat,p.lon)}if(!L){L=FIXOS;STAT.p+=' · usando só 4 picos fixos';mostra()}if(L){D.nomes=nomesDe(L);calcular(viewer.lon,viewer.lat,null,CASA.nome,null)}else aviso('Não consegui os nomes dos picos. Feche e abra o app para tentar de novo.',0)}
     const nr=new Set(rios.filter(r=>r.n).map(r=>r.n)).size;
-    aviso(alvos.length+' picos e '+(R?nr+' rios/córregos com nome':'nenhum rio (falhou a busca)')+' visíveis daqui.',8000);
+    aviso(alvos.length+' picos ''visíveis daqui.',8000);
   }catch(e){etapa('Não consegui baixar o relevo. Abra uma vez com internet.')}
 }
 let RIOS_RAW=null;
@@ -375,7 +375,7 @@ function acompanhar(){return;
 }
 $('bGps').onclick=()=>{aviso('Procurando sua posição…');navigator.geolocation.getCurrentPosition(p=>{const{latitude:la,longitude:lo,accuracy:ac}=p.coords;if(!dentroDEM(lo,la))return aviso('Você está fora da região carregada.');minha={lat:la,lon:lo,acc:ac};posicionar(lo,la,ac);aviso('Vista de onde você está.')},()=>aviso('Não consegui a localização.'),{enableHighAccuracy:true,timeout:20000})};
 $('bCasa').onclick=()=>{minha={lat:CASA.lat,lon:CASA.lon};posicionar(CASA.lon,CASA.lat,null,CASA.nome);aviso('Vista da casa do Bruno.')};
-$('bRio').onclick=()=>{verRios=!verRios;$('bRio').classList.toggle('on',verRios)};
+
 function aviso(t){const d=$('dica');d.textContent=t;d.style.opacity=1;clearTimeout(aviso.t);aviso.t=setTimeout(()=>d.style.opacity=0,6000)}
 
 /* ======================= câmera + bússola ======================= */
