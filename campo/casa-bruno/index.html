@@ -151,6 +151,7 @@ async function picos(lat,lon){mostra();let erro='';
   }
   return null;
 }
+const FIXOS=[['Pico Paraná',-25.2525,-48.8075,1877],['Pico Caratuva',-25.2406,-48.8308,1856],['Pico Siririca',-25.2831,-48.8314,1740],['Pico do Marumbi',-25.4642,-48.9314,1551]]; // plano B: coordenadas do IBGE (Anuário 2023)
 function nomesDe(L){return L.map(([nome,lat,lon,ele])=>{let m=0;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)m=Math.max(m,alt(lon+b*D.dx,lat+a*D.dy));return{tipo:'pico',nome,lat,lon,ele:ele==null?Math.round(m):ele,dem:m}})}
 function posicaoGps(){return new Promise((ok,er)=>navigator.geolocation.getCurrentPosition(p=>ok(p.coords),er,{enableHighAccuracy:true,timeout:25000,maximumAge:60000}))}
 const OVP=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
@@ -179,7 +180,7 @@ async function iniciar(){
     tamanho();$('carregando').remove();calcular(p.lon,p.lat,null,CASA.nome,null);requestAnimationFrame(desenhar);
     aviso('Relevo pronto. Buscando rio e picos…',0);
     const R=await pRios;STAT.r=R?(R.length+' trechos'):'falhou';mostra();if(R){RIOS_RAW=R;prepararRios(R);calcular(viewer.lon,viewer.lat,null,CASA.nome,null)}
-    if(!salvo){let L=await pPicos;if(!L){L=await picos(p.lat,p.lon)}if(L){D.nomes=nomesDe(L);calcular(viewer.lon,viewer.lat,null,CASA.nome,null)}else aviso('Não consegui os nomes dos picos. Feche e abra o app para tentar de novo.',0)}
+    if(!salvo){let L=await pPicos;if(!L){L=await picos(p.lat,p.lon)}if(!L){L=FIXOS;STAT.p+=' · usando só 4 picos fixos';mostra()}if(L){D.nomes=nomesDe(L);calcular(viewer.lon,viewer.lat,null,CASA.nome,null)}else aviso('Não consegui os nomes dos picos. Feche e abra o app para tentar de novo.',0)}
     const nr=new Set(rios.filter(r=>r.n).map(r=>r.n)).size;
     aviso(alvos.length+' picos e '+(R?nr+' rios/córregos com nome':'nenhum rio (falhou a busca)')+' visíveis daqui.',8000);
   }catch(e){etapa('Não consegui baixar o relevo. Abra uma vez com internet.')}
