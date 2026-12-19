@@ -51,7 +51,7 @@
   .painel li .alt{margin-left:auto;font:800 13px system-ui;white-space:nowrap}
   #carregando{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;font:600 15px system-ui;color:#c9d6ea;background:var(--fundo);z-index:9}
   #calc{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(15,31,56,.85);padding:10px 16px;border-radius:14px;font:600 14px system-ui;display:none;z-index:4}
-</style>
+video{transform-origin:50% 50%}</style>
 </head>
 <body>
 <div id="carregando"><img src="logo.png" alt="" width="84" style="background:#fff;border-radius:16px;padding:6px"><span id="etapa">Procurando sua posição…</span></div>
@@ -72,7 +72,7 @@
   <ul id="pLista"></ul>
 </div>
 <div class="barra">
-  <button class="prin" id="bCam">📷 Câmera</button>
+  <button id="bZm">－</button><button id="bZp">＋</button><button class="prin" id="bCam">📷 Câmera</button>
   <button id="bGps">📍 Onde estou</button>
   
   <button id="bLista">☰ Picos</button>
@@ -283,9 +283,11 @@ function desenhar(){
 function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 
 /* ======================= interação ======================= */
-let arrasto=null, toques=new Map();
-cv.addEventListener('pointerdown',e=>{toques.set(e.pointerId,[e.clientX,e.clientY]);arrasto={x:e.clientX,y:e.clientY,r:rumo,i:inclina,ar:ajusteRumo,ai:ajusteIncl,mov:0,fov:fovH};});
+let arrasto=null, toques=new Map(), zoomCam=1;
+function ajustaZoom(z){zoomCam=Math.max(1,Math.min(8,z));video.style.transform='scale('+zoomCam+')';aviso('Zoom '+zoomCam.toFixed(1).replace('.',',')+'×')}
+cv.addEventListener('pointerdown',e=>{toques.set(e.pointerId,[e.clientX,e.clientY]);arrasto={x:e.clientX,y:e.clientY,r:rumo,i:inclina,ar:ajusteRumo,ai:ajusteIncl,mov:0,fov:fovH,z:zoomCam};});
 cv.addEventListener('pointermove',e=>{if(!arrasto)return;toques.set(e.pointerId,[e.clientX,e.clientY]);
+  if(toques.size===2&&modo==='camera'){const[p1,p2]=[...toques.values()],d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]);if(!arrasto.d0)arrasto.d0=d;ajustaZoom(arrasto.z*d/arrasto.d0);arrasto.mov=99;return}
   if(toques.size===2&&modo!=='camera'){const[p1,p2]=[...toques.values()],d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]);if(!arrasto.d0)arrasto.d0=d;fovH=Math.max(12,Math.min(110,arrasto.fov*arrasto.d0/d));arrasto.mov=99;return}
   const dx=e.clientX-arrasto.x,dy=e.clientY-arrasto.y;arrasto.mov=Math.max(arrasto.mov,Math.hypot(dx,dy));
   const gpp=fovH/innerWidth;
@@ -295,7 +297,7 @@ cv.addEventListener('pointermove',e=>{if(!arrasto)return;toques.set(e.pointerId,
 cv.addEventListener('pointerup',e=>{toques.delete(e.pointerId);if(toques.size)return;if(arrasto&&arrasto.mov<8)tocar(e.clientX*PR,e.clientY*PR);
   if(modo==='camera'){try{localStorage.setItem('mont-aj-r',ajusteRumo);localStorage.setItem('mont-aj-i',ajusteIncl)}catch(_){}}arrasto=null;});
 cv.addEventListener('pointercancel',e=>{toques.delete(e.pointerId);arrasto=null});
-cv.addEventListener('wheel',e=>{e.preventDefault();fovH=Math.max(12,Math.min(110,fovH*(e.deltaY>0?1.08:.92)))},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(modo==='camera')ajustaZoom(zoomCam*(e.deltaY>0?.92:1.08));else fovH=Math.max(12,Math.min(110,fovH*(e.deltaY>0?1.08:.92)))},{passive:false});
 function tocar(x,y){const c=caixas.find(c=>x>=c.x0&&x<=c.x1&&y>=c.y0&&y<=c.y1);if(!c)return fecharFicha();abrirAlvo(c.o)}
 function abrirAlvo(o){
   let t=`${fmtM(o.ele)} de altitude`+(o.dist!=null?` · ${fmtKm(o.dist)} a ${DIRS[Math.round(o.az/45)%8]}`:'');
@@ -349,6 +351,8 @@ function acompanhar(){
     if(segueGps&&Math.hypot((lon-viewer.lon)*viewer.kx,(lat-viewer.lat)*viewer.ky)>50)posicionar(lon,lat,acc)},()=>{},{enableHighAccuracy:true,maximumAge:10000});
 }
 $('bGps').onclick=()=>{if(!minha)return;segueGps=true;posicionar(minha.lon,minha.lat,minha.acc);aviso('Vista de onde você está.')};
+$('bZp').onclick=()=>{if(modo==='camera')ajustaZoom(zoomCam*1.4);else fovH=Math.max(12,fovH/1.4)};
+$('bZm').onclick=()=>{if(modo==='camera')ajustaZoom(zoomCam/1.4);else fovH=Math.min(110,fovH*1.4)};
 function aviso(t){const d=$('dica');d.textContent=t;d.style.opacity=1;clearTimeout(aviso.t);aviso.t=setTimeout(()=>d.style.opacity=0,6000)}
 
 /* ======================= câmera + bússola ======================= */
@@ -366,7 +370,7 @@ $('bCam').onclick=async()=>{
   aviso('Aponte para as montanhas. Se a linha branca não encaixar no horizonte, arraste a tela para os lados ou para cima.');
 };
 $('bAjuste').onclick=()=>{ajusteRumo=0;ajusteIncl=0;try{localStorage.removeItem('mont-aj-r');localStorage.removeItem('mont-aj-i')}catch(_){}aviso('Ajuste zerado.')};
-function sairCamera(){modo='panorama';const s=video.srcObject;if(s)s.getTracks().forEach(t=>t.stop());video.style.display='none';
+function sairCamera(){modo='panorama';zoomCam=1;video.style.transform='';const s=video.srcObject;if(s)s.getTracks().forEach(t=>t.stop());video.style.display='none';
   $('bCam').textContent='📷 Câmera';$('bAjuste').style.display='none';rumo=rumoAtual;inclina=-2;fovH=50}
 function camReal(){
   if(!ori||ori.alpha==null){camVirtual();return}
@@ -387,7 +391,7 @@ function camReal(){
   if(ajusteIncl){const t=ajusteIncl*rad,ct=Math.cos(t),st=Math.sin(t);const f2=f.map((x,i)=>x*ct+u[i]*st),u2=u.map((x,i)=>u[i]*ct-f[i]*st);f=f2;u=u2}
   const vw=video.videoWidth||1080,vh=video.videoHeight||1920,W=cv.width,H=cv.height,s=Math.max(W/vw,H/vh);
   const longo=66*rad, tanL=Math.tan(longo/2), tanC=tanL*Math.min(vw,vh)/Math.max(vw,vh);
-  const tanX=(vw>=vh?tanL:tanC)*(W/(vw*s));
+  const tanX=(vw>=vh?tanL:tanC)*(W/(vw*s))/zoomCam;
   fovH=2*Math.atan(tanX)*deg; base={f,r,u,fpx:(W/2)/tanX}; rumoAtual=((heading%360)+360)%360;
 }
 
