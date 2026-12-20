@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Notas">
+<title>Notas Naturalistas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{--verde:#14532d;--verde2:#166534;--claro:#f4f7f4;--card:#fff;--borda:#d7e0d8;--txt:#14231a;--mudo:#5d6f62;--ok:#15803d;--aviso:#b45309;--erro:#b91c1c;
+        --s1:#257de0;--s2:#f47230;--grade:#e4ebe5}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--claro);color:var(--txt);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--borda);display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px}
+  header img{height:34px;width:auto;max-width:96px;object-fit:contain}
+  header h1{font-size:18px;margin:0;color:var(--verde);flex:1}
+  header button{background:transparent;border:0;color:var(--verde);font-size:22px;padding:6px 8px}
+  main{padding:12px 14px calc(env(safe-area-inset-bottom) + 40px);max-width:640px;margin:0 auto}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:600;background:var(--verde2);color:#fff;text-align:center;font-family:inherit}
+  .btn.sec{background:#e3ece5;color:var(--verde)}
+  .btn.peq{display:inline-block;width:auto;font-size:14px;padding:9px 12px;border-radius:10px;font-weight:600}
+  .btn.perigo{background:#fde8e8;color:var(--erro)}
+  .btn:disabled{opacity:.5}
+  a.btn{text-decoration:none}
+  .card{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:14px;margin:12px 0}
+  .linha{display:flex;gap:10px;margin:10px 0}
+  .linha>*{flex:1;min-width:0}
+  .mudo{color:var(--mudo);font-size:14px}
+  h2{font-size:15px;margin:22px 4px 6px;color:var(--mudo);text-transform:uppercase;letter-spacing:.04em}
+  img.prev{width:100%;max-height:240px;object-fit:contain;background:#111;border-radius:10px}
+  input[type=text],input[type=url],input[type=password],input[type=date],textarea,select{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid var(--borda);border-radius:10px;background:#fff;color:var(--txt)}
+  textarea{min-height:110px}
+  .chave{font:600 17px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.02em}
+  .selo{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:3px 9px;margin:2px 4px 2px 0;background:#eef2ee;color:var(--mudo)}
+  .selo.ok{background:#dcfce7;color:var(--ok)} .selo.av{background:#fef3c7;color:var(--aviso)} .selo.er{background:#fee2e2;color:var(--erro)}
+  .st{font-weight:600;margin:6px 0}.st.ok{color:var(--ok)}.st.av{color:var(--aviso)}.st.er{color:var(--erro)}
+  .nota .topo{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .nota .titulo{font-weight:700}
+  .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,520px)}
+  dialog::backdrop{background:rgba(0,0,0,.45)}
+  label{display:block;font-weight:600;margin:12px 0 4px}
+  label.btn{margin:0}
+  #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:#14231a;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center;z-index:20}
+  #toast.on{opacity:.96}
+  [hidden]{display:none!important}
+
+  /* painel */
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}
+  .chip{flex:1 0 auto;border:1px solid var(--borda);background:#fff;color:var(--mudo);border-radius:999px;padding:7px 9px;font-weight:600;font-size:13px;font-family:inherit}
+  .chip.on{background:var(--verde);border-color:var(--verde);color:#fff}
+  .hero{font-size:38px;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+  .rot{font-size:13px;color:var(--mudo);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .tile{border:1px solid var(--borda);border-radius:12px;padding:10px 12px}
+  .tile b{display:block;font-size:20px}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
+  .legenda{display:flex;gap:14px;font-size:13px;color:var(--mudo);margin:4px 0 6px}
+  .grafico{position:relative}
+  .grafico svg{width:100%;height:auto;display:block;touch-action:manipulation}
+  #tip{position:absolute;top:0;transform:translateX(-50%);background:#14231a;color:#fff;border-radius:10px;padding:7px 10px;font-size:13px;pointer-events:none;white-space:nowrap;z-index:3}
+  table.tab{width:100%;border-collapse:collapse;font-size:14px}
+  table.tab th,table.tab td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--grade)}
+  table.tab th:first-child,table.tab td:first-child{text-align:left}
+  .rank{margin:8px 0}
+  .rank .nm{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+  .rank .nm span:last-child{font-weight:600;white-space:nowrap}
+  .rank .trilho{height:10px;background:var(--grade);border-radius:5px;margin-top:3px}
+  .rank .barra{height:10px;background:var(--s1);border-radius:5px}
+  .recente{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--grade);font-size:15px}
+  .recente:last-child{border-bottom:0}
+  .recente small{display:block;color:var(--mudo)}
+  .recente b{white-space:nowrap}
+  .link{background:none;border:0;color:var(--verde2);font:600 14px inherit;font-family:inherit;padding:6px 0;text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <img id="logo" src="logo.png" alt="" onerror="this.remove()">
+  <h1>Notas Naturalistas</h1>
+  <button id="btnCfg" aria-label="Configurações">⚙︎</button>
+</header>
+
+<main>
+  <!-- Início -->
+  <section id="telaCaptura">
+    <div id="avisoCfg" class="card" hidden>
+      <b>Falta configurar.</b> <span class="mudo">Toque em ⚙︎ e cole o endereço do script e a chave de acesso.</span>
+    </div>
+
+    <!-- Painel de gastos -->
+    <div class="card" id="painel">
+      <div class="chips" id="chips">
+        <button class="chip on" data-p="mes">Este mês</button>
+        <button class="chip" data-p="ant">Mês passado</button>
+        <button class="chip" data-p="ano">Este ano</button>
+        <button class="chip" data-p="tudo">Tudo</button>
+      </div>
+      <div class="rot" id="pRot"></div>
+      <div class="hero" id="pTotal">R$ 0,00</div>
+      <div class="mudo" id="pComp"></div>
+      <div class="tiles">
+        <div class="tile"><span class="rot"><span class="sw" style="background:var(--s1)"></span>Combustível</span><b id="pComb">—</b><span class="mudo" id="pCombSub"></span></div>
+        <div class="tile"><span class="rot"><span class="sw" style="background:var(--s2)"></span>Boletos pagos</span><b id="pBol">—</b><span class="mudo" id="pBolSub"></span></div>
+      </div>
+
+      <h2 style="margin-left:0">Últimos 6 meses</h2>
+      <div class="legenda"><span><span class="sw" style="background:var(--s1)"></span>Combustível</span><span><span class="sw" style="background:var(--s2)"></span>Boletos</span></div>
+      <div class="grafico" id="grafico"></div>
+      <div id="tabelaMeses" hidden></div>
+      <button class="link" id="btnTabela">Ver como tabela</button>
+
+      <h2 style="margin-left:0">Por projeto</h2>
+      <div id="rank"></div>
+
+      <h2 style="margin-left:0">Últimos lançamentos</h2>
+      <div id="recentes"></div>
+      <div class="mudo" id="pRodape" style="margin-top:10px"></div>
+      <button class="link" id="btnAtualizar">↻ Atualizar painel</button>
+    </div>
+
+    <label class="btn" for="inCamera">📷 Fotografar nota</label>
+    <input id="inCamera" type="file" accept="image/*" capture="environment" hidden>
+    <label class="btn sec peq" for="inGaleria" style="display:block;text-align:center;padding:12px;margin-top:10px">🖼 Escolher nota da galeria</label>
+    <input id="inGaleria" type="file" accept="image/*" hidden>
+    <button class="btn sec" id="btnBoleto" style="margin-top:10px">🧾 Registrar boleto pago</button>
+    <p class="mudo">Dica: alise o papel e enquadre o <b>QR code</b> e o <b>código de barras</b> inteiros, com boa luz.</p>
+
+    <h2>Enviados neste aparelho</h2>
+    <div id="lista"></div>
+    <p id="vazio" class="mudo" hidden>Nada enviado ainda.</p>
+  </section>
+
+  <!-- Revisão da nota -->
+  <section id="telaRevisao" hidden>
+    <div class="card">
+      <img id="prev" class="prev" alt="Foto da nota">
+      <div id="estadoLeitura" class="st"></div>
+      <label for="inChave">Chave de acesso (44 dígitos)</label>
+      <input id="inChave" type="text" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 …" class="chave">
+      <div id="infoChave" class="mudo" style="margin-top:8px"></div>
+      <div class="linha" style="margin-top:14px">
+        <label class="btn sec peq" for="inCamera2" style="text-align:center;padding:12px">📷 Foto do código de perto</label>
+        <input id="inCamera2" type="file" accept="image/*" capture="environment" hidden>
+      </div>
+    </div>
+    <div class="card">
+      <label for="nValor" style="margin-top:0">Valor da nota (R$)</label>
+      <input id="nValor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" class="chave">
+      <div class="linha">
+        <div><label for="nLitros">Litros (opcional)</label><input id="nLitros" type="text" inputmode="decimal" autocomplete="off" placeholder="0,000"></div>
+        <div><label for="nData">Data</label><input id="nData" type="date"></div>
+      </div>
+      <label for="nProj">Projeto</label>
+      <select id="nProj"></select>
+    </div>
+    <button class="btn" id="btnEnviar">Enviar para o Drive</button>
+    <div class="linha">
+      <button class="btn sec peq" id="btnSemChave" style="padding:12px">Enviar só a foto</button>
+      <button class="btn peq perigo" id="btnCancelar" style="padding:12px">Cancelar</button>
+    </div>
+  </section>
+
+  <!-- Boleto pago -->
+  <section id="telaBoleto" hidden>
+    <div class="card">
+      <div id="bolPrev" class="mudo">Anexe a foto ou o PDF do boleto ou do comprovante (opcional, mas recomendado).</div>
+      <div class="linha" style="margin-top:12px">
+        <label class="btn sec peq" for="inBolCam" style="text-align:center;padding:12px">📷 Fotografar</label>
+        <label class="btn sec peq" for="inBolArq" style="text-align:center;padding:12px">📎 Foto ou PDF</label>
+      </div>
+      <input id="inBolCam" type="file" accept="image/*" capture="environment" hidden>
+      <input id="inBolArq" type="file" accept="image/*,application/pdf" hidden>
+      <div id="bolEstado" class="st"></div>
+      <label for="bolCodigo">Código de barras ou linha digitável (opcional)</label>
+      <input id="bolCodigo" type="text" inputmode="numeric" autocomplete="off" placeholder="preenche valor e vencimento sozinho">
+      <div id="bolInfo" class="mudo" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <label for="bolBenef" style="margin-top:0">Beneficiário (quem recebeu)</label>
+      <input id="bolBenef" type="text" autocomplete="off" placeholder="Ex.: Gráfica, Contador, Energia">
+      <label for="bolValor">Valor pago (R$)</label>
+      <input id="bolValor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" class="chave">
+      <div class="linha">
+        <div><label for="bolVenc">Vencimento</label><input id="bolVenc" type="date"></div>
+        <div><label for="bolPago">Pago em</label><input id="bolPago" type="date"></div>
+      </div>
+      <label for="bolProj">Projeto</label>
+      <select id="bolProj"></select>
+      <label for="bolObs">Observação (opcional)</label>
+      <input id="bolObs" type="text" autocomplete="off">
+    </div>
+    <button class="btn" id="bolEnviar">Registrar boleto pago</button>
+    <div class="linha"><button class="btn peq perigo" id="bolCancelar" style="padding:12px">Cancelar</button></div>
+  </section>
+</main>
+
+<dialog id="dlgCfg">
+  <h3 style="margin:0 0 4px">Configurações</h3>
+  <p class="mudo" style="margin-top:0">Ligam o app à sua pasta do Google Drive (veja o LEIA-ME).</p>
+  <label for="cfgUrl">Endereço do script (termina em /exec)</label>
+  <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+  <label for="cfgToken">Chave de acesso</label>
+  <input id="cfgToken" type="password" autocomplete="off" placeholder="cole a chave gerada no script">
+  <label for="cfgProj">Projetos (um por linha)</label>
+  <textarea id="cfgProj"></textarea>
+  <div class="linha" style="margin-top:16px">
+    <button class="btn sec peq" id="cfgTestar">Testar conexão</button>
+    <button class="btn peq" id="cfgSalvar">Salvar</button>
+  </div>
+  <div id="cfgMsg" class="st"></div>
+  <p class="mudo" style="margin-bottom:0">No iPhone: Safari → Compartilhar → <b>Adicionar à Tela de Início</b>.</p>
+  <div class="linha"><button class="btn sec peq" id="cfgFechar">Fechar</button></div>
+</dialog>
+
+<div id="toast"></div>
+
+<script src="zxing.min.js"></script>
+<script src="leitor.js"></script>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var L = window.Leitor;
+
+/* ---------- utilidades ---------- */
+function toast(msg, ms) { var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, ms || 2600); }
+function esperar(ms) { return new Promise(function (r) { setTimeout(r, ms || 0); }); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function cfg() { return { url: localStorage.getItem('nv_url') || '', token: localStorage.getItem('nv_token') || '' }; }
+function cfgOk() { var c = cfg(); return /^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(c.url) && c.token.length >= 16; }
+function novoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function hoje() { return ymd(new Date()); }
+function parseBR(s) {
+  s = String(s == null ? '' : s).trim().replace(/[^\d.,-]/g, '');
+  if (!s) return null;
+  var n = s.indexOf(',') >= 0 ? Number(s.replace(/\./g, '').replace(',', '.')) : Number(s);
+  return isFinite(n) ? n : null;
+}
+function fmtBRL(v) { return 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function fmtNum(v, c) { return Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c }); }
+function fmtData(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : ''; }
+var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+var MESES_L = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+function projetos() {
+  var t = localStorage.getItem('nv_projetos');
+  if (t === null) t = 'PEC\nAPAGO\nARIEMV\nPEFG/MONAFF\nEditora (geral)';
+  return t.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+}
+function preencherProjetos(sel, lembrado) {
+  var lista = projetos();
+  sel.innerHTML = '<option value="">(sem projeto)</option>' + lista.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('');
+  if (lembrado && lista.indexOf(lembrado) >= 0) sel.value = lembrado;
+}
+
+/* ---------- fila local (IndexedDB) ---------- */
+var db;
+function abrirDb() {
+  return new Promise(function (ok, err) {
+    var r = indexedDB.open('notas-viagem', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('fila', { keyPath: 'id' }); };
+    r.onsuccess = function () { db = r.result; ok(); };
+    r.onerror = function () { err(r.error); };
+  });
+}
+function tx(modo, fn) {
+  return new Promise(function (ok, err) {
+    var t = db.transaction('fila', modo), s = t.objectStore('fila'); fn(s);
+    t.oncomplete = function () { ok(); };
+    t.onerror = function () { err(t.error); };
+  });
+}
+function salvar(item) { return tx('readwrite', function (s) { s.put(item); }); }
+function remover(id) { return tx('readwrite', function (s) { s.delete(id); }); }
+function todos() {
+  return new Promise(function (ok, err) {
+    var r = db.transaction('fila').objectStore('fila').getAll();
+    r.onsuccess = function () { ok(r.result.sort(function (a, b) { return b.criadoEm - a.criadoEm; })); };
+    r.onerror = function () { err(r.error); };
+  });
+}
+
+/* ---------- imagem e leitura ---------- */
+function imagemDe(file) {
+  if (window.createImageBitmap) {
+    return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () { return viaTagImg(file); });
+  }
+  return viaTagImg(file);
+}
+function viaTagImg(file) {
+  return new Promise(function (ok, err) {
+    var im = new Image();
+    im.onload = function () { ok(im); };
+    im.onerror = function () { err(new Error('Não consegui abrir a imagem')); };
+    im.src = URL.createObjectURL(file);
+  });
+}
+function dims(img) { return { w: img.width || img.naturalWidth, h: img.height || img.naturalHeight }; }
+function canvasEscala(img, maxLado, rot) {
+  var d = dims(img), s = Math.min(1, maxLado / Math.max(d.w, d.h));
+  var w = Math.round(d.w * s), h = Math.round(d.h * s);
+  var cv = document.createElement('canvas');
+  if (rot === 90) { cv.width = h; cv.height = w; } else { cv.width = w; cv.height = h; }
+  var ctx = cv.getContext('2d', { willReadFrequently: true });
+  if (rot === 90) { ctx.translate(h, 0); ctx.rotate(Math.PI / 2); }
+  ctx.drawImage(img, 0, 0, w, h);
+  return cv;
+}
+function jpegBase64(img) { return canvasEscala(img, 1800, 0).toDataURL('image/jpeg', 0.82).split(',')[1]; }
+function arquivoBase64(file) {
+  return new Promise(function (ok, err) {
+    var fr = new FileReader();
+    fr.onload = function () { ok(String(fr.result).split(',')[1]); };
+    fr.onerror = function () { err(new Error('Não consegui ler o arquivo')); };
+    fr.readAsDataURL(file);
+  });
+}
+async function lerCodigos(img, formatos) {
+  for (var rot of [0, 90]) {
+    for (var a of [3000, 2100, 1600]) {
+      var cv = canvasEscala(img, a, rot);
+      var px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
+      var r = L.decodificar(window.ZXing, L.luminancia(px.data, cv.width, cv.height), cv.width, cv.height, formatos);
+      if (r) return r;
+      await esperar(0);
+    }
+  }
+  return null;
+}
+
+/* ---------- navegação ---------- */
+function mostrar(tela) {
+  $('telaCaptura').hidden = tela !== 'captura';
+  $('telaRevisao').hidden = tela !== 'revisao';
+  $('telaBoleto').hidden = tela !== 'boleto';
+  window.scrollTo(0, 0);
+}
+
+/* ---------- nota: revisão ---------- */
+var atual = null; // { foto, foto2, chave, qrUrl }
+function chaveOk() { return atual && atual.chave.length === 44 && L.validarChave(atual.chave); }
+function valorNotaOk() { var v = parseBR($('nValor').value); return v !== null && v > 0; }
+function atualizarBotoes() {
+  $('btnEnviar').disabled = !(chaveOk() && valorNotaOk());
+  $('btnSemChave').disabled = !valorNotaOk();
+}
+function atualizarChaveUI() {
+  var d = L.soDigitos($('inChave').value).slice(0, 44), fmt = L.formatarChave(d);
+  if ($('inChave').value !== fmt) $('inChave').value = fmt;
+  atual.chave = d;
+  var info = $('infoChave'), ok = d.length === 44 && L.validarChave(d);
+  if (!d.length) { info.innerHTML = ''; }
+  else if (d.length < 44) { info.textContent = d.length + ' de 44 dígitos'; }
+  else {
+    var p = L.parseChave(d);
+    info.innerHTML = (ok ? '<span class="selo ok">✓ chave válida</span>' : '<span class="selo er">✗ dígito verificador não confere — confira os números</span>') +
+      '<br>' + esc(p.modeloNome) + ' · nº ' + p.numero + ' · série ' + p.serie + ' · ' + p.mes + '/' + p.ano + ' · ' + p.uf +
+      '<br>Emitente CNPJ ' + esc(L.formatarCnpj(p.cnpj));
+  }
+  atualizarBotoes();
+}
+function aplicarLeitura(r, rotulo) {
+  if (!r) return false;
+  var i = L.interpretar(r.texto);
+  if (!i.chave) return false;
+  atual.chave = i.chave; if (i.qrUrl) atual.qrUrl = i.qrUrl;
+  $('inChave').value = i.chave; atualizarChaveUI();
+  var v = L.validarChave(i.chave);
+  $('estadoLeitura').className = 'st ' + (v ? 'ok' : 'av');
+  $('estadoLeitura').textContent = (v ? '✓ ' : '⚠ ') + rotulo + ' lido' + (v ? '' : ' (confira a chave)');
+  return true;
+}
+async function iniciarComFoto(file) {
+  mostrar('revisao');
+  atual = { foto: null, foto2: null, chave: '', qrUrl: null };
+  $('inChave').value = ''; $('nValor').value = ''; $('nLitros').value = ''; $('nData').value = hoje();
+  preencherProjetos($('nProj'), localStorage.getItem('nv_proj'));
+  atualizarChaveUI();
+  $('estadoLeitura').className = 'st'; $('estadoLeitura').textContent = 'Lendo QR code e código de barras…';
+  try {
+    var img = await imagemDe(file);
+    atual.foto = jpegBase64(img);
+    $('prev').src = 'data:image/jpeg;base64,' + atual.foto;
+    await esperar(30);
+    var r = await lerCodigos(img);
+    if (!aplicarLeitura(r, r && r.formato === 'QR_CODE' ? 'QR code' : 'Código de barras')) {
+      $('estadoLeitura').className = 'st av';
+      $('estadoLeitura').textContent = '⚠ Não consegui ler o código. Tire uma foto de perto do código ou digite a chave (44 dígitos impressos na nota).';
+    }
+  } catch (e) {
+    $('estadoLeitura').className = 'st er';
+    $('estadoLeitura').textContent = 'Erro ao abrir a foto: ' + e.message;
+  }
+  setTimeout(function () { $('nValor').focus({ preventScroll: true }); }, 50);
+}
+async function foto2(file) {
+  if (!atual) return;
+  $('estadoLeitura').className = 'st'; $('estadoLeitura').textContent = 'Lendo a foto de perto…';
+  try {
+    var img = await imagemDe(file);
+    atual.foto2 = jpegBase64(img);
+    var r = await lerCodigos(img);
+    if (!aplicarLeitura(r, r && r.formato === 'QR_CODE' ? 'QR code' : 'Código de barras')) {
+      $('estadoLeitura').className = 'st av';
+      $('estadoLeitura').textContent = '⚠ Ainda não consegui ler. Digite a chave (a foto de perto será enviada junto).';
+    }
+  } catch (e) { toast('Erro: ' + e.message); }
+}
+async function enfileirarNota(semChave) {
+  if (!atual || !atual.foto || !valorNotaOk()) return;
+  var proj = $('nProj').value; localStorage.setItem('nv_proj', proj);
+  var item = {
+    id: novoId(), tipo: 'nota', criadoEm: Date.now(), status: 'pendente', tentativas: 0,
+    chave: semChave ? '' : atual.chave, qrUrl: atual.qrUrl || null, foto: atual.foto, foto2: atual.foto2 || null,
+    dados: { data: $('nData').value || hoje(), valor: parseBR($('nValor').value), litros: parseBR($('nLitros').value), projeto: proj },
+    resp: null, erro: null
+  };
+  await salvar(item); atual = null; mostrar('captura');
+  toast(navigator.onLine ? 'Enviando…' : 'Sem internet: fica na fila e envia depois');
+  await desenharLista(); processarFila();
+}
+
+/* ---------- boleto ---------- */
+var bol = null; // { arquivo:{b64,mime}, codigo }
+function bolOk() {
+  var v = parseBR($('bolValor').value);
+  return $('bolBenef').value.trim().length > 0 && v !== null && v > 0 && !!$('bolPago').value;
+}
+function bolBotao() { $('bolEnviar').disabled = !bolOk(); }
+function bolLerCodigo(texto) {
+  var info = $('bolInfo'), d = L.soDigitos(texto);
+  if (!d.length) { info.innerHTML = ''; return; }
+  var r = L.parseBoleto(d);
+  if (!r) { info.textContent = d.length + ' dígitos (esperado 44, 47 ou 48)'; return; }
+  bol.codigo = r.codigo;
+  var partes = [];
+  if (r.tipo === 'bancario') partes.push('boleto bancário');
+  else partes.push('conta de consumo/convênio');
+  if (r.valor != null) partes.push(fmtBRL(r.valor));
+  if (r.vencimento) partes.push('vence em ' + fmtData(r.vencimento));
+  var aviso = (r.valido === false || r.linhaOk === false) ? '<span class="selo er">✗ dígitos não conferem — confira o código</span>' : (r.valido ? '<span class="selo ok">✓ código válido</span>' : '');
+  info.innerHTML = aviso + ' ' + esc(partes.join(' · '));
+  if (r.valor != null && !$('bolValor').value.trim()) $('bolValor').value = fmtNum(r.valor, 2);
+  if (r.vencimento && !$('bolVenc').value) $('bolVenc').value = r.vencimento;
+  bolBotao();
+}
+function abrirBoleto() {
+  bol = { arquivo: null, codigo: '' };
+  ['bolCodigo', 'bolBenef', 'bolValor', 'bolObs', 'bolVenc'].forEach(function (i) { $(i).value = ''; });
+  $('bolPago').value = hoje(); $('bolInfo').innerHTML = ''; $('bolEstado').textContent = '';
+  $('bolPrev').className = 'mudo'; $('bolPrev').textContent = 'Anexe a foto ou o PDF do boleto ou do comprovante (opcional, mas recomendado).';
+  preencherProjetos($('bolProj'), localStorage.getItem('nv_proj'));
+  bolBotao(); mostrar('boleto');
+}
+async function bolArquivo(file) {
+  $('bolEstado').className = 'st'; $('bolEstado').textContent = 'Lendo o arquivo…';
+  try {
+    if (file.type === 'application/pdf') {
+      if (file.size > 9 * 1024 * 1024) throw new Error('PDF grande demais (máx. 9 MB)');
+      bol.arquivo = { b64: await arquivoBase64(file), mime: 'application/pdf' };
+      $('bolPrev').className = 'st ok'; $('bolPrev').textContent = '📎 ' + file.name;
+      $('bolEstado').className = 'st av'; $('bolEstado').textContent = 'PDF anexado. Digite o código de barras ou preencha os campos.';
+    } else {
+      var img = await imagemDe(file);
+      bol.arquivo = { b64: jpegBase64(img), mime: 'image/jpeg' };
+      $('bolPrev').className = ''; $('bolPrev').innerHTML = '<img class="prev" alt="Boleto" src="data:image/jpeg;base64,' + bol.arquivo.b64 + '">';
+      var r = await lerCodigos(img, ['ITF', 'CODE_128']);
+      if (r && L.parseBoleto(r.texto)) {
+        $('bolCodigo').value = L.soDigitos(r.texto);
+        bolLerCodigo(r.texto);
+        $('bolEstado').className = 'st ok'; $('bolEstado').textContent = '✓ Código de barras lido';
+      } else { $('bolEstado').className = 'st av'; $('bolEstado').textContent = 'Não li o código de barras. Digite a linha digitável ou preencha os campos.'; }
+    }
+  } catch (e) { $('bolEstado').className = 'st er'; $('bolEstado').textContent = e.message; }
+}
+async function enfileirarBoleto() {
+  if (!bolOk()) return;
+  var proj = $('bolProj').value; localStorage.setItem('nv_proj', proj);
+  var item = {
+    id: novoId(), tipo: 'boleto', criadoEm: Date.now(), status: 'pendente', tentativas: 0, arquivo: bol.arquivo,
+    dados: { beneficiario: $('bolBenef').value.trim(), valor: parseBR($('bolValor').value), vencimento: $('bolVenc').value || '', pago: $('bolPago').value,
+             projeto: proj, codigo: L.soDigitos($('bolCodigo').value), obs: $('bolObs').value.trim() },
+    resp: null, erro: null
+  };
+  await salvar(item); bol = null; mostrar('captura');
+  toast(navigator.onLine ? 'Enviando…' : 'Sem internet: fica na fila e envia depois');
+  await desenharLista(); processarFila();
+}
+
+/* ---------- envio ---------- */
+var enviando = false;
+async function processarFila() {
+  if (enviando || !navigator.onLine || !cfgOk()) return;
+  enviando = true;
+  var algum = false;
+  try {
+    var itens = (await todos()).filter(function (i) { return i.status === 'pendente' || i.status === 'erro'; }).reverse();
+    for (var item of itens) {
+      item.status = 'enviando'; await salvar(item); await desenharLista();
+      try {
+        var corpo = item.tipo === 'boleto'
+          ? Object.assign({ acao: 'boleto', arquivo: item.arquivo ? item.arquivo.b64 : null, mime: item.arquivo ? item.arquivo.mime : null }, item.dados)
+          : Object.assign({ acao: 'enviar', chave: item.chave, qrUrl: item.qrUrl, foto: item.foto, foto2: item.foto2, mime: 'image/jpeg' }, item.dados);
+        var r = await chamar(corpo);
+        if (!r.ok) throw new Error(r.erro || 'Falha no envio');
+        item.resp = r; item.status = 'enviado'; item.erro = null; item.foto = null; item.foto2 = null; item.arquivo = null; algum = true;
+        toast(r.duplicada ? 'Já estava no Drive' : 'Enviado ao Drive ✓');
+      } catch (e) { item.status = 'erro'; item.erro = e.message; item.tentativas++; }
+      await salvar(item); await desenharLista();
+    }
+  } finally { enviando = false; }
+  if (algum) atualizarPainel();
+}
+async function chamar(corpo) {
+  var c = cfg(); corpo.token = c.token;
+  var ctrl = new AbortController(), t = setTimeout(function () { ctrl.abort(); }, 90000);
+  try {
+    var res = await fetch(c.url, { method: 'POST', body: JSON.stringify(corpo), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctrl.signal, redirect: 'follow' });
+    var txt = await res.text(), j;
+    try { j = JSON.parse(txt); } catch (e) { throw new Error('Resposta inesperada do script (confira o endereço e a implantação)'); }
+    return j;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('Tempo esgotado');
+    throw e;
+  } finally { clearTimeout(t); }
+}
+async function reprocessar(id) {
+  var item = (await todos()).find(function (i) { return i.id === id; });
+  if (!item || !item.chave) return;
+  toast('Tentando de novo…');
+  try {
+    var r = await chamar({ acao: 'retentar', chave: item.chave });
+    if (!r.ok) throw new Error(r.erro || 'Falha');
+    item.resp = Object.assign({}, item.resp, r); await salvar(item); await desenharLista(); toast('Atualizado');
+  } catch (e) { toast('Erro: ' + e.message, 4000); }
+}
+
+/* ---------- lista local ---------- */
+function selo(txt, cls) { return '<span class="selo ' + cls + '">' + esc(txt) + '</span>'; }
+function seloStatus(rotulo, st) {
+  if (!st) return '';
+  if (/^ok/i.test(st)) return selo(rotulo + ' ✓', 'ok');
+  if (/foto/i.test(st)) return selo(rotulo + ': da foto', 'av');
+  return selo(rotulo + ': pendente', 'av');
+}
+async function desenharLista() {
+  var itens = await todos(), box = $('lista');
+  $('vazio').hidden = itens.length > 0;
+  box.innerHTML = itens.slice(0, 40).map(function (i) {
+    var r = i.resp || {}, d = i.dados || {}, titulo, sub, det = '', ac = '';
+    var quando = new Date(i.criadoEm).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    if (i.tipo === 'boleto') {
+      titulo = 'Boleto — ' + (d.beneficiario || '');
+      sub = quando + ' · ' + fmtBRL(d.valor) + (d.projeto ? ' · ' + d.projeto : '');
+      if (r.arquivoUrl) ac += '<a class="btn sec peq" href="' + esc(r.arquivoUrl) + '" target="_blank" rel="noopener">Comprovante</a>';
+    } else {
+      var p = i.chave ? L.parseChave(i.chave) : null;
+      titulo = p ? (p.modelo === '65' ? 'NFC-e' : p.modelo === '55' ? 'NF-e' : 'Nota') + ' nº ' + p.numero : 'Foto sem chave';
+      sub = quando + ' · ' + fmtBRL(d.valor) + (d.projeto ? ' · ' + d.projeto : '');
+      if (i.status === 'enviado') {
+        det += seloStatus('Foto', 'ok') + seloStatus('PDF', r.pdfStatus);
+        if (r.mensagem) det += '<div class="mudo">' + esc(r.mensagem) + '</div>';
+      }
+      if (r.fotoUrl) ac += '<a class="btn sec peq" href="' + esc(r.fotoUrl) + '" target="_blank" rel="noopener">Foto</a>';
+      if (r.pdfUrl) ac += '<a class="btn sec peq" href="' + esc(r.pdfUrl) + '" target="_blank" rel="noopener">PDF</a>';
+      if (i.status === 'enviado' && i.chave && !(r.pdfStatus && /^ok/i.test(r.pdfStatus))) ac += '<button class="btn sec peq" data-a="re" data-id="' + i.id + '">↻ Tentar PDF de novo</button>';
+      if (i.qrUrl && !(r.pdfStatus && /^ok/i.test(r.pdfStatus))) ac += '<a class="btn sec peq" href="' + esc(i.qrUrl) + '" target="_blank" rel="noopener">Abrir consulta</a>';
+      if (p && p.modelo === '55') ac += '<button class="btn sec peq" data-a="portal" data-id="' + i.id + '">Portal NF-e (copia a chave)</button>';
+    }
+    var chip = i.status === 'enviado' ? selo('No Drive ✓', 'ok') : i.status === 'enviando' ? selo('Enviando…', 'av') : i.status === 'erro' ? selo('Não enviou', 'er') : selo('Na fila', 'av');
+    if (i.status === 'erro') det += '<div class="st er">' + esc(i.erro) + '</div>';
+    if (r.pastaUrl) ac = '<a class="btn sec peq" href="' + esc(r.pastaUrl) + '" target="_blank" rel="noopener">Abrir pasta</a>' + ac;
+    if (i.status === 'erro' || i.status === 'pendente') ac += '<button class="btn sec peq" data-a="env" data-id="' + i.id + '">Enviar agora</button>';
+    ac += '<button class="btn sec peq perigo" data-a="del" data-id="' + i.id + '">Tirar da lista</button>';
+    return '<div class="card nota"><div class="topo"><div><div class="titulo">' + esc(titulo) + '</div><div class="mudo">' + esc(sub) + '</div></div><div>' + chip + '</div></div>' + det + '<div class="acoes">' + ac + '</div></div>';
+  }).join('');
+}
+$('lista').addEventListener('click', async function (e) {
+  var b = e.target.closest('button[data-a]'); if (!b) return;
+  var id = b.dataset.id, a = b.dataset.a;
+  var item = (await todos()).find(function (i) { return i.id === id; });
+  if (a === 'del') { if (confirm('Tirar da lista? (o que já foi para o Drive continua lá)')) { await remover(id); desenharLista(); } }
+  else if (a === 'env') { if (item) { item.status = 'pendente'; await salvar(item); processarFila(); } }
+  else if (a === 're') reprocessar(id);
+  else if (a === 'portal' && item) {
+    try { await navigator.clipboard.writeText(item.chave); toast('Chave copiada. Cole no portal.'); } catch (x) { toast('Chave: ' + item.chave, 6000); }
+    window.open('https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx?tipoConsulta=resumo&tipoConteudo=7PhJ+gAVw2g=', '_blank', 'noopener');
+  }
+});
+
+/* ---------- painel de gastos ---------- */
+var periodo = 'mes', verTabela = false;
+function lerResumo() { try { return JSON.parse(localStorage.getItem('nv_resumo') || 'null'); } catch (e) { return null; } }
+function intervalo(p) {
+  var h = new Date(), y = h.getFullYear(), m = h.getMonth();
+  function ini(yy, mm) { return ymd(new Date(yy, mm, 1)); }
+  function nome(yy, mm) { var d = new Date(yy, mm, 1); return MESES_L[d.getMonth()] + ' de ' + d.getFullYear(); }
+  if (p === 'mes') return { de: ini(y, m), ate: ini(y, m + 1), rot: nome(y, m), ant: { de: ini(y, m - 1), ate: ini(y, m), rot: nome(y, m - 1) } };
+  if (p === 'ant') return { de: ini(y, m - 1), ate: ini(y, m), rot: nome(y, m - 1), ant: { de: ini(y, m - 2), ate: ini(y, m - 1), rot: nome(y, m - 2) } };
+  if (p === 'ano') return { de: ini(y, 0), ate: ini(y + 1, 0), rot: 'Ano de ' + y, ant: { de: ini(y - 1, 0), ate: ini(y, 0), rot: String(y - 1) } };
+  return { de: '0000-00-00', ate: '9999-99-99', rot: 'Todo o período', ant: null };
+}
+function dentro(l, de, ate) { return l.data >= de && l.data < ate; }
+function soma(l) { return l.reduce(function (s, x) { return s + (x.valor || 0); }, 0); }
+function nomeProj(x) { return (x.projeto || '').trim() || 'Sem projeto'; }
+function seis() {
+  var h = new Date(), out = [];
+  for (var k = 5; k >= 0; k--) { var d = new Date(h.getFullYear(), h.getMonth() - k, 1); out.push({ ym: d.getFullYear() + '-' + pad2(d.getMonth() + 1), rot: MESES[d.getMonth()] + (d.getMonth() === 0 || k === 5 ? '/' + String(d.getFullYear()).slice(2) : '') }); }
+  return out;
+}
+function compacto(v) { return v >= 1000 ? 'R$ ' + fmtNum(v / 1000, v % 1000 === 0 ? 0 : 1) + ' mil' : 'R$ ' + fmtNum(v, 0); }
+function bonito(max) {
+  if (max <= 0) return 100;
+  var e = Math.pow(10, Math.floor(Math.log10(max))), f = max / e;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e;
+}
+function pathTopo(x, y, w, h, r) {
+  r = Math.min(r, h, w / 2);
+  return 'M' + x + ' ' + (y + h) + 'V' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ' ' + y + ' ' + (x + w) + ' ' + (y + r) + 'V' + (y + h) + 'Z';
+}
+function desenharPainel() {
+  var R = lerResumo(), vazio = !R;
+  $('pRodape').textContent = '';
+  if (vazio) {
+    $('pRot').textContent = ''; $('pTotal').textContent = 'R$ 0,00'; $('pComp').textContent = cfgOk() ? 'Carregando o painel…' : 'Configure o app (⚙︎) para ver os gastos.';
+    $('pComb').textContent = '—'; $('pBol').textContent = '—'; $('pCombSub').textContent = ''; $('pBolSub').textContent = '';
+    $('grafico').innerHTML = ''; $('rank').innerHTML = ''; $('recentes').innerHTML = ''; $('tabelaMeses').innerHTML = '';
+    return;
+  }
+  var notas = R.notas || [], bols = R.boletos || [];
+  var iv = intervalo(periodo);
+  var nP = notas.filter(function (x) { return dentro(x, iv.de, iv.ate); }), bP = bols.filter(function (x) { return dentro(x, iv.de, iv.ate); });
+  var tc = soma(nP), tb = soma(bP), tot = tc + tb;
+  $('pRot').textContent = iv.rot; $('pTotal').textContent = fmtBRL(tot);
+  if (iv.ant) {
+    var a = soma(notas.filter(function (x) { return dentro(x, iv.ant.de, iv.ant.ate); })) + soma(bols.filter(function (x) { return dentro(x, iv.ant.de, iv.ant.ate); }));
+    $('pComp').textContent = (periodo === 'mes' ? 'Mês passado inteiro: ' : iv.ant.rot + ': ') + fmtBRL(a);
+  } else $('pComp').textContent = '';
+  var comL = nP.filter(function (x) { return x.litros > 0; }), lit = comL.reduce(function (s, x) { return s + x.litros; }, 0), vComL = soma(comL);
+  $('pComb').textContent = fmtBRL(tc);
+  $('pCombSub').textContent = nP.length + (nP.length === 1 ? ' nota' : ' notas') + (lit > 0 ? ' · ' + fmtNum(lit, 1) + ' L · ' + fmtBRL(vComL / lit) + '/L' : '');
+  $('pBol').textContent = fmtBRL(tb);
+  $('pBolSub').textContent = bP.length + (bP.length === 1 ? ' boleto' : ' boletos');
+
+  // últimos 6 meses (empilhado)
+  var ms = seis().map(function (m) {
+    var c = soma(notas.filter(function (x) { return x.data.slice(0, 7) === m.ym; })), b = soma(bols.filter(function (x) { return x.data.slice(0, 7) === m.ym; }));
+    return { rot: m.rot, ym: m.ym, c: c, b: b, t: c + b };
+  });
+  var W = 340, H = 190, ml = 62, mr = 6, mt = 10, mb = 24, pw = W - ml - mr, ph = H - mt - mb;
+  var max = bonito(Math.max.apply(null, ms.map(function (m) { return m.t; }).concat([1])));
+  var y = function (v) { return mt + ph - (v / max) * ph; };
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gastos por mês, combustível e boletos, últimos 6 meses">';
+  [0, 0.5, 1].forEach(function (f) {
+    svg += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + y(max * f) + '" y2="' + y(max * f) + '" stroke="#e4ebe5" stroke-width="1"/>' +
+      '<text x="' + (ml - 6) + '" y="' + (y(max * f) + 4) + '" text-anchor="end" font-size="11" fill="#5d6f62">' + (f === 0 ? 'R$ 0' : compacto(max * f)) + '</text>';
+  });
+  var slot = pw / 6, bw = Math.min(34, slot * 0.58);
+  ms.forEach(function (m, i) {
+    var x = ml + slot * i + (slot - bw) / 2, base = mt + ph, hc = (m.c / max) * ph, hb = (m.b / max) * ph;
+    if (hc > 0) svg += hb > 0 ? '<rect x="' + x + '" y="' + (base - hc) + '" width="' + bw + '" height="' + hc + '" fill="#257de0" stroke="#fff" stroke-width="2"/>'
+                             : '<path d="' + pathTopo(x, base - hc, bw, hc, 4) + '" fill="#257de0" stroke="#fff" stroke-width="2"/>';
+    if (hb > 0) svg += '<path d="' + pathTopo(x, base - hc - hb, bw, hb, 4) + '" fill="#f47230" stroke="#fff" stroke-width="2"/>';
+    svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 7) + '" text-anchor="middle" font-size="11" fill="#5d6f62">' + m.rot + '</text>';
+    svg += '<rect class="hit" data-i="' + i + '" x="' + (ml + slot * i) + '" y="' + mt + '" width="' + slot + '" height="' + (ph + mb) + '" fill="transparent"/>';
+  });
+  svg += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + (mt + ph) + '" y2="' + (mt + ph) + '" stroke="#b7c4ba" stroke-width="1"/></svg><div id="tip" hidden></div>';
+  $('grafico').innerHTML = svg;
+  $('grafico').dataset.meses = JSON.stringify(ms);
+  $('grafico').hidden = verTabela;
+  var tb2 = '<table class="tab"><tr><th>Mês</th><th>Combustível</th><th>Boletos</th><th>Total</th></tr>' +
+    ms.map(function (m) { return '<tr><td>' + m.rot + '</td><td>' + fmtNum(m.c, 2) + '</td><td>' + fmtNum(m.b, 2) + '</td><td><b>' + fmtNum(m.t, 2) + '</b></td></tr>'; }).join('') + '</table>';
+  $('tabelaMeses').innerHTML = tb2; $('tabelaMeses').hidden = !verTabela;
+  $('btnTabela').textContent = verTabela ? 'Ver como gráfico' : 'Ver como tabela';
+
+  // por projeto
+  var por = {};
+  nP.concat(bP).forEach(function (x) { var k = nomeProj(x); por[k] = (por[k] || 0) + x.valor; });
+  var lista = Object.keys(por).map(function (k) { return { k: k, v: por[k] }; }).sort(function (a, b) { return b.v - a.v; });
+  if (lista.length > 6) { var resto = lista.slice(5).reduce(function (s, x) { return s + x.v; }, 0); lista = lista.slice(0, 5).concat([{ k: 'Outros', v: resto }]); }
+  var topo = lista.length ? lista[0].v : 1;
+  $('rank').innerHTML = lista.length ? lista.map(function (x) {
+    return '<div class="rank"><div class="nm"><span>' + esc(x.k) + '</span><span>' + fmtBRL(x.v) + '</span></div><div class="trilho"><div class="barra" style="width:' + Math.max(2, x.v / topo * 100) + '%"></div></div></div>';
+  }).join('') : '<div class="mudo">Nada lançado neste período.</div>';
+
+  // últimos lançamentos
+  var todosL = notas.map(function (x) { return { data: x.data, nome: (x.modelo.indexOf('55') >= 0 ? 'NF-e' : x.modelo.indexOf('65') >= 0 ? 'NFC-e' : 'Nota') + (x.numero ? ' nº ' + x.numero : ''), proj: x.projeto, valor: x.valor, tipo: 'c' }; })
+    .concat(bols.map(function (x) { return { data: x.data, nome: 'Boleto — ' + x.beneficiario, proj: x.projeto, valor: x.valor, tipo: 'b' }; }))
+    .sort(function (a, b) { return a.data < b.data ? 1 : a.data > b.data ? -1 : 0; }).slice(0, 6);
+  $('recentes').innerHTML = todosL.length ? todosL.map(function (x) {
+    return '<div class="recente"><div><span class="sw" style="background:' + (x.tipo === 'c' ? 'var(--s1)' : 'var(--s2)') + '"></span>' + esc(x.nome) + '<small>' + fmtData(x.data) + (x.proj ? ' · ' + esc(x.proj) : '') + '</small></div><b>' + fmtBRL(x.valor) + '</b></div>';
+  }).join('') : '<div class="mudo">Nenhum lançamento ainda.</div>';
+  var quando = R.geradoEm ? new Date(R.geradoEm).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+  $('pRodape').textContent = 'Atualizado em ' + quando + '. Notas sem valor informado usam o valor lido na consulta, quando existe.';
+}
+$('grafico').addEventListener('click', function (e) {
+  var h = e.target.closest('.hit'), tip = $('tip'); if (!h || !tip) return;
+  var m = JSON.parse($('grafico').dataset.meses)[Number(h.dataset.i)];
+  var box = $('grafico').getBoundingClientRect(), r = h.getBoundingClientRect();
+  tip.hidden = false;
+  tip.innerHTML = '<b>' + MESES_L[Number(m.ym.slice(5)) - 1] + '</b><br>Combustível ' + fmtBRL(m.c) + '<br>Boletos ' + fmtBRL(m.b) + '<br><b>Total ' + fmtBRL(m.t) + '</b>';
+  var cx = r.left - box.left + r.width / 2, w = tip.offsetWidth / 2;
+  tip.style.left = Math.max(w, Math.min(box.width - w, cx)) + 'px';
+  clearTimeout(tip.t); tip.t = setTimeout(function () { tip.hidden = true; }, 4000);
+});
+$('chips').addEventListener('click', function (e) {
+  var b = e.target.closest('.chip'); if (!b) return;
+  periodo = b.dataset.p;
+  Array.prototype.forEach.call($('chips').children, function (c) { c.classList.toggle('on', c === b); });
+  desenharPainel();
+});
+$('btnTabela').addEventListener('click', function () { verTabela = !verTabela; desenharPainel(); });
+async function atualizarPainel(avisar) {
+  if (!cfgOk() || !navigator.onLine) { if (avisar) toast(cfgOk() ? 'Sem internet' : 'Configure o app primeiro'); return; }
+  try {
+    var r = await chamar({ acao: 'resumo' });
+    if (!r.ok) throw new Error(r.erro || 'Falha');
+    localStorage.setItem('nv_resumo', JSON.stringify(r)); desenharPainel();
+    if (avisar) toast('Painel atualizado');
+  } catch (e) { if (avisar) toast('Painel: ' + e.message, 4000); }
+}
+$('btnAtualizar').addEventListener('click', function () { atualizarPainel(true); });
+
+/* ---------- eventos ---------- */
+function aoEscolher(input, fn) {
+  input.addEventListener('change', function () { var f = input.files && input.files[0]; input.value = ''; if (f) fn(f); });
+}
+aoEscolher($('inCamera'), iniciarComFoto); aoEscolher($('inGaleria'), iniciarComFoto); aoEscolher($('inCamera2'), foto2);
+aoEscolher($('inBolCam'), bolArquivo); aoEscolher($('inBolArq'), bolArquivo);
+$('inChave').addEventListener('input', atualizarChaveUI);
+$('nValor').addEventListener('input', atualizarBotoes);
+$('btnEnviar').addEventListener('click', function () { if (!atual.foto) { toast('Tire a foto da nota primeiro'); return; } enfileirarNota(false); });
+$('btnSemChave').addEventListener('click', function () { if (!atual.foto) { toast('Tire a foto da nota primeiro'); return; } enfileirarNota(true); });
+$('btnCancelar').addEventListener('click', function () { atual = null; mostrar('captura'); });
+$('btnBoleto').addEventListener('click', abrirBoleto);
+$('bolCodigo').addEventListener('input', function () { bolLerCodigo(this.value); });
+['bolBenef', 'bolValor', 'bolPago'].forEach(function (i) { $(i).addEventListener('input', bolBotao); });
+$('bolEnviar').addEventListener('click', enfileirarBoleto);
+$('bolCancelar').addEventListener('click', function () { bol = null; mostrar('captura'); });
+
+$('btnCfg').addEventListener('click', function () {
+  var c = cfg(); $('cfgUrl').value = c.url; $('cfgToken').value = c.token; $('cfgProj').value = projetos().join('\n'); $('cfgMsg').textContent = ''; $('dlgCfg').showModal();
+});
+$('cfgFechar').addEventListener('click', function () { $('dlgCfg').close(); });
+function lerCampos() { return { url: $('cfgUrl').value.trim(), token: $('cfgToken').value.trim() }; }
+$('cfgSalvar').addEventListener('click', function () {
+  var c = lerCampos();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(c.url)) { $('cfgMsg').className = 'st er'; $('cfgMsg').textContent = 'O endereço deve começar com https://script.google.com/macros/s/ e terminar em /exec'; return; }
+  if (c.token.length < 16) { $('cfgMsg').className = 'st er'; $('cfgMsg').textContent = 'A chave de acesso parece curta demais.'; return; }
+  localStorage.setItem('nv_url', c.url); localStorage.setItem('nv_token', c.token);
+  localStorage.setItem('nv_projetos', $('cfgProj').value);
+  $('dlgCfg').close(); $('avisoCfg').hidden = true; toast('Salvo'); processarFila(); atualizarPainel();
+});
+$('cfgTestar').addEventListener('click', async function () {
+  var c = lerCampos(); $('cfgMsg').className = 'st'; $('cfgMsg').textContent = 'Testando…';
+  try {
+    var res = await fetch(c.url, { method: 'POST', body: JSON.stringify({ acao: 'ping', token: c.token }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+    var j = await res.json();
+    if (j.ok) { $('cfgMsg').className = 'st ok'; $('cfgMsg').textContent = '✓ Conectado. Pasta: ' + (j.pasta || '—'); }
+    else { $('cfgMsg').className = 'st er'; $('cfgMsg').textContent = '✗ ' + (j.erro || 'Recusado'); }
+  } catch (e) { $('cfgMsg').className = 'st er'; $('cfgMsg').textContent = '✗ Não consegui falar com o script. Confira o endereço e se a implantação está como "Qualquer pessoa".'; }
+});
+window.addEventListener('online', function () { processarFila(); atualizarPainel(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { processarFila(); atualizarPainel(); } });
+
+/* ---------- início ---------- */
+(async function () {
+  try { await abrirDb(); } catch (e) { toast('Armazenamento local indisponível'); return; }
+  $('avisoCfg').hidden = cfgOk();
+  mostrar('captura');
+  desenharPainel();
+  await desenharLista();
+  processarFila();
+  atualizarPainel();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+})();
+})();
+</script>
+</body>
+</html>
